@@ -6,8 +6,8 @@
 @keyframes nm-spin{to{transform:rotate(360deg)}}
 @keyframes nm-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 @keyframes nm-shine{from{background-position:0 0}to{background-position:200% 0}}
-body{animation:nm-page .3s ease}
-.nx-tile,.st-row,.st-admin{animation:nm-rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms);transition:transform .18s ease,box-shadow .18s ease,filter .18s}
+body{animation:nm-page .12s ease}
+.nx-tile,.st-row,.st-admin{animation:nm-rise .32s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(min(var(--i,0),6)*22ms);transition:transform .18s ease,box-shadow .18s ease,filter .18s}
 .nx-tile:active,.st-row:active,.st-admin:active,button:active{transform:scale(.96)}
 .nx-tile .nx-ico i,.st-ico i{display:inline-block;transition:transform .25s}
 .nx-tile:nth-child(odd) .nx-ico i{animation:nm-float 3.2s ease-in-out infinite}

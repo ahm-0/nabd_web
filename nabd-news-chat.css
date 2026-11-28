@@ -159,7 +159,7 @@ body[data-page="news"] .nw-support span{font-size:9.5px!important;font-weight:40
 /* ===== سحب للتحديث + هياكل التحميل ===== */
 .ptr-pill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translate(-50%,-60px);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;z-index:60;opacity:0;pointer-events:none;background:var(--surface,#fff);color:var(--primary,#3b6bd6);border:1px solid var(--line,rgba(150,170,230,.3));box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:16px}
 .ptr-pill.ready{background:var(--primary,#3b6bd6);color:#fff}
-.ptr-pill.spin svg{animation:ptrspin .8s linear infinite}
+
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .nw-skel{display:grid;gap:12px}
 .nw-skel .sk{display:grid;gap:10px;padding:14px;border-radius:20px;border:1px solid var(--line,rgba(150,170,230,.2));background:var(--surface,rgba(255,255,255,.05))}

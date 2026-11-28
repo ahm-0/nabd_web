@@ -1,0 +1,55 @@
+/* ===== مؤثرات الاحتراف: تنقل، انتقال بين الأقسام، ألوان الأيقونات ===== */
+/* 1) ألوان مميزة لأيقونات شريط التنقل: كل قسم له تدرّجه */
+body .bottom-nav .bottom-link:nth-child(1){--tc1:#38bdf8;--tc2:#2563eb}
+body .bottom-nav .bottom-link:nth-child(2){--tc1:#c084fc;--tc2:#ec4899}
+body .bottom-nav .bottom-link:nth-child(3){--tc1:#fbbf24;--tc2:#f97316}
+body .bottom-nav .bottom-link:nth-child(4){--tc1:#34d399;--tc2:#0ea5e9}
+body .bottom-nav .bottom-link:nth-child(5){--tc1:#fb7185;--tc2:#f43f5e}
+body .bottom-nav .bottom-link:nth-child(n) i{
+  background:linear-gradient(140deg,var(--tc1),var(--tc2))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--tc2) 40%,transparent));transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s}
+body .bottom-nav .bottom-link:nth-child(n) span{transition:color .2s,opacity .2s;opacity:.85}
+body .bottom-nav .bottom-link.active:nth-child(n){background:linear-gradient(140deg,var(--tc1),var(--tc2))!important;box-shadow:0 10px 22px color-mix(in srgb,var(--tc2) 45%,transparent)!important;overflow:hidden}
+body .bottom-nav .bottom-link.active:nth-child(n) i{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));animation:fx-pop .5s cubic-bezier(.34,1.56,.64,1)}
+body .bottom-nav .bottom-link.active:nth-child(n) span{opacity:1;color:#fff!important}
+body .bottom-nav .bottom-link.active::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(120%);animation:fx-sweep 3.6s ease-in-out 1s infinite;pointer-events:none}
+body .bottom-nav .bottom-link:active i{transform:scale(.82)}
+@keyframes fx-pop{0%{transform:scale(.6) translateY(4px)}60%{transform:scale(1.25) translateY(-3px)}100%{transform:translateY(-1px) scale(1.06)}}
+@keyframes fx-sweep{0%{transform:translateX(120%)}40%,100%{transform:translateX(-120%)}}
+.fx-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:fx-rip .55s ease-out forwards;pointer-events:none}
+@keyframes fx-rip{to{transform:scale(4);opacity:0}}
+
+/* 2) أيقونات الأقسام في الرئيسية: لمعة دورية وتوهّج بلون كل قسم */
+.nx-ico{position:relative;overflow:hidden}
+.nx-ico::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);transform:translateX(-130%);animation:fx-ico 5.5s ease-in-out calc(var(--i,0)*.35s) infinite;pointer-events:none}
+@keyframes fx-ico{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+.nx-tile:active .nx-ico,.nx-core:active .nx-ico{transform:scale(.92) rotate(-4deg)}
+.nx-ico{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+
+/* 3) انتقال بين الصفحات بحسب الاتجاه */
+::view-transition-old(root){animation:fx-out .2s cubic-bezier(.4,0,1,1) both!important}
+::view-transition-new(root){animation:fx-in .38s cubic-bezier(.16,1,.3,1) both!important}
+html[data-fx="next"]::view-transition-old(root){animation-name:fx-out-l!important}
+html[data-fx="next"]::view-transition-new(root){animation-name:fx-in-l!important}
+html[data-fx="prev"]::view-transition-old(root){animation-name:fx-out-r!important}
+html[data-fx="prev"]::view-transition-new(root){animation-name:fx-in-r!important}
+@keyframes fx-out{to{opacity:0;transform:scale(.97)}}
+@keyframes fx-in{from{opacity:0;transform:translateY(14px) scale(1.015)}}
+@keyframes fx-out-l{to{opacity:0;transform:translateX(34px) scale(.98)}}
+@keyframes fx-in-l{from{opacity:0;transform:translateX(-46px) scale(.985)}}
+@keyframes fx-out-r{to{opacity:0;transform:translateX(-34px) scale(.98)}}
+@keyframes fx-in-r{from{opacity:0;transform:translateX(46px) scale(.985)}}
+
+/* 4) شريط تقدّم علوي أثناء التنقل */
+#fxBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,#38bdf8,#a855f7,#f43f5e,#fbbf24);box-shadow:0 0 10px rgba(168,85,247,.7);opacity:0}
+#fxBar.on{opacity:1;transition:transform 1.6s cubic-bezier(.1,.7,.2,1);transform:scaleX(.85)}
+@media (prefers-reduced-motion:reduce){.nx-ico::after,.bottom-link.active::after,.bottom-link.active i{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation-duration:.01s!important}}
+
+/* بطاقات المكثفات الديناميكية */
+.nx-slide--violet{background:linear-gradient(160deg,#7c3aed,#5b21b6 60%,#3b1280)!important;box-shadow:0 16px 34px rgba(91,33,182,.4)}
+.nx-slide--orange{background:linear-gradient(160deg,#f97316,#c2410c 60%,#7c2d12)!important;box-shadow:0 16px 34px rgba(194,65,12,.4)}
+.nx-slide--pink{background:linear-gradient(160deg,#ec4899,#be185d 60%,#831843)!important;box-shadow:0 16px 34px rgba(190,24,93,.4)}
+.nx-slide--green{background:linear-gradient(160deg,#10b981,#047857 60%,#064e3b)!important;box-shadow:0 16px 34px rgba(4,120,87,.4)}
+.nx-slide.has-img{background-size:cover!important;background-position:center!important}
+.nx-slide.has-img .nx-slide-deco{display:none}
+.nx-slide.has-img .nx-slide-copy{padding:10px 12px;border-radius:14px;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0));margin:0 -12px -10px}

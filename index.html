@@ -31,11 +31,12 @@
 <meta name="nabd-single-file" content="true">
 <link rel="stylesheet" href="nabd-pro.css">
 <link rel="stylesheet" href="nabd-motion.css">
+<link rel="stylesheet" href="nabd-fx.css">
 <link rel="stylesheet" href="nabd-home.css">
 <link rel="stylesheet" href="nabd-material.css">
 <link rel="stylesheet" href="nabd-showcase.css">
 <script src="nabd-smooth.js" defer></script>
-<script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script></head>
+<script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script></head>
 <body data-page="home">
   <div class="app">
     <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark"><i class="fa-solid fa-wave-square"></i></span><span><h1>نبض التفوق</h1><small>منصتك نحو التميز</small></span></a><div class="top-actions"><a class="icon-button" href="notifications.html" title="الإشعارات"><i class="fa-regular fa-bell"></i><span class="notification-dot"></span></a></div></header>
@@ -85,20 +86,51 @@
         </section>
       </div>
       <script>
+      /* بطاقات المكثفات: تُقرأ من الخادم (يتحكم بها المشرف) مع نسخة محفوظة، والبطاقات الثابتة أعلاه احتياطية */
+      (function () {
+        var KEY = 'nabd_intensives_v1', track = document.getElementById('nxTrack'), dotsBox = document.getElementById('nxDots');
+        if (!track || !dotsBox) return;
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function render(rows) {
+          if (!Array.isArray(rows) || !rows.length) return;
+          track.innerHTML = rows.map(function (r) {
+            var ext = /^https:/.test(r.link_url || ''), img = /^https:/.test(r.image_url || '');
+            var st = img ? ' style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.5)),url(\'' + esc(r.image_url) + '\')"' : '';
+            return '<a class="nx-slide nx-slide--' + esc(r.color || 'blue') + (img ? ' has-img' : '') + '" href="' + esc(r.link_url || '#') + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + st + '><span class="nx-badge">' + esc(r.badge || 'مكثفة') + '</span><span class="nx-slide-copy"><b>' + esc(r.title) + '</b><small>' + esc(r.description) + '</small></span><i class="fa-solid ' + esc(r.icon || 'fa-bolt') + ' nx-slide-deco" aria-hidden="true"></i></a>';
+          }).join('');
+          dotsBox.innerHTML = rows.map(function (_, k) { return '<button class="nx-dot' + (k ? '' : ' is-active') + '" type="button" aria-label="الشريحة ' + (k + 1) + '"></button>'; }).join('');
+          dotsBox.hidden = rows.length < 2;
+          window.__nxBind && window.__nxBind();
+        }
+        try { render(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { /* لا نسخة */ }
+        function fetchRows(tries) {
+          var c = window.nabdSupabase;
+          if (!c) { if (tries < 20) setTimeout(function () { fetchRows(tries + 1); }, 250); return; }
+          c.rpc('home_intensives_list').then(function (r) { if (r.error || !Array.isArray(r.data)) return; try { localStorage.setItem(KEY, JSON.stringify(r.data)); } catch (e) { /* تجاهل */ } render(r.data); });
+        }
+        fetchRows(0);
+      })();
+      </script>
+      <script>
       (function () {
         var track = document.getElementById('nxTrack');
-        var dots = Array.prototype.slice.call(document.querySelectorAll('#nxDots .nx-dot'));
-        if (!track || !dots.length) return;
+        var dots = [];
+        if (!track) return;
         var rtl = getComputedStyle(track).direction === 'rtl';
         function paint() {
           var i = Math.min(Math.round(Math.abs(track.scrollLeft) / Math.max(track.clientWidth, 1)), dots.length - 1);
           dots.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
         }
-        dots.forEach(function (d, k) {
-          d.addEventListener('click', function () {
-            track.scrollTo({ left: (rtl ? -1 : 1) * k * track.clientWidth, behavior: 'smooth' });
+        window.__nxBind = function () {
+          dots = Array.prototype.slice.call(document.querySelectorAll('#nxDots .nx-dot'));
+          dots.forEach(function (d, k) {
+            d.addEventListener('click', function () {
+              track.scrollTo({ left: (rtl ? -1 : 1) * k * track.clientWidth, behavior: 'smooth' });
+            });
           });
-        });
+          paint();
+        };
+        window.__nxBind();
         track.addEventListener('scroll', function () { window.requestAnimationFrame(paint); }, { passive: true });
       })();
       </script>

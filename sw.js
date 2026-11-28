@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-11-19-news-chat-v70';
+const CACHE_VERSION = '2026-11-19-news-chat-v71';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -61,6 +61,10 @@ const APP_SHELL = [
   './nabd-tools.css',
   './nabd-news-chat.css',
   './nabd-ptr.js',
+  './nabd-fx.css',
+  './nabd-fx.js',
+  './nabd-gspin.css',
+  './auth-fx.css',
   './nabd-badges.js',
   './nabd-notifs.css',
   './nabd-premium.css',

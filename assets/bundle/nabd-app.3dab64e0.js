@@ -1118,7 +1118,12 @@
       return pre + postTemplate(post);
     }).join('');
     const listing = visible.length ? newsHtml() : '<div class="empty-feed"><i class="fa-regular fa-newspaper"></i><b>لا توجد منشورات منشورة حاليًا.</b><span>ستظهر هنا الأخبار التي ينشرها المشرف.</span></div>';
+    /* تثبيت موضع التمرير: نحتفظ بأول منشور ظاهر ومسافته ثم نعيدهما بعد إعادة الرسم فلا يقفز القسم للأعلى */
+    let anchorId = '', anchorOff = 0;
+    if (PAGE === 'news' && feed.dataset.shown && !window.__newsToEnd) { const arts = feed.querySelectorAll('[data-post]'); for (const a of arts) { const r = a.getBoundingClientRect(); if (r.bottom > 60) { anchorId = a.dataset.post; anchorOff = r.top; break; } } }
+    const prevY = window.scrollY;
     feed.innerHTML = listing;
+    if (anchorId) { const el = [...feed.querySelectorAll('[data-post]')].find(a => a.dataset.post === anchorId); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - anchorOff)); else window.scrollTo(0, prevY); }
     syncNewsViews(visible);
     if (PAGE === 'news' && (!feed.dataset.shown || window.__newsToEnd)) { feed.dataset.shown = '1'; window.__newsToEnd = false; const goEnd = () => { const u = document.getElementById('nwUnread'); if (u) window.scrollTo(0, Math.max(0, u.getBoundingClientRect().top + window.scrollY - 70)); else window.scrollTo(0, document.documentElement.scrollHeight); }; goEnd(); requestAnimationFrame(goEnd); setTimeout(goEnd, 350); }
     if (PAGE === 'news' && posts.length) {
@@ -1389,10 +1394,13 @@
   function setSectionLoading(selector, active, label = 'جارٍ التحميل') { const root = typeof selector === 'string' ? $(selector) : selector; if (!root) return; const custom = root.querySelector(':scope > #chatLoadingState, :scope > #newsLoadingState'); if (custom) { custom.querySelector('span')?.replaceChildren(document.createTextNode(label)); custom.hidden = !active; root.setAttribute('aria-busy', String(Boolean(active))); return; } let indicator = root.querySelector(':scope > .section-loading-indicator'); if (active) { if (!indicator) { indicator = document.createElement('div'); indicator.className = 'section-loading-indicator'; indicator.setAttribute('role', 'status'); root.prepend(indicator); } indicator.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHTML(label)}</span>`; indicator.hidden = false; root.setAttribute('aria-busy', 'true'); } else { if (indicator) indicator.remove(); root.removeAttribute('aria-busy'); } }
 
   const nwSkeleton = () => '<div class="nw-skel" aria-hidden="true">' + [0, 1, 2].map(n => `<div class="sk"><div class="sk-h"><i class="a"></i><div style="flex:1;display:grid;gap:8px"><i class="l1"></i><i class="l3"></i></div></div><i class="l2"></i><i class="l3"></i>${n === 0 ? '<i class="im"></i>' : ''}</div>`).join('') + '</div>';
+  const GSPIN = '<svg class="g-spin" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg>';
+  function nwBusy(on) { let el = document.getElementById('nwBusy'); if (!on) { el?.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'nwBusy'; el.className = 'nw-busy'; el.innerHTML = GSPIN; document.body.appendChild(el); } }
   window.nabdNewsRefresh = async () => { try { await loadRemoteNewsPosts(true); renderFeed(); } catch { toast('تعذر التحديث الآن.'); } };
   async function initNews() {
     if (!$('#feed')) return;
     try { if (!posts.length && !localStorage.getItem('nabd_news_raw')) $('#feed').innerHTML = nwSkeleton(); } catch { /* تجاهل */ }
+    nwBusy(true);
     if (window.NabdPTR && !window.__nwPtr) { window.__nwPtr = true; window.NabdPTR.attach({ scroller: window, onRefresh: () => window.nabdNewsRefresh() }); }
     setSectionLoading('.news-material-main', true, 'جارٍ تحديث الأخبار'); const newsLoader = $('#newsLoadingState'); if (newsLoader) newsLoader.hidden = false;
     elevateNewsComposer();
@@ -1416,10 +1424,10 @@
     }
     resizeNewsComposer();
 
-    if (!supabaseClient) { setSectionLoading('.news-material-main', false); if (newsLoader) newsLoader.hidden = true; return; }
+    if (!supabaseClient) { nwBusy(false); setSectionLoading('.news-material-main', false); if (newsLoader) newsLoader.hidden = true; return; }
     try {
       if (!newsRemotePostsLoaded && !posts.length) { try { const cached = JSON.parse(localStorage.getItem('nabd_news_raw') || 'null'); if (Array.isArray(cached) && cached.length) { posts = cached.map(mapRemoteNewsPost); renderFeed(); if (newsLoader) newsLoader.hidden = true; setSectionLoading('.news-material-main', false); } } catch { /* تجاهل */ } }
-      await loadRemoteNewsPosts();
+      try { await loadRemoteNewsPosts(); } finally { nwBusy(false); }
       const { data, error } = await supabaseClient.rpc('news_is_admin');
       newsIsAdmin = !error && data === true;
     } catch (error) {

@@ -1,0 +1,10 @@
+/* مؤشر تحميل بنمط جوجل: قوس دوّار يتبدّل لونه (أزرق، أحمر، أصفر، أخضر) */
+.g-spin{width:34px;height:34px;display:block;animation:gRot 1.4s linear infinite;transform-origin:center}
+.g-spin circle{fill:none;stroke:#4285f4;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:1,200;stroke-dashoffset:0;animation:gDash 1.4s ease-in-out infinite,gCol 5.6s ease-in-out infinite}
+@keyframes gRot{to{transform:rotate(360deg)}}
+@keyframes gDash{0%{stroke-dasharray:1,200;stroke-dashoffset:0}50%{stroke-dasharray:89,200;stroke-dashoffset:-35}100%{stroke-dasharray:89,200;stroke-dashoffset:-124}}
+@keyframes gCol{0%,100%{stroke:#4285f4}25%{stroke:#ea4335}50%{stroke:#fbbc05}75%{stroke:#34a853}}
+.nw-busy{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:55;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface,#fff);box-shadow:0 6px 20px rgba(0,0,0,.22);border:1px solid var(--line,rgba(150,170,230,.25))}
+.nw-busy .g-spin{width:26px;height:26px}
+.loader .g-spin{margin:auto}
+@media (prefers-reduced-motion:reduce){.g-spin,.g-spin circle{animation-duration:3s}}
