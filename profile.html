@@ -143,36 +143,46 @@ body[data-page="profile"] .student-profile-services{order:6!important;display:gr
 
   async function syncOneSignalSubscription() {
     if (!supabaseClient || !currentAuthUser?.id) return;
-    const oneSignal = window.OneSignal || window.Capacitor?.Plugins?.OneSignal || null;
+    const cap = window.Capacitor;
+    const isNative = !!(cap?.isNativePlatform?.() || (cap?.getPlatform?.() && cap.getPlatform() !== 'web'));
+    if (!isNative && !window.OneSignal && !window.plugins?.OneSignal) return; /* الويب العادي: لا يوجد Player ID */
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const findPlugin = () => window.plugins?.OneSignal || window.OneSignal || cap?.Plugins?.OneSignal || null;
+    /* انتظار جاهزية الجسر (deviceready) ثم ظهور الإضافة */
+    let oneSignal = findPlugin();
+    for (let i = 0; !oneSignal && i < 20; i += 1) { await sleep(500); oneSignal = findPlugin(); }
     if (!oneSignal) { console.warn('OneSignal غير متاح داخل جسر Capacitor. تأكد من تسجيل الإضافة في التطبيق.'); return; }
     try {
       const appId = window.NABD_ONESIGNAL_APP_ID || document.querySelector('meta[name="onesignal-app-id"]')?.content || '';
-      if (appId && typeof oneSignal.initialize === 'function') await oneSignal.initialize(appId);
-      if (typeof oneSignal.login === 'function') await oneSignal.login(String(currentAuthUser.id));
+      if (appId && typeof oneSignal.initialize === 'function') { try { await oneSignal.initialize(appId); } catch { /* مُهيأ مسبقاً */ } }
+      if (typeof oneSignal.login === 'function') { try { await oneSignal.login(String(currentAuthUser.id)); } catch { /* تجاهل */ } }
+      try { const n = oneSignal.Notifications; if (typeof n?.requestPermission === 'function') await n.requestPermission(true); } catch { /* رفض الإذن */ }
       const userApi = oneSignal.User || oneSignal.user || null;
       const subscription = userApi?.pushSubscription || oneSignal.pushSubscription || null;
-      const getOneSignalId = async () => {
-        if (typeof userApi?.getOnesignalId === 'function') return await userApi.getOnesignalId();
-        if (typeof userApi?.getOneSignalId === 'function') return await userApi.getOneSignalId();
-        return userApi?.onesignalId || userApi?.id || null;
-      };
-      const getSubscriptionId = async () => {
-        if (typeof subscription?.getIdAsync === 'function') return await subscription.getIdAsync();
-        if (typeof subscription?.getId === 'function') return await subscription.getId();
-        return subscription?.id || null;
-      };
-      const save = async (oneSignalId, subscriptionId) => {
-        const id = oneSignalId || subscriptionId;
-        if (!id) { console.warn('لم يجهز OneSignal معرّف المستخدم/الاشتراك بعد.'); return; }
+      const call = async (obj, names) => { for (const n of names) if (typeof obj?.[n] === 'function') { try { const v = await obj[n](); if (v) return v; } catch { /* جرّب التالي */ } } return null; };
+      const getOneSignalId = async () => (await call(userApi, ['getOnesignalId', 'getOneSignalId'])) || userApi?.onesignalId || null;
+      /* Player ID = معرّف اشتراك الدفع (Subscription ID) */
+      const getPlayerId = async () => (await call(subscription, ['getIdAsync', 'getId'])) || subscription?.id || null;
+      window.nabdPush = { getPlayerId, getOneSignalId };
+      let lastSaved = '';
+      const save = async (oneSignalId, playerId) => {
+        const id = oneSignalId || playerId;
+        if (!id || lastSaved === id + '|' + playerId) return;
         const now = new Date().toISOString();
-        const platform = window.Capacitor?.getPlatform?.() || (window.Capacitor?.isNativePlatform?.() ? 'native' : 'web');
-        const { error } = await supabaseClient.from('user_push_subscriptions').upsert({ user_id: currentAuthUser.id, onesignal_id: id, subscription_id: subscriptionId || null, platform, last_seen_at: now, updated_at: now }, { onConflict: 'user_id,onesignal_id' });
-        if (error) console.warn('تعذر حفظ معرّف OneSignal في Supabase', error); else console.info('تم حفظ معرّف OneSignal للمستخدم الحالي');
+        const platform = cap?.getPlatform?.() || 'native';
+        const { error } = await supabaseClient.from('user_push_subscriptions').upsert({ user_id: currentAuthUser.id, onesignal_id: id, subscription_id: playerId || null, platform, last_seen_at: now, updated_at: now }, { onConflict: 'user_id,onesignal_id' });
+        if (error) console.warn('تعذر حفظ معرّف OneSignal في Supabase', error); else { lastSaved = id + '|' + playerId; console.info('تم حفظ Player ID للمستخدم الحالي'); }
       };
-      await save(await getOneSignalId(), await getSubscriptionId());
-      if (!oneSignalObserverBound && typeof subscription?.addEventListener === 'function') {
+      /* المعرّف قد يتأخر عدة ثوانٍ بعد أول فتح: أعد المحاولة حتى يجهز */
+      for (let i = 0; i < 20; i += 1) {
+        const [oid, pid] = [await getOneSignalId(), await getPlayerId()];
+        if (oid || pid) { await save(oid, pid); break; }
+        await sleep(1500);
+      }
+      if (!oneSignalObserverBound) {
         oneSignalObserverBound = true;
-        subscription.addEventListener('change', event => { const current = event?.current || {}; void save(current.id || null, current.id || null); });
+        if (typeof subscription?.addEventListener === 'function') subscription.addEventListener('change', async event => { const cur = event?.current || {}; await save(await getOneSignalId(), cur.id || await getPlayerId()); });
+        if (typeof userApi?.addEventListener === 'function') userApi.addEventListener('change', async () => { await save(await getOneSignalId(), await getPlayerId()); });
       }
     } catch (error) { console.warn('تعذر مزامنة OneSignal', error); }
   }
