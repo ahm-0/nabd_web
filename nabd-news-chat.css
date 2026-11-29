@@ -172,3 +172,15 @@ body.news-page,html{overscroll-behavior-y:contain}
 .comment-modal-form .ig-compose input{width:auto!important;flex:1 1 0;min-height:0!important;height:auto!important}
 .comment-modal-form .ig-compose button{flex:none;border-radius:8px!important;background:none!important;box-shadow:none!important;color:var(--primary,#3b6bd6)!important}
 .comment-modal-form{grid-template-columns:minmax(0,1fr)}.comment-modal-form .ig-compose input{font-size:14px!important}
+
+/* ===== اسم المشرف بنمط واتساب + إزالة الفراغ السفلي ===== */
+body[data-page="news"] .app{padding-bottom:0!important}
+body[data-page="news"] .news-shell{padding-bottom:calc(var(--nw-comp,0px) + 2px + env(safe-area-inset-bottom))!important}
+body[data-page="news"] #feed{padding-bottom:2px!important}
+body[data-page="news"] #feed>.post:last-child{margin-bottom:0!important}
+body[data-page="news"] #feed>.post .post-head{justify-content:flex-start!important;text-align:start!important;gap:4px!important;padding:0 0 3px!important;min-height:0!important}
+body[data-page="news"] #feed>.post .post-head>.post-author{flex:0 1 auto!important;justify-content:flex-start!important;text-align:start!important;width:auto!important}
+body[data-page="news"] #feed>.post .post-author-name{justify-content:flex-start!important;text-align:start!important;gap:5px!important;font-size:13.5px!important;font-weight:800!important;color:#1d6fdc!important}
+html[data-theme="dark"] body[data-page="news"] #feed>.post .post-author-name{color:#7cc0ff!important}
+body[data-page="news"] #feed>.post .post-menu{margin-inline-start:auto!important}
+body[data-page="news"] #feed>.post .post-author-name>span:first-child{color:inherit!important;opacity:1!important}

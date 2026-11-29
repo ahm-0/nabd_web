@@ -96,7 +96,7 @@
           track.innerHTML = rows.map(function (r) {
             var ext = /^https:/.test(r.link_url || ''), img = /^https:/.test(r.image_url || '');
             var st = img ? ' style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.5)),url(\'' + esc(r.image_url) + '\')"' : '';
-            return '<a class="nx-slide nx-slide--' + esc(r.color || 'blue') + (img ? ' has-img' : '') + '" href="' + esc(r.link_url || '#') + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + st + '><span class="nx-badge">' + esc(r.badge || 'مكثفة') + '</span><span class="nx-slide-copy"><b>' + esc(r.title) + '</b><small>' + esc(r.description) + '</small></span><i class="fa-solid ' + esc(r.icon || 'fa-bolt') + ' nx-slide-deco" aria-hidden="true"></i></a>';
+            return '<a class="nx-slide nx-slide--' + esc(r.color || 'blue') + (img ? ' has-img' : '') + '" href="' + esc(r.link_url || '#') + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + st + '>' + (img ? '<button type="button" class="nx-zoom" data-zoom="' + esc(r.image_url) + '" aria-label="عرض الصورة بحجم كامل"><i class="fa-solid fa-expand"></i></button>' : '') + '<span class="nx-badge">' + esc(r.badge || 'مكثفة') + '</span><span class="nx-slide-copy"><b>' + esc(r.title) + '</b><small>' + esc(r.description) + '</small></span><i class="fa-solid ' + esc(r.icon || 'fa-bolt') + ' nx-slide-deco" aria-hidden="true"></i></a>';
           }).join('');
           dotsBox.innerHTML = rows.map(function (_, k) { return '<button class="nx-dot' + (k ? '' : ' is-active') + '" type="button" aria-label="الشريحة ' + (k + 1) + '"></button>'; }).join('');
           dotsBox.hidden = rows.length < 2;
@@ -108,6 +108,14 @@
           if (!c) { if (tries < 20) setTimeout(function () { fetchRows(tries + 1); }, 250); return; }
           c.rpc('home_intensives_list').then(function (r) { if (r.error || !Array.isArray(r.data)) return; try { localStorage.setItem(KEY, JSON.stringify(r.data)); } catch (e) { /* تجاهل */ } render(r.data); });
         }
+        track.addEventListener('click', function (e) {
+          var z = e.target.closest && e.target.closest('.nx-zoom'); if (!z) return;
+          e.preventDefault(); e.stopPropagation();
+          var box = document.createElement('div'); box.className = 'nx-lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'عرض الصورة');
+          box.innerHTML = '<button type="button" class="nx-lb-x" aria-label="إغلاق">×</button><img alt="">'; box.querySelector('img').src = z.dataset.zoom;
+          function close() { box.remove(); document.removeEventListener('keydown', key); } function key(ev) { if (ev.key === 'Escape') close(); }
+          box.addEventListener('click', close); document.addEventListener('keydown', key); document.body.appendChild(box);
+        }, true);
         fetchRows(0);
       })();
       </script>

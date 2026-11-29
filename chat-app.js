@@ -351,14 +351,14 @@
     const oldH = E.msgs.scrollHeight, oldTop = E.msgs.scrollTop;
     const stick = opts.stick ?? (opts.anchor ? false : nearBottom());
     let html = '', lastDay = '';
-    if (c.hasMore && c.msgs.length) html += '<div class="loader" id="olderLoader"><svg class="g-spin" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg></div>';
+    if (c.hasMore && c.msgs.length) html += '<div class="loader" id="olderLoader"><div class="spin"></div></div>';
     c.msgs.forEach((m, i) => {
       const d = dayKey(m.at);
       if (d !== lastDay) { html += `<div class="day">${dayLabel(m.at)}</div>`; lastDay = d; }
       if (c.unreadFrom && c.unreadFrom === m.id) html += '<div class="unread-div">رسائل غير مقروءة</div>';
       html += rowHTML(m, c.msgs[i - 1], c.msgs[i + 1]);
     });
-    if (!c.msgs.length) html = c.loaded ? emptyHTML(c) : '<div class="loader"><svg class="g-spin" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg></div>';
+    if (!c.msgs.length) html = c.loaded ? emptyHTML(c) : '<div class="loader"><div class="spin"></div></div>';
     E.msgs.innerHTML = html;
     if (opts.anchor) E.msgs.scrollTop = E.msgs.scrollHeight - oldH + oldTop;
     else if (stick) scrollBottom(false);
@@ -928,8 +928,6 @@
 
   /* مطابقة دورية تلتقط ما لا يصل لحظيًا (الحذف الناعم، انقطاع الشبكة) */
   let reconciling = false;
-  window.nabdChatRefresh = async () => { reconciling = false; await reconcile(); };
-  if (window.NabdPTR) { window.NabdPTR.attach({ scroller: E.convScroll, host: E.listPane, onRefresh: () => window.nabdChatRefresh() }); window.NabdPTR.attach({ scroller: E.msgs, host: E.chatPane, onRefresh: () => window.nabdChatRefresh() }); }
   async function reconcile() {
     if (reconciling || document.visibilityState !== 'visible' || !S.uid) return;
     reconciling = true;
