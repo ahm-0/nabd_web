@@ -1,0 +1,45 @@
+/* أداء: إيقاف الحركات الزخرفية اللانهائية (تستهلك المعالج باستمرار وتسبب اللاغ على الهواتف) + تقليل كلفة الرسم */
+.assistant-status>i,
+.classic-service-grid .service-card:after,
+.classic-service-grid .service-card:before,
+.classic-service-grid .service-icon,
+.featured .service-icon,
+.home-dashboard .service-card:after,
+.home-dashboard .service-card:before,
+.home-dashboard .service-icon,
+.intensive-icon,
+.mobile-countdown-indicator,
+.mobile-home-dashboard .reference-card-icon:after,
+.mobile-home-dashboard .reference-card-icon:before,
+.news-hero h2,
+.nx-tile:nth-child(even) .nx-ico i,
+.nx-tile:nth-child(odd) .nx-ico i,
+.outline-button:before,
+.primary-button:after,
+.primary-button:before,
+.profile-completion:before,
+.profile-hero-card:before,
+.profile-hero-orbit,
+.profile-live-pill i,
+.reference-card-icon,
+.reference-card:after,
+.reference-card:before,
+.setting-card:before,
+.setting-card:has(.setting-icon) .setting-icon:after,
+.st-admin-ico i,
+.st-row:nth-child(3n+1) .st-ico i,
+.st-row:nth-child(3n+2) .st-ico i,
+.supervisors .setting-icon,
+.tool-head-icon,
+.verification .setting-icon,
+.verification-button:before,
+.verification:after,
+/* نبض لوني وضوضاء بصرية خفيفة لأيقونات الرئيسية على نمط المرجع. */
+.mobile-home-dashboard .reference-card-icon,
+body[data-page="news"] .nw-live i{animation:none!important}
+/* التمويه الثقيل على الأسطح الكبيرة: نبقيه للشريط السفلي والنوافذ فقط */
+@media (pointer:coarse){
+  body :not(.bottom-nav):not(.modal-backdrop):not(.modal):not(.nx-lightbox):not(.sheet-backdrop){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .bottom-nav,.modal-backdrop,.nx-lightbox{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
