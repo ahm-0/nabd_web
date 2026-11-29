@@ -556,7 +556,7 @@
 
   function notificationCardMarkup(notification) {
     const unread = !notification.read_at;
-    return `<article class="notification-card ${unread ? 'is-unread' : ''}" data-notification-open="${escapeHTML(notification.id)}" tabindex="0" aria-label="${escapeHTML(notification.title)}"><span class="notification-card-marker" aria-hidden="true"></span><span class="notification-card-avatar" aria-hidden="true"><i class="fa-solid fa-bell"></i></span><div class="notification-card-content"><div class="notification-card-topline"><b>${unread ? 'إشعار جديد' : 'إشعار'}</b><time datetime="${escapeHTML(notification.created_at || '')}">${escapeHTML(displayAdminDate(notification.created_at))}</time></div><h3>${escapeHTML(notification.title)}</h3><p>${escapeHTML(notification.body).replace(/\n/g, '<br>')}</p></div><button class="notification-mark-read" type="button" data-notification-read="${escapeHTML(notification.id)}" ${unread ? '' : 'disabled'} aria-label="${unread ? 'تعليم الإشعار كمقروء' : 'تمت قراءة الإشعار'}">${unread ? '<i class="fa-solid fa-check"></i><span>تعليم كمقروء</span>' : '<i class="fa-solid fa-check-double"></i><span>مقروء</span>'}</button></article>`;
+    return `<article class="notification-card ${unread ? 'is-unread' : ''}" data-notification-open="${escapeHTML(notification.id)}" data-url="${escapeHTML(/^(?!\/\/)[\w./?=&%-]+$/.test(notification.action_url || '') ? notification.action_url : '')}" tabindex="0" aria-label="${escapeHTML(notification.title)}"><span class="notification-card-marker" aria-hidden="true"></span><span class="notification-card-avatar" aria-hidden="true"><i class="fa-solid fa-bell"></i></span><div class="notification-card-content"><div class="notification-card-topline"><b>${unread ? 'إشعار جديد' : 'إشعار'}</b><time datetime="${escapeHTML(notification.created_at || '')}">${escapeHTML(displayAdminDate(notification.created_at))}</time></div><h3>${escapeHTML(notification.title)}</h3><p>${escapeHTML(notification.body).replace(/\n/g, '<br>')}</p></div><button class="notification-mark-read" type="button" data-notification-read="${escapeHTML(notification.id)}" ${unread ? '' : 'disabled'} aria-label="${unread ? 'تعليم الإشعار كمقروء' : 'تمت قراءة الإشعار'}">${unread ? '<i class="fa-solid fa-check"></i><span>تعليم كمقروء</span>' : '<i class="fa-solid fa-check-double"></i><span>مقروء</span>'}</button></article>`;
   }
 
   function notificationGroupLabel(notification, index) {
@@ -612,6 +612,9 @@
     updateNotificationBadges();
   }
 
+  /* تحديث دوري للإشعارات الجديدة (دعم/خاص/عامة) عند العودة للتطبيق وكل دقيقة */
+  { let last = 0; const fresh = () => { if (document.hidden || Date.now() - last < 20000 || !supabaseClient || !currentAuthUser) return; last = Date.now(); void loadAppNotifications(); };
+    document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 60000); }
   async function markNotificationRead(notificationId) {
     const notification = appNotifications.find(item => item.id === notificationId);
     if (!notification || notification.read_at || !supabaseClient || !currentAuthUser) return;
@@ -647,12 +650,13 @@
         const card = event.target.closest('[data-notification-open]');
         const id = readButton?.dataset.notificationRead || card?.dataset.notificationOpen;
         if (id && !event.target.closest('a')) void markNotificationRead(id);
+        const go = card?.dataset.url; if (go && !event.target.closest('a, button')) setTimeout(() => { window.location.href = go; }, 120);
       });
       $('#notificationsList')?.addEventListener('keydown', event => {
         if ((event.key !== 'Enter' && event.key !== ' ') || event.target.closest('button, a')) return;
         event.preventDefault();
         const card = event.target.closest('[data-notification-open]');
-        if (card) void markNotificationRead(card.dataset.notificationOpen);
+        if (card) { void markNotificationRead(card.dataset.notificationOpen); if (card.dataset.url) setTimeout(() => { window.location.href = card.dataset.url; }, 120); }
       });
     }
     renderNotifications();
