@@ -1,0 +1,35 @@
+/* مختبر التخصصات الجامعية */
+body[data-page="uni-labs"] .ul-head{display:flex;align-items:center;gap:12px;padding:18px 16px;margin-bottom:12px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0ea5a4,#2563eb 55%,#7c3aed);box-shadow:0 14px 30px -14px rgba(37,99,235,.7)}
+body[data-page="uni-labs"] .ul-head h2{margin:0;font-size:19px;font-weight:800}
+body[data-page="uni-labs"] .ul-head p{margin:3px 0 0;font-size:12px;opacity:.92;line-height:1.7}
+body[data-page="uni-labs"] .ul-back{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.18);color:#fff;text-decoration:none}
+body[data-page="uni-labs"] .ul-head-ico{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:21px;background:rgba(255,255,255,.2)}
+body[data-page="uni-labs"] .ul-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+body[data-page="uni-labs"] .ul-chips::-webkit-scrollbar{display:none}
+body[data-page="uni-labs"] .ul-chip{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--nabd-line,rgba(130,150,200,.3));background:var(--nabd-surface,rgba(130,150,200,.1));color:var(--nabd-text,inherit);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+body[data-page="uni-labs"] .ul-chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#0ea5a4,#2563eb)}
+body[data-page="uni-labs"] .ul-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+body[data-page="uni-labs"] .ul-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:13px;border-radius:18px;border:1px solid var(--nabd-line,rgba(130,150,200,.3));background:var(--nabd-surface,rgba(130,150,200,.1));color:var(--nabd-text,inherit);font:inherit;cursor:pointer;transition:transform .15s}
+body[data-page="uni-labs"] .ul-card:active{transform:scale(.98)}
+body[data-page="uni-labs"] .ul-ico{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+body[data-page="uni-labs"] .ul-txt{display:grid;gap:3px;min-width:0}
+body[data-page="uni-labs"] .ul-txt b{font-size:14px;line-height:1.5}
+body[data-page="uni-labs"] .ul-txt small{font-size:11.5px;opacity:.75;line-height:1.7}
+body[data-page="uni-labs"] .ul-tag{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(37,99,235,.14);color:#2563eb;width:max-content}
+html[data-theme="dark"] body[data-page="uni-labs"] .ul-tag{color:#7cc0ff;background:rgba(124,192,255,.15)}
+body[data-page="uni-labs"] .ul-empty{padding:30px 10px;text-align:center;opacity:.7}
+body[data-page="uni-labs"] .ul-note{margin-top:14px;display:flex;gap:8px;font-size:11.5px;opacity:.75;line-height:1.8}
+/* العارض بملء الشاشة */
+.ul-viewer{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:#0b1220}
+.ul-vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#0f1a2e;color:#fff}
+.ul-vbar b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ul-vbar button{flex:none;width:38px;height:38px;border:0;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
+.ul-vframe{position:relative;flex:1;min-height:0;background:#fff}
+.ul-vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.ul-vload{position:absolute;inset:0;display:grid;place-content:center;gap:10px;justify-items:center;color:#fff;background:#0b1220;text-align:center;padding:20px}
+.ul-vload[hidden]{display:none}
+.ul-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ulspin .8s linear infinite}
+@keyframes ulspin{to{transform:rotate(360deg)}}
+.ul-vhint{position:absolute;inset-inline:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;background:#0f1a2ef2;color:#fff;font-size:12px}
+.ul-vhint[hidden]{display:none}
+.ul-vhint button{margin-inline-start:auto;flex:none;padding:7px 12px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer}

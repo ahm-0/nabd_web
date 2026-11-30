@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-11-19-news-chat-v77';
+const CACHE_VERSION = '2026-11-19-news-chat-v78';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -44,6 +44,9 @@ const APP_SHELL = [
   './tests.html',
   './time-organizer.html',
   './universities.html',
+  './uni-labs.html',
+  './uni-labs.css',
+  './uni-labs.js',
   './university-admission-2026.html',
   './university-directory.html',
   './university-info.html',
