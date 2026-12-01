@@ -49,7 +49,7 @@
     $('#l3Hint').style.display = is2d ? 'none' : ''; ['#l3Lab', '#l3Rot', '#l3Rst'].forEach(s => { $(s).style.display = is2d ? 'none' : ''; });
     if (is2d) { if (E) E.setRun(false); const ctx = { stage: dom, state: states[m.id], say, ui: { syncPlay: v => { const b = document.querySelector('#l3Ctl button[data-i="0"]'); if (b) { b.querySelector('i').className = 'fa-solid ' + (v ? 'fa-pause' : 'fa-play'); b.querySelector('span').textContent = v ? 'إيقاف' : 'تشغيل'; } } } }; inst = m.mount(ctx); renderControls(inst.controls); renderParts(); return; }
     if (!E) return; E.setRun(true); E.clear(); E.S.tick = null; E.S.cam.auto = false; $('#l3Rot').classList.remove('on');
-    const ctx = { E, G: L3.G, M: L3.M, V: L3.V, add: (mesh, o) => E.add(mesh, o), say, status, state: states[m.id], rebuild: () => rebuild() };
+    const ctx = { E, G: L3.G, M: L3.M, V: L3.V, add: (mesh, o) => E.add(mesh, o), say, status, state: states[m.id], rebuild: () => rebuild(), refresh: () => { if (inst && cur === m) { renderControls(inst.controls); renderParts(); } } };
     function rebuild() { const keep = Object.assign({}, E.S.cam, { target: E.S.cam.target.slice() }); const lbl = E.S.showLabels; E.clear(); E.S.tick = null; inst = m.build(ctx); E.S.tick = inst.tick || null; Object.assign(E.S.cam, keep, { vy: 0, vp: 0 }); E.S.showLabels = lbl; renderControls(inst.controls); renderParts(); $('#l3Rot').classList.toggle('on', !!E.S.cam.auto); }
     inst = m.build(ctx); E.S.tick = inst.tick || null; E.setHome(m.home); renderControls(inst.controls); renderParts(); $('#l3Rot').classList.toggle('on', !!E.S.cam.auto);
     E.S.onPick = o => selectObj(o);

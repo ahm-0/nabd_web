@@ -74,10 +74,10 @@
     }
   };
   /* ---------- المشهد ---------- */
-  const VS = 'attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec3 vW;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}';
-  const FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec3 uCol;uniform vec3 uEye;uniform vec4 uLP;uniform float uA,uEm,uShine,uHi,uUnlit,uClipOn;uniform vec4 uC1;uniform vec4 uC2;' +
+  const VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec2 aT;varying vec2 vT;uniform mat4 uVP;uniform mat4 uM;varying vec3 vN;varying vec3 vW;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;vT=aT;gl_Position=uVP*w;}';
+  const FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec3 uCol;uniform vec3 uEye;uniform vec4 uLP;varying vec2 vT;uniform sampler2D uTex;uniform float uHasTex;uniform float uA,uEm,uShine,uHi,uUnlit,uClipOn;uniform vec4 uC1;uniform vec4 uC2;' +
     'void main(){if(uClipOn>0.5){bool a=dot(vW,uC1.xyz)>uC1.w;bool b=dot(vW,uC2.xyz)>uC2.w;if(uClipOn<1.5?a:(a&&b))discard;}' +
-    'vec3 n=normalize(vN);bool ff=gl_FrontFacing;if(!ff)n=-n;vec3 v=normalize(uEye-vW);vec3 base=uCol;if(!ff)base*=0.72;vec3 c;' +
+    'vec3 n=normalize(vN);bool ff=gl_FrontFacing;if(!ff)n=-n;vec3 v=normalize(uEye-vW);vec3 base=uCol;if(uHasTex>0.5)base*=texture2D(uTex,vT).rgb;if(!ff)base*=0.72;vec3 c;' +
     'if(uUnlit>0.5){c=base*(1.0+uEm);}else{vec3 L=uLP.w>0.5?normalize(uLP.xyz-vW):normalize(uLP.xyz);float d=max(dot(n,L),0.0);float amb=0.34+0.22*n.y;vec3 h=normalize(L+v);float sp=pow(max(dot(n,h),0.0),uShine)*0.55;float rim=pow(1.0-max(dot(n,v),0.0),2.6);' +
     'c=base*(amb+d*0.9)+vec3(sp)+rim*0.28*mix(vec3(1.0),base,0.4)+uEm*base+uHi*vec3(0.22,0.34,0.5);}' +
     'gl_FragColor=vec4(c*uA,uA);}';
@@ -85,14 +85,14 @@
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
     if (!gl) return null;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pg, 0, 'aP'); gl.bindAttribLocation(pg, 1, 'aN'); gl.linkProgram(pg); gl.useProgram(pg);
-    const U = {}; ['uVP', 'uM', 'uCol', 'uEye', 'uLP', 'uA', 'uEm', 'uShine', 'uHi', 'uUnlit', 'uClipOn', 'uC1', 'uC2'].forEach(n => U[n] = gl.getUniformLocation(pg, n));
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pg, 0, 'aP'); gl.bindAttribLocation(pg, 1, 'aN'); gl.bindAttribLocation(pg, 2, 'aT'); gl.linkProgram(pg); gl.useProgram(pg);
+    const U = {}; ['uVP', 'uM', 'uCol', 'uEye', 'uLP', 'uA', 'uEm', 'uShine', 'uHi', 'uUnlit', 'uClipOn', 'uC1', 'uC2', 'uTex', 'uHasTex'].forEach(n => U[n] = gl.getUniformLocation(pg, n));
+    const u32 = gl.getExtension('OES_element_index_uint'); gl.uniform1i(U.uTex, 0); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const S = { objs: [], light: [3, 6, 5, 0], clip: { mode: 0, n1: [0, 0, 1], d1: 0, n2: [1, 0, 0], d2: 0 }, cam: { yaw: 0.5, pitch: 0.25, dist: 7, target: [0, 0, 0], vy: 0, vp: 0, auto: false, autoSpeed: 0.25 }, sel: null, hl: 0, onPick: null, showLabels: false, W: 1, H: 1, tick: null };
     const home = { yaw: 0.5, pitch: 0.25, dist: 7, target: [0, 0, 0] };
     function add(mesh, o = {}) {
       if (!mesh.vb) { mesh.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW); mesh.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.i, gl.STATIC_DRAW); mesh.n = mesh.i.length;
-        let c = [0, 0, 0]; const cnt = mesh.v.length / 6; for (let i = 0; i < mesh.v.length; i += 6) { c[0] += mesh.v[i]; c[1] += mesh.v[i + 1]; c[2] += mesh.v[i + 2]; } c = c.map(x => x / cnt); let r = 0; for (let i = 0; i < mesh.v.length; i += 6) r = Math.max(r, Math.hypot(mesh.v[i] - c[0], mesh.v[i + 1] - c[1], mesh.v[i + 2] - c[2])); mesh.bc = c; mesh.br = r; }
+        let c = [0, 0, 0]; const st = mesh.st || 6, cnt = mesh.v.length / st; for (let i = 0; i < mesh.v.length; i += st) { c[0] += mesh.v[i]; c[1] += mesh.v[i + 1]; c[2] += mesh.v[i + 2]; } c = c.map(x => x / cnt); let r = 0; for (let i = 0; i < mesh.v.length; i += st) r = Math.max(r, Math.hypot(mesh.v[i] - c[0], mesh.v[i + 1] - c[1], mesh.v[i + 2] - c[2])); mesh.bc = c; mesh.br = r; }
       const ob = Object.assign({ mesh, m: M.id(), color: [0.8, 0.8, 0.8], a: 1, em: 0, shine: 40, unlit: false, clip: false, vis: true, pick: true, name: '', info: '', anchor: null }, o); ob.scl = ob.scl || 1; S.objs.push(ob); return ob;
     }
     function clear() { S.objs.length = 0; S.sel = null; S.clip.mode = 0; S.light = [3, 6, 5, 0]; if (labelsEl) labelsEl.innerHTML = ''; }
@@ -106,9 +106,9 @@
       const k = S.clip; gl.uniform4f(U.uC1, k.n1[0], k.n1[1], k.n1[2], k.d1); gl.uniform4f(U.uC2, k.n2[0], k.n2[1], k.n2[2], k.d2);
       const vis = S.objs.filter(o => o.vis), op = vis.filter(o => o.a >= 0.99), tr = vis.filter(o => o.a < 0.99).map(o => [o, V.dot(V.sub(M.pt(o.m, o.mesh.bc), EYE), V.sub(S.cam.target, EYE))]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
       const one = o => {
-        const m = o.mesh; gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+        const m = o.mesh; gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); const st = (m.st || 6) * 4; gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, st, 12); if (m.st === 8) { gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, st, 24); } else { gl.disableVertexAttribArray(2); gl.vertexAttrib2f(2, 0, 0); } if (o.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.tex); } gl.uniform1f(U.uHasTex, o.tex && m.st === 8 ? 1 : 0);
         gl.uniformMatrix4fv(U.uM, false, o.m); gl.uniform3fv(U.uCol, o.color); gl.uniform1f(U.uA, o.a); gl.uniform1f(U.uEm, o.em); gl.uniform1f(U.uShine, o.shine); gl.uniform1f(U.uUnlit, o.unlit ? 1 : 0);
-        gl.uniform1f(U.uHi, o === S.sel ? 0.55 + 0.3 * Math.sin(tm / 220) : 0); gl.uniform1f(U.uClipOn, o.clip ? S.clip.mode : 0); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1f(U.uHi, o === S.sel ? 0.55 + 0.3 * Math.sin(tm / 220) : 0); gl.uniform1f(U.uClipOn, o.clip ? S.clip.mode : 0); gl.drawElements(gl.TRIANGLES, m.n, m.i instanceof Uint32Array && u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
       };
       gl.depthMask(true); op.forEach(one); gl.depthMask(false); tr.forEach(one); gl.depthMask(true);
       if (S.showLabels && labelsEl) drawLabels();
@@ -149,7 +149,8 @@
       if (S.tick) S.tick(t / 1000, dt); draw(t);
     }
     raf = requestAnimationFrame(frame);
-    return { S, add, clear, pick, reset, setHome, proj, hideLabels, setRun: v => { run = v; }, destroy: () => cancelAnimationFrame(raf), gl };
+    function tex(img) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); const w = img.width, h = img.height, pot = !(w & (w - 1)) && !(h & (h - 1)); if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); } else { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); } gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; }
+    return { tex, u32: !!u32, S, add, clear, pick, reset, setHome, proj, hideLabels, setRun: v => { run = v; }, destroy: () => cancelAnimationFrame(raf), gl };
   }
   window.L3 = { create, G, M, V };
 })();
