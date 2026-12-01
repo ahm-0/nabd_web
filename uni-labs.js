@@ -16,16 +16,18 @@
   const KEY = 'nabd_uni_labs_v1';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const BUILT = (window.LAB_MODELS || []).map(m => ({ id: 'b:' + m.id, mid: m.id, title: m.title, description: m.desc, icon: m.icon, c1: m.c1, c2: m.c2, specs: m.specs || [], kind: m.kind === '2d' ? '2D' : '3D' }));
   let rows = [], cur = 'all', viewer = null;
   try { rows = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch { rows = []; }
 
   function chips() {
-    const present = Object.keys(SPEC).filter(k => rows.some(r => r.specialty === k));
+    const present = Object.keys(SPEC).filter(k => rows.some(r => r.specialty === k) || BUILT.some(b => b.specs.includes(k)));
     $('#ulChips').innerHTML = ['all', ...present].map(k => `<button type="button" class="ul-chip ${k === cur ? 'on' : ''}" data-k="${k}"><i class="fa-solid ${k === 'all' ? 'fa-border-all' : SPEC[k][1]}"></i>${k === 'all' ? 'الكل' : SPEC[k][0]}</button>`).join('');
   }
   function cards() {
     const list = rows.filter(r => cur === 'all' || r.specialty === cur);
-    $('#ulGrid').innerHTML = list.length ? list.map(r => { const s = SPEC[r.specialty] || SPEC.general; return `<button type="button" class="ul-card" data-id="${esc(r.id)}"><span class="ul-ico" style="--c1:${s[2]};--c2:${s[3]}"><i class="fa-solid ${esc(r.icon || s[1])}"></i></span><span class="ul-txt"><b>${esc(r.title)}</b>${r.description ? `<small>${esc(r.description)}</small>` : ''}<span class="ul-tag">${s[0]} · ${r.open_mode === 'browser' ? 'يُفتح بنافذة مستقلة' : 'يُفتح داخل التطبيق'}</span></span></button>`; }).join('') : '<div class="ul-empty">لا توجد أدوات في هذا التخصص بعد.</div>';
+    const own = BUILT.filter(b => cur === 'all' || b.specs.includes(cur)).map(b => `<a class="ul-card ul-own" href="lab3d.html?m=${esc(b.mid)}"><span class="ul-ico" style="--c1:${b.c1};--c2:${b.c2}"><i class="fa-solid ${esc(b.icon)}"></i></span><span class="ul-txt"><b>${esc(b.title)}</b><small>${esc(b.description)}</small><span class="ul-tag">من تصميم نبض التفوق · ${b.kind} تفاعلي</span></span></a>`).join('');
+    $('#ulGrid').innerHTML = own + (list.length ? list.map(r => { const s = SPEC[r.specialty] || SPEC.general; return `<button type="button" class="ul-card" data-id="${esc(r.id)}"><span class="ul-ico" style="--c1:${s[2]};--c2:${s[3]}"><i class="fa-solid ${esc(r.icon || s[1])}"></i></span><span class="ul-txt"><b>${esc(r.title)}</b>${r.description ? `<small>${esc(r.description)}</small>` : ''}<span class="ul-tag">${s[0]} · ${r.open_mode === 'browser' ? 'يُفتح بنافذة مستقلة' : 'يُفتح داخل التطبيق'}</span></span></button>`; }).join('') : (own ? '' : '<div class="ul-empty">لا توجد أدوات في هذا التخصص بعد.</div>'));
   }
   function render() { chips(); cards(); }
 

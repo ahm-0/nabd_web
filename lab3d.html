@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(()=>{try{const f=(location.pathname.split('/').pop()||'index.html');if(/^(auth|privacy|about)(\.html)?$/.test(f))return;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k))return;}document.documentElement.style.visibility='hidden';location.replace('auth.html');}catch(e){}})();</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071324">
+  <title>نبض التفوق | مجسّمات 3D</title>
+  <script id="nabd-theme-init">(()=>{try{const raw=localStorage.getItem('nabd_v3_student')||localStorage.getItem('nabd_v2_student');const saved=raw?JSON.parse(raw):null;const theme=saved?.theme==='dark'&&saved?.themeSet?'dark':'light';document.documentElement.dataset.theme=theme;const meta=document.querySelector('meta[name=\"theme-color\"]');if(meta)meta.content=theme==='light'?'#f2f7ff':'#080d19';}catch{document.documentElement.dataset.theme='light';}})();</script><link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="assets/bundle/pwa.b83d2ef2.js"></script>
+
+  <link rel="preconnect" href="https://vyjosbxjizttdwnrphza.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<meta name="nabd-single-file" content="true">
+<link rel="stylesheet" href="assets/bundle/all.min.e8e1e872.css">
+<link rel="stylesheet" href="lab3d/app.css"><link rel="stylesheet" href="nabd-perf.css">
+</head>
+<body class="l3-page" data-page="lab3d">
+<header class="l3-top"><a href="uni-labs.html" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></a><div class="l3-title"><b id="l3T">مجسّمات</b><small id="l3S">من تصميم نبض التفوق</small></div><button type="button" id="l3Lab" aria-label="إظهار الأسماء" title="الأسماء"><i class="fa-solid fa-tags"></i></button><button type="button" id="l3Rot" aria-label="دوران تلقائي" title="دوران"><i class="fa-solid fa-rotate"></i></button><button type="button" id="l3Rst" aria-label="إعادة الوضع" title="إعادة"><i class="fa-solid fa-crosshairs"></i></button></header>
+<main class="l3-stage" id="l3Stage"><canvas id="l3C"></canvas><div class="l3-labels" id="l3Lbl"></div><div class="l3-dom" id="l3Dom"></div><div class="l3-hint" id="l3Hint">اسحب للتدوير · اقرص للتكبير · اضغط على جزء لشرحه</div><div class="l3-err" id="l3Err"><div><i class="fa-solid fa-triangle-exclamation"></i><br>جهازك أو متصفحك لا يدعم الرسم ثلاثي الأبعاد (WebGL).</div></div></main>
+<section class="l3-sheet" id="l3Sheet"><button class="l3-handle" id="l3H" type="button" aria-label="طيّ اللوحة"></button><div class="l3-body"><div class="l3-info"><b id="l3IT"></b><p id="l3IP"></p><p class="st" id="l3St" hidden></p></div><div class="l3-ctl" id="l3Ctl"></div><div class="l3-sub" id="l3PS" hidden>الأجزاء</div><div class="l3-chips" id="l3Parts"></div><div class="l3-sub">مجسّمات أخرى</div><div class="l3-chips" id="l3Models"></div></div></section>
+<script src="lab3d/engine.js"></script><script src="lab3d/models.js"></script><script src="lab3d/models2d.js"></script><script src="lab3d/app.js"></script>
+</body>
+</html>
