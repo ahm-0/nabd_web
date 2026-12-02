@@ -43,3 +43,16 @@ body[data-page="news"] .nw-live i{animation:none!important}
   .bottom-nav,.modal-backdrop,.nx-lightbox{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* سلاسة إضافية (v81): انتقال صفحات أخف، تقليل الرسم خارج الشاشة، وتحسين اللمس */
+@media (pointer:coarse){
+  ::view-transition-old(root){animation:nabd-fade-out .1s ease both!important}
+  ::view-transition-new(root){animation:nabd-fade-in .14s ease-out both!important}
+  html[data-fx] ::view-transition-old(root),html[data-fx] ::view-transition-new(root){animation-name:nabd-fade-out!important}
+  html[data-fx] ::view-transition-new(root){animation-name:nabd-fade-in!important}
+}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:auto!important}
+a,button,[role=button],input,select,textarea,label{touch-action:manipulation}
+.news-card,.nw-card,.lesson-card,.ul-card,.nx-tile,.chat-msg,.message,.msg-row,.notification-card,.study-card,.reference-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
+body{overscroll-behavior-y:none}
+.main-content{contain:layout style}
+img{decoding:async}
