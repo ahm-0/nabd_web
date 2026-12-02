@@ -52,7 +52,6 @@ body[data-page="news"] .nw-live i{animation:none!important}
 }
 html{-webkit-tap-highlight-color:transparent;scroll-behavior:auto!important}
 a,button,[role=button],input,select,textarea,label{touch-action:manipulation}
-.news-card,.nw-card,.lesson-card,.ul-card,.nx-tile,.chat-msg,.message,.msg-row,.notification-card,.study-card,.reference-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.news-card,.nw-card,.lesson-card,.ul-card,.nx-tile,.notification-card,.study-card,.reference-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
 body{overscroll-behavior-y:none}
-.main-content{contain:layout style}
 img{decoding:async}
