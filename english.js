@@ -2,9 +2,10 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), STAGES = window.EN_STAGES || [], KEY = 'nabd_en_v1';
+  const DICT = window.EN_DICT || {}; const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = () => { try { return Object.assign({ learn: {}, quiz: {}, xp: 0, streak: { day: '', n: 0 } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { learn: {}, quiz: {}, xp: 0, streak: { day: '', n: 0 } }; } };
+  const load = () => { try { return Object.assign({ learn: {}, quiz: {}, stage: {}, xp: 0, streak: { day: '', n: 0 } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { learn: {}, quiz: {}, xp: 0, streak: { day: '', n: 0 } }; } };
   let st = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
   const today = () => new Date().toISOString().slice(0, 10);
   function bumpStreak() { const t = today(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
@@ -14,12 +15,32 @@
   function pickVoice() { const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; voice = v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   let warned = false;
-  function speak(t) {
+  function speak(t, rate) {
     if (!('speechSynthesis' in window)) { if (!warned) { warned = true; alert('جهازك لا يدعم النطق الصوتي.'); } return; }
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.85; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch { /* تجاهل */ }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || 0.85; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch { /* تجاهل */ }
   }
   let ac = null;
   function beep(ok) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.type = 'sine'; const t = ac.currentTime; o.frequency.setValueAtTime(ok ? 660 : 220, t); if (ok) o.frequency.setValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + (ok ? 0.28 : 0.35)); o.start(t); o.stop(t + 0.4); } catch { /* تجاهل */ } }
+
+  const tap = t => String(t).split(/(\s+)/).map(p => /^\s+$/.test(p) ? p : `<span class="en-tw" data-w="${esc(p.replace(/[^A-Za-z']/g, '').toLowerCase())}">${esc(p)}</span>`).join('');
+  const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* تجاهل */ } };
+  function pop(el) {
+    const w = el.dataset.w; if (!w) return; speak(el.textContent.replace(/[^A-Za-z']/g, ''));
+    let p = $('#enPop'); if (!p) { p = document.createElement('div'); p.id = 'enPop'; p.className = 'en-pop'; ov.appendChild(p); }
+    const r = el.getBoundingClientRect(); p.innerHTML = `<b>${esc(el.textContent.replace(/[^A-Za-z']/g, ''))}</b> ${esc(DICT[w] || 'لا يوجد معنى مسجّل لهذه الكلمة بعد')}`;
+    p.style.display = 'block'; p.style.top = Math.max(60, r.top - 54) + 'px'; p.style.left = Math.min(window.innerWidth - 220, Math.max(10, r.left + r.width / 2 - 100)) + 'px';
+    clearTimeout(pop.t); pop.t = setTimeout(() => { p.style.display = 'none'; }, 2600);
+  }
+  function listen(word, done) {
+    if (!SR) return done(null);
+    let fin = false; const rec = new SR(); rec.lang = 'en-US'; rec.maxAlternatives = 5; rec.interimResults = false;
+    const end = v => { if (fin) return; fin = true; try { rec.stop(); } catch { /* تجاهل */ } done(v); };
+    rec.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript.toLowerCase().replace(/[^a-z' ]/g, '').trim()), w = word.toLowerCase(); end(alts.some(a => a === w || a.includes(w) || (w.length > 3 && lev(a, w) <= 1))); };
+    rec.onerror = () => end(null); rec.onnomatch = () => end(false); rec.onend = () => end(false);
+    try { rec.start(); } catch { end(null); }
+    setTimeout(() => end(false), 7000);
+  }
+  function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 
   /* ---- المسار ---- */
   const level = () => Math.floor(st.xp / 50) + 1;
@@ -52,7 +73,7 @@
   };
   function start(i, kind) {
     const s = STAGES[i], pool = s.words; let steps = [];
-    if (kind === 'learn') { steps = [...pool.map(w => ({ type: 'card', w })), ...shuffle(pool).map(w => ask(w, Math.random() < 0.5 ? 'en2ar' : 'ar2en', pool))]; }
+    if (kind === 'learn') { steps = [...pool.map(w => ({ type: 'card', w })), ...shuffle(pool).map(w => ask(w, Math.random() < 0.5 ? 'en2ar' : 'ar2en', pool)), ...(SR ? shuffle(pool).slice(0, 3).map(w => ({ type: 'speak', w })) : [])]; }
     else { const types = ['listen', 'en2ar', 'ar2en']; steps = shuffle(pool).map((w, k) => ask(w, types[k % 3], pool)); steps.push(...shuffle(pool).slice(0, 4).map((w, k) => ask(w, types[(k + 1) % 3], pool))); steps = shuffle(steps); }
     L = { i, kind, s, steps, idx: 0, hearts: 3, mistakes: 0, total: steps.length, answered: false, sel: -1 };
     ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; step();
@@ -66,8 +87,12 @@
     if (L.idx >= L.steps.length) return finish();
     const q = L.steps[L.idx]; L.answered = false; L.sel = -1;
     if (q.type === 'card') {
-      frame(`<div class="en-card"><div class="en-emo">${q.w.ic}</div><div class="en-w">${esc(q.w.en)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع</button><div class="en-m">${esc(q.w.ar)}</div><div class="en-ex">${esc(q.w.ex)}</div><div class="en-exa">${esc(q.w.exAr)}</div><button type="button" class="en-spk" style="background:#7c3aed;box-shadow:0 4px 0 #6d28d9" data-a="sp2"><i class="fa-solid fa-volume-high"></i> الجملة</button></div>`, '<button class="en-go" type="button" data-a="next">متابعة</button>');
+      frame(`<div class="en-card"><div class="en-emo">${q.w.ic}</div><div class="en-w">${esc(q.w.en)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع</button><button type="button" class="en-spk en-slow" data-a="slow">🐢 ببطء</button><div class="en-m">${esc(q.w.ar)}</div><div class="en-ex">${tap(q.w.ex)}</div><div class="en-hint">👆 اضغط أي كلمة في الجملة لمعرفة معناها</div><div class="en-exa">${esc(q.w.exAr)}</div><button type="button" class="en-spk" style="background:#7c3aed;box-shadow:0 4px 0 #6d28d9" data-a="sp2"><i class="fa-solid fa-volume-high"></i> الجملة</button></div>`, '<button class="en-go" type="button" data-a="next">متابعة</button>');
       setTimeout(() => speak(q.w.en), 250); return;
+    }
+    if (q.type === 'speak') {
+      frame(`<h3 class="en-q">انطق هذه الكلمة بصوتك</h3><div class="en-card"><div class="en-emo">${q.w.ic}</div><div class="en-w">${esc(q.w.en)}</div><div class="en-m">${esc(q.w.ar)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع أولاً</button><button type="button" class="en-mic" id="enMic" data-a="mic">🎤</button><div class="en-fb" id="enFb">اضغط الميكروفون وانطق الكلمة</div></div>`, '<button class="en-go" type="button" data-a="skip" style="background:#64748b;box-shadow:0 5px 0 #475569">تخطّي</button>');
+      return;
     }
     frame(`<h3 class="en-q">${esc(q.q)}</h3>${q.type === 'listen' ? '<div style="text-align:center"><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> أعد الاستماع</button></div>' : ''}<div class="en-opts">${q.opts.map((o, k) => `<button type="button" class="en-opt ${o.l ? 'en-l' : ''}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`, '<div class="en-fb" id="enFb"></div><button class="en-go" id="enChk" type="button" data-a="chk" disabled>تحقق</button>');
     if (q.auto) setTimeout(() => speak(q.w.en), 300);
@@ -85,21 +110,31 @@
   async function finish() {
     const quiz = L.kind === 'quiz', stars = L.mistakes === 0 ? 3 : L.mistakes <= 2 ? 2 : 1, id = L.s.id;
     if (!quiz) st.learn[id] = true; else if (!st.quiz[id] || st.quiz[id].stars < stars) st.quiz[id] = { stars };
+    const wasStage = !!(st.stage && st.stage[id]); if (!st.stage) st.stage = {}; const stageNow = !!(st.learn[id] && st.quiz[id]) && !wasStage; if (stageNow) st.stage[id] = true;
     bumpStreak(); const gain = quiz ? 10 + stars * 5 : 10; st.xp += gain; save();
     let ptsTxt = ''; const aw = window.nabdPoints && window.nabdPoints.award;
     const r = aw ? await aw(quiz ? 'english_quiz' : 'english_learn') : 0;
     ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : 'وصلت للحد اليومي من نقاط لوحة الشرف، واصل التعلّم!';
-    ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:100%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">${quiz ? ['🥉', '🥈', '🥇'][stars - 1] : '🎓'}</div><h3>${quiz ? 'أنهيت الاختبار!' : 'أنهيت تعلّم الكلمات!'}</h3>${quiz ? `<div class="en-stars" style="font-size:30px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}<span class="en-xp">⚡ +${gain} نقطة إنكليزية</span><p>${ptsTxt}</p><p>المستوى ${level()}</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="x">تم</button></div>`;
+    let sr = 0; if (stageNow && aw) sr = await aw('english_stage_' + id); vib([40, 30, 80]);
+    const stageBlock = stageNow ? `<div class="en-stage">🏅 أنجزت المرحلة كاملة!<br><b>${sr > 0 ? '+' + sr + ' نقطة إضافية في لوحة الشرف' : r === -1 ? 'سجّل الدخول لتحصل على 15 نقطة' : 'تم احتساب مكافأة المرحلة'}</b></div>` : '';
+    ov.innerHTML = `<div class="en-confetti">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.12}s;background:hsl(${(i * 47) % 360} 85% 58%)"></i>`).join('')}</div><div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:100%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">${quiz ? ['🥉', '🥈', '🥇'][stars - 1] : '🎓'}</div><h3>${quiz ? 'أنهيت الاختبار!' : 'أنهيت تعلّم الكلمات!'}</h3>${quiz ? `<div class="en-stars" style="font-size:30px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}<span class="en-xp">⚡ +${gain} نقطة إنكليزية</span>${stageBlock}<p>${ptsTxt}</p><p>المستوى ${level()}</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="x">تم</button></div>`;
   }
   function fail() { ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:${Math.round(L.idx / L.total * 100)}%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">💔</div><h3>انتهت المحاولات</h3><p>لا بأس، راجع الكلمات وأعد المحاولة.</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="again">حاول مجدداً</button></div>`; }
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'), o = e.target.closest('.en-opt');
     if (o && L && !L.answered) { L.sel = +o.dataset.k; ov.querySelectorAll('.en-opt').forEach(b => b.classList.toggle('sel', b === o)); const c = $('#enChk'); if (c) c.disabled = false; return; }
+    const tw = e.target.closest('.en-tw'); if (tw) { pop(tw); return; }
     if (!a || !L) return; const q = L.steps[L.idx];
     switch (a.dataset.a) {
       case 'x': close(); break;
       case 'sp': speak((q && q.w ? q.w.en : '')); break;
       case 'sp2': speak(q.w.ex); break;
+      case 'slow': speak(q.w.en, 0.45); break;
+      case 'skip': L.idx++; step(); break;
+      case 'mic': {
+        const m = $('#enMic'), fb = $('#enFb'); m.classList.add('rec'); fb.textContent = 'أسمعك… انطق الآن';
+        listen(q.w.en, ok => { m.classList.remove('rec'); if (ok === null) { fb.textContent = 'ميزة التعرّف على الصوت غير متاحة على جهازك أو لم يُسمح بالميكروفون.'; return; } beep(ok); vib(ok ? 30 : [60, 40, 60]); fb.textContent = ok ? 'نطق ممتاز! 🎉' : 'لم أفهمها جيداً، حاول مرة أخرى'; if (ok) { const f = $('#enFoot'); f.classList.add('ok'); f.innerHTML = '<button class="en-go" type="button" data-a="next">متابعة</button>'; } });
+        break; }
       case 'next': L.idx++; step(); break;
       case 'chk': check(); break;
       case 'cont': if (L.hearts <= 0 && L.kind === 'quiz') fail(); else step(); break;

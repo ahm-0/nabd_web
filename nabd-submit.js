@@ -45,6 +45,27 @@
   }
   function open() { if (!bg) build(); bg.hidden = false; }
   function close() { if (bg) bg.hidden = true; }
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-fab'; b.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>ارفع ملفاً</span>'; b.addEventListener('click', open);
-  const add = () => document.body.appendChild(b); document.body ? add() : document.addEventListener('DOMContentLoaded', add);
+  /* ملفات الطلاب المنشورة */
+  let lbg = null;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function openList() {
+    const c = window.nabdSupabase; if (!c) return;
+    if (!lbg) { lbg = document.createElement('div'); lbg.className = 'sb-bg'; lbg.innerHTML = '<div class="sb-sheet"><h3>ملفات الطلاب المنشورة</h3><div class="sb-sec"></div><div class="sb-list"></div><div class="sb-btns"><button type="button" class="sb-cn">إغلاق</button></div></div>'; document.body.appendChild(lbg); lbg.addEventListener('click', e => { if (e.target === lbg || e.target.closest('.sb-cn')) lbg.hidden = true; }); }
+    lbg.hidden = false; const grade = stageOf() || null; let sec = section || '';
+    const sc = lbg.querySelector('.sb-sec'), ls = lbg.querySelector('.sb-list');
+    const draw = async () => {
+      sc.innerHTML = ['', 'books', 'summaries', 'notes'].map(k => `<button type="button" class="sb-chip ${k === sec ? 'on' : ''}" data-k="${k}">${k ? S[k] : 'الكل'}</button>`).join('');
+      ls.innerHTML = '<p class="sb-sub">جارٍ التحميل…</p>';
+      const { data, error } = await c.rpc('submission_public_list', { p_grade: grade, p_section: sec || null });
+      if (error) { ls.innerHTML = '<p class="sb-sub">تعذر التحميل.</p>'; return; }
+      ls.innerHTML = (data || []).length ? data.map(r => `<button type="button" class="sb-item" data-p="${esc(r.file_path)}"><b>${esc(r.title)}</b><small>${G[r.grade] || ''} · ${S[r.section] || ''}${r.subject ? ' · ' + esc(r.subject) : ''}${r.file_size ? ' · ' + (r.file_size / 1048576).toFixed(1) + 'MB' : ''}</small>${r.description ? `<span>${esc(r.description)}</span>` : ''}</button>`).join('') : '<p class="sb-sub">لا توجد ملفات منشورة هنا بعد. كن أول من يساهم!</p>';
+    };
+    sc.onclick = e => { const k = e.target.closest('[data-k]'); if (k) { sec = k.dataset.k; draw(); } };
+    ls.onclick = async e => { const it = e.target.closest('[data-p]'); if (!it) return; const { data } = await c.storage.from('student-uploads').createSignedUrl(it.dataset.p, 600); if (data && data.signedUrl) window.open(data.signedUrl, '_blank', 'noopener'); };
+    draw();
+  }
+  const wrap = document.createElement('div'); wrap.className = 'sb-fabs';
+  wrap.innerHTML = '<button type="button" class="sb-fab" data-a="up"><i class="fa-solid fa-cloud-arrow-up"></i><span>ارفع ملفاً</span></button><button type="button" class="sb-fab sb-fab2" data-a="ls"><i class="fa-solid fa-folder-open"></i><span>ملفات الطلاب</span></button>';
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'up') open(); else openList(); });
+  const add = () => document.body.appendChild(wrap); document.body ? add() : document.addEventListener('DOMContentLoaded', add);
 })();

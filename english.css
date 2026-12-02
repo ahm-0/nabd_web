@@ -51,3 +51,31 @@ body[data-page="english"] .en-shell{display:grid;gap:14px;padding-bottom:110px}
 .en-xp{display:inline-flex;gap:8px;border-radius:14px;padding:10px 18px;background:rgba(250,204,21,.2);font-weight:800;color:#b45309}
 :root[data-theme=dark] .en-xp{color:#fde68a}
 body.en-lesson .bottom-nav,body.en-lesson .topbar{display:none!important}
+/* تحسينات التصميم */
+.en-head{position:relative;overflow:hidden}
+.en-head::after{content:"🦉";position:absolute;inset-inline-start:-6px;bottom:-14px;font-size:76px;opacity:.22;transform:rotate(-12deg)}
+.en-st{background:linear-gradient(160deg,rgba(14,165,164,.12),rgba(99,102,241,.1))}
+.en-nodes::before{content:"";position:absolute;top:30px;bottom:30px;inset-inline-start:50%;width:6px;margin-inline-start:-3px;border-radius:9px;background:repeating-linear-gradient(to bottom,rgba(130,150,180,.4) 0 10px,transparent 10px 20px)}
+.en-nw{position:relative;z-index:1}
+.en-node{will-change:transform}
+.en-body>*{animation:enIn .28s ease both}
+@keyframes enIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.en-card{background:linear-gradient(180deg,#fff,#f1f5f9);box-shadow:0 12px 30px rgba(15,23,42,.1)}
+:root[data-theme=dark] .en-card{background:linear-gradient(180deg,#14213d,#0f1a30)}
+.en-emo{animation:enBob 2.4s ease-in-out infinite}
+@keyframes enBob{50%{transform:translateY(-6px) scale(1.04)}}
+.en-slow{background:#0d9488!important;box-shadow:0 4px 0 #0f766e!important}
+.en-tw{display:inline-block;border-bottom:2px dotted #2563eb;margin:0 2px;padding:0 1px;cursor:pointer;border-radius:4px}
+.en-tw:active{background:rgba(37,99,235,.2)}
+.en-hint{font-size:12px;opacity:.65}
+.en-pop{position:fixed;z-index:5;display:none;width:200px;padding:9px 12px;border-radius:12px;background:#0f172a;color:#fff;font-size:14px;line-height:1.6;box-shadow:0 10px 24px rgba(0,0,0,.35);text-align:center}
+.en-pop b{display:block;color:#7dd3fc;direction:ltr}
+.en-mic{width:84px;height:84px;border-radius:50%;border:0;font-size:36px;color:#fff;background:#ef4444;box-shadow:0 6px 0 #b91c1c;cursor:pointer;margin:6px 0}
+.en-mic:active{transform:translateY(4px);box-shadow:0 2px 0 #b91c1c}
+.en-mic.rec{animation:enRec 1s infinite}
+@keyframes enRec{0%,100%{box-shadow:0 6px 0 #b91c1c,0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 6px 0 #b91c1c,0 0 0 18px rgba(239,68,68,0)}}
+.en-stage{margin-top:6px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-weight:800;line-height:1.9}
+.en-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.en-confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:enFall 2.6s linear infinite}
+@keyframes enFall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.en-emo,.en-confetti i,.en-node.cur,.en-mic.rec{animation:none!important}}
