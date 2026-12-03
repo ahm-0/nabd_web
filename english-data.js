@@ -1,19 +1,28 @@
-/* محتوى «تعلّم الإنكليزية». لإضافة مراحل: أضف كائناً جديداً إلى STAGES بنفس الشكل (6 كلمات لكل مرحلة). */
-window.EN_STAGES = [
-  { id: 's1', title: 'الأساسيات', sub: 'كلمات يومية تبدأ بها', color: '#0ea5a4', words: [
-    { en: 'Hello', ar: 'مرحباً', ic: '👋', ex: 'Hello, my name is Sara.', exAr: 'مرحباً، اسمي سارة.' },
-    { en: 'Thank you', ar: 'شكراً لك', ic: '🙏', ex: 'Thank you for your help.', exAr: 'شكراً لك على مساعدتك.' },
-    { en: 'Water', ar: 'ماء', ic: '💧', ex: 'I drink water every day.', exAr: 'أشرب الماء كل يوم.' },
-    { en: 'Book', ar: 'كتاب', ic: '📘', ex: 'This book is very useful.', exAr: 'هذا الكتاب مفيد جداً.' },
-    { en: 'Friend', ar: 'صديق', ic: '🧑‍🤝‍🧑', ex: 'He is my best friend.', exAr: 'هو أفضل صديق لي.' },
-    { en: 'School', ar: 'مدرسة', ic: '🏫', ex: 'We go to school by bus.', exAr: 'نذهب إلى المدرسة بالحافلة.' }] },
-  { id: 's2', title: 'حياتي اليومية', sub: 'العائلة والصباح والمشاعر', color: '#6366f1', words: [
-    { en: 'Family', ar: 'عائلة', ic: '👨‍👩‍👧', ex: 'I love my family.', exAr: 'أحب عائلتي.' },
-    { en: 'Teacher', ar: 'معلّم', ic: '🧑‍🏫', ex: 'The teacher explains the lesson.', exAr: 'المعلّم يشرح الدرس.' },
-    { en: 'Morning', ar: 'صباح', ic: '🌅', ex: 'Good morning, everyone!', exAr: 'صباح الخير للجميع!' },
-    { en: 'Happy', ar: 'سعيد', ic: '😊', ex: 'I am happy today.', exAr: 'أنا سعيد اليوم.' },
-    { en: 'Apple', ar: 'تفاحة', ic: '🍎', ex: 'She eats an apple.', exAr: 'هي تأكل تفاحة.' },
-    { en: 'Learn', ar: 'يتعلّم', ic: '🧠', ex: 'We learn something new.', exAr: 'نتعلّم شيئاً جديداً.' }] }
-];
+/* محتوى «تعلّم الإنكليزية». الكلمات المجانية فقط هنا؛ مراحل PRO تُحمَّل لاحقاً بعد اعتماد طريقة التفعيل.
+   مصدر مفردات البكلوريا: ملف «جميع مفردات كتاب الطالب للصف الثالث الثانوي الأدبي 2021-2022» المرفق من إدارة التطبيق. */
+const _w = a => a.map(([en, ar]) => ({ en, ar }));
+const _chunk = (list, n, prefix, names) => { const out = []; for (let i = 0; i < list.length; i += n) { const k = i / n; out.push({ id: prefix + String(k + 1).padStart(2, '0'), title: names(k), words: list.slice(i, i + n) }); } return out; };
+const _BAC_FC = _w([["Future","المستقبل"],["Explore","يستكشف"],["Clarity","الوضوح"],["Active","نشيط"],["Parents","الوالدان"],["Aspire to","يطمح ل"],["Different","مختلف"],["Choice","الخيار"],["Expectations","التوقعات"],["Importance","الأهمية"],["Aptitude","موهبة، مهارة"],["Strength","القوة"],["Test","الاختبار"],["Regarding","متعلق ب"],["Course","المنهاج"],["Desired","مرغوب به"],["Enable","يُمكّن"],["Psychologist","عالم النفس"],["Pressure","الضغط"],["Remuneration","التعويض المالي"],["Mental","فكري، ذهني"],["Value","القيمة"],["Earnings","الأرباح"],["Provide","يُزود، يعطي"],["Society","المجتمع"],["Field","المجال"],["Farmer","مزارع"],["Demotivation","الإحباط"],["Gather","يجتمع، يجمع"],["Dream","الحُلم"],["Researcher","الباحث"],["Core","الجوهر"],["Nowadays","هذه الأيام"],["Take into consideration","يأخذ بعين الاعتبار"],["Seek to","يسعى ل"],["Quality","النوعية"],["Natural","طبيعي"],["Service","الخدمة"],["Eager to","متشوق ل"],["Career","المهنة"],["Build","يبني"],["Highlighted","ملون، ملفت للانتباه"],["Agent","الوكيل، العميل"],["Opt","يختار"],["Become","يصبح"],["Misguide","يُضلل، يسيء توجيه"],["Burden","يُرهق، يُحمّل، يُثقل"],["A few","القليل"],["Selection","الاختيار"],["Mirror","مرآة"],["Weakness","الضعف"],["Reveal","يكشف"],["Well-informed","حسن الاطلاع"],["Lead","يقود"],["Easily","بسهولة"],["Right","صحيح، اليمين"],["Swayed","يتأثر، يترنح"],["Majority","الأغلبية"],["Negative","سلبي"],["Health","الصحة"],["Earn","يكسب"],["Match","يتماشى مع"],["Satisfying","القناعة، الرضا، مرضِية"],["Need","يحتاج"],["Utility workers","عمال المصالح (المهن)"],["Nurse","الممرض"],["Reject","يرفض"],["Decide","يقرر"],["Limit","الحد، النهاية"],["Self-reflection","انعكاس الذات"],["Path","الطريق"],["Think","يعتقد، يفكر"],["Influence","التأثير، يؤثر"],["Attain","يحصل على، يحقق"],["Advance","التقدم"],["Skill","المهارة"],["Amount","الكمية"],["Ability","القدرة"],["Confidence","الثقة"],["Role","الدور"],["Development","التطور"],["Know","يعرف"],["Completely","بشكل كامل"],["Choose","يختار"],["Unreal","غير حقيقي"],["Factors","العوامل"],["Process","العملية"],["Personality","الشخصية"],["Design","يُصمم"],["Information","المعلومات"],["Interested in","مهتم ب"],["Toward","نحو"],["The young","الشباب، اليافعين"],["Decision","القرار"],["Peer","النظير، الند"],["Although","بالرغم من"],["Impact","التأثير، الانطباع"],["Hold","يتضمن"],["Little","القليل"],["Aspiration","الطموح"],["Comfortable","مريح"],["Professional","المحترف"],["Garbage collectors","جامعو القمامة"],["Engineer","المهندس"],["Idea","فكرة"],["Suitable","ملائم، مناسب"],["Absolutely","تماما، مطلقا"],["Guide","يُرشد"],["Strategy","إستراتيجية، التخطيط"],["Recommend","ينصح"],["Reduce","يقلل"],["Load","يحمل"],["Paid","مدفوع"],["Debt","الدَّين"]]);
+const _BAC_SU = _w([["Self-confidence","الثقة بالنفس"],["Expectancy","الترقب، التوقع"],["Cowardice","الجُبن، الخوف"],["Sullenness","التجهم"],["Confusion","الاضطراب"],["Self-acceptance","تقبل الذات"],["Rich","غني"],["Repetition","التكرار"],["Jet","طائرة نفاثة"],["Build up","يزداد، يطور"],["Matters","القضايا"],["Achievable","تم إنجازه"],["Preparation","الاستعداد، التحضير"],["Accident","الصدفة"],["Perseverance","المواظبة، المثابرة"],["Sacrifice","التضحية"],["Accomplish","ينجز"],["Measure","مقاييس، إجراءات"],["Capabilities","الكفاءات"],["Cases","الحالات"],["Essential","مهم، جوهري"],["Stretch","يزيد، يطيل"],["Committed","ملتزم"],["Remind","يُذكّر"],["Secret","السر"],["Execute","ينفذ، يؤدي"],["Least","الأقل"],["Crucial","مهم، حاسم"],["Ingredient","العنصر، المركب"],["Method","الطريقة"],["Tasks","الواجبات، مهام"],["Talents","المواهب"],["Gift","موهبة، هبة"],["Needs","الحاجات"],["Interests","الاهتمامات"],["Louder","أعلى"],["Trigger","يُطلق، يبدأ"],["Inevitably","حتميا"],["Action-oriented","شخص عملي"],["Perspiration","جهد، عرق"],["Significant","مهم"],["Benefit","فائدة"],["Success","النجاح"],["Golden","ذهبي"],["Achieve","يُنجز"],["Dangerous","خطير"]]);
+const _bacUnit = k => (k < 14 ? 'Future Careers · ' + (k + 1) : 'Success · ' + (k - 13));
+window.EN_SECTIONS = {
+  nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 20,
+    stages: [{ id: 'n01', title: 'الأساسيات', words: [
+      { en: 'Hello', ar: 'مرحباً', ic: '👋', ex: 'Hello, my name is Sara.', exAr: 'مرحباً، اسمي سارة.' }, { en: 'Thank you', ar: 'شكراً لك', ic: '🙏', ex: 'Thank you for your help.', exAr: 'شكراً لك على مساعدتك.' },
+      { en: 'Water', ar: 'ماء', ic: '💧', ex: 'I drink water every day.', exAr: 'أشرب الماء كل يوم.' }, { en: 'Book', ar: 'كتاب', ic: '📘', ex: 'This book is very useful.', exAr: 'هذا الكتاب مفيد جداً.' },
+      { en: 'Friend', ar: 'صديق', ic: '🧑‍🤝‍🧑', ex: 'He is my best friend.', exAr: 'هو أفضل صديق لي.' }, { en: 'School', ar: 'مدرسة', ic: '🏫', ex: 'We go to school by bus.', exAr: 'نذهب إلى المدرسة بالحافلة.' }] },
+    { id: 'n02', title: 'حياتي اليومية', words: [
+      { en: 'Family', ar: 'عائلة', ic: '👨‍👩‍👧', ex: 'I love my family.', exAr: 'أحب عائلتي.' }, { en: 'Teacher', ar: 'معلّم', ic: '🧑‍🏫', ex: 'The teacher explains the lesson.', exAr: 'المعلّم يشرح الدرس.' },
+      { en: 'Morning', ar: 'صباح', ic: '🌅', ex: 'Good morning, everyone!', exAr: 'صباح الخير للجميع!' }, { en: 'Happy', ar: 'سعيد', ic: '😊', ex: 'I am happy today.', exAr: 'أنا سعيد اليوم.' },
+      { en: 'Apple', ar: 'تفاحة', ic: '🍎', ex: 'She eats an apple.', exAr: 'هي تأكل تفاحة.' }, { en: 'Learn', ar: 'يتعلّم', ic: '🧠', ex: 'We learn something new.', exAr: 'نتعلّم شيئاً جديداً.' }] }] },
+  bac: { key: 'bac', title: 'البكلوريا (أدبي)', sub: 'مفردات كتاب الطالب · الثالث الثانوي الأدبي', icon: '🎓', color: '#6366f1', prefix: 'a', free: 20, stages: _chunk([..._BAC_FC, ..._BAC_SU], 8, 'a', _bacUnit) }
+};
+/* قسم PRO: عدّل النصوص هنا عند اعتماد طريقة التفعيل */
+window.EN_PRO = {
+  title: 'نبض التفوق PRO', tagline: 'افتح كل مراحل مفردات المنهاج دون حدود',
+  perks: ['كل مراحل التاسع والبكلوريا بعد أول 20 مرحلة مجانية', 'تحديات إضافية ومراجعات شاملة لكل وحدة', 'إنجازات وجوائز حصرية في لوحة الشرف', 'تحديثات مستمرة بمفردات جديدة'],
+  how: 'سيتم إضافة شرح طريقة التفعيل هنا قريباً.', contact: ''
+};
+
 /* قاموس مصغّر: يظهر معنى الكلمة عند النقر عليها داخل الجمل. أضف كلمات جديدة هنا. */
 window.EN_DICT = { hello: 'مرحباً', my: 'ـي / خاصتي', name: 'اسم', is: 'يكون (هو/هي)', sara: 'سارة (اسم علم)', thank: 'يشكر', you: 'أنت / لك', for: 'من أجل / على', your: 'خاصتك', help: 'مساعدة', i: 'أنا', drink: 'أشرب', water: 'ماء', every: 'كل', day: 'يوم', this: 'هذا', book: 'كتاب', very: 'جداً', useful: 'مفيد', he: 'هو', best: 'الأفضل', friend: 'صديق', we: 'نحن', go: 'نذهب', to: 'إلى', school: 'مدرسة', by: 'بواسطة', bus: 'حافلة', love: 'أحب', family: 'عائلة', the: 'أداة التعريف (ال)', teacher: 'معلّم', explains: 'يشرح', lesson: 'درس', good: 'جيد / صباح الخير', morning: 'صباح', everyone: 'الجميع', am: 'أكون (أنا)', happy: 'سعيد', today: 'اليوم', she: 'هي', eats: 'تأكل', an: 'أداة نكرة (قبل حرف متحرك)', a: 'أداة نكرة', apple: 'تفاحة', learn: 'نتعلّم / يتعلّم', something: 'شيئاً', new: 'جديد', in: 'في', on: 'على', and: 'و', are: 'يكونون', can: 'يستطيع', what: 'ماذا' };

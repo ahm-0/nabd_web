@@ -1,14 +1,17 @@
-/* تعلّم الإنكليزية: مسار مراحل + درس تعلّم بالنطق والمعنى + اختبار + نقاط للوحة الشرف */
+/* تعلّم الإنكليزية: قسمان (التاسع/البكلوريا) بمراحل اختيار وتوصيل وتحديات وإنجازات، و20 مرحلة مجانية لكل قسم ثم PRO */
 (() => {
   'use strict';
-  const $ = s => document.querySelector(s), STAGES = window.EN_STAGES || [], KEY = 'nabd_en_v1';
+  const $ = s => document.querySelector(s), SEC = window.EN_SECTIONS || {}, PRO = window.EN_PRO || {}, KEY = 'nabd_en_v2';
   const DICT = window.EN_DICT || {}; const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = () => { try { return Object.assign({ learn: {}, quiz: {}, stage: {}, xp: 0, streak: { day: '', n: 0 } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return { learn: {}, quiz: {}, xp: 0, streak: { day: '', n: 0 } }; } };
+  const todayS = () => new Date().toISOString().slice(0, 10);
+  const fresh = () => ({ xp: 0, streak: { day: '', n: 0 }, done: { nine: {}, bac: {} }, ach: {}, daily: '', matches: 0 });
+  const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'), f = fresh(); return Object.assign(f, o, { done: Object.assign(f.done, o.done || {}) }); } catch { return fresh(); } };
   let st = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
-  const today = () => new Date().toISOString().slice(0, 10);
-  function bumpStreak() { const t = today(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
+  function bumpStreak() { const t = todayS(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
+  const level = () => Math.floor(st.xp / 60) + 1;
+  const snd = n => { if (window.nabdSound) window.nabdSound.play(n); };
 
   /* ---- الصوت ---- */
   let voice = null;
@@ -42,117 +45,212 @@
   }
   function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 
-  /* ---- المسار ---- */
-  const level = () => Math.floor(st.xp / 50) + 1;
-  const unlocked = (i, kind) => kind === 'learn' ? (i === 0 || !!st.quiz[STAGES[i - 1].id]) : !!st.learn[STAGES[i].id];
-  const OWL = `<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><ellipse cx="60" cy="124" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M22 30L34 6l16 18M98 30L86 6 70 24" fill="#1e3a8a"/><ellipse cx="60" cy="74" rx="44" ry="48" fill="#2563eb"/><ellipse cx="60" cy="88" rx="30" ry="32" fill="#bfdbfe"/><path d="M34 90h12l6-10 8 18 7-14h19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="52" r="17" fill="#fff"/><circle cx="78" cy="52" r="17" fill="#fff"/><circle cx="44" cy="54" r="8" fill="#0f172a"/><circle cx="76" cy="54" r="8" fill="#0f172a"/><circle cx="47" cy="51" r="3" fill="#fff"/><circle cx="79" cy="51" r="3" fill="#fff"/><path d="M54 62h12l-6 10z" fill="#f59e0b"/><path d="M14 80c-8 10-6 28 6 36 2-14 4-26-6-36zM106 80c8 10 6 28-6 36-2-14-4-26 6-36z" fill="#1d4ed8"/><path d="M22 28l38-14 38 14-38 14z" fill="#0f172a"/><path d="M98 30v16" stroke="#facc15" stroke-width="3"/><circle cx="98" cy="48" r="4" fill="#facc15"/></svg>`;
-  function render() {
-    const pill = (v, l) => `<div class="en-st"><b>${v}</b><span>${l}</span></div>`;
-    $('#enStats').innerHTML = pill('⭐ ' + level(), 'المستوى') + pill('⚡ ' + st.xp, 'نقاطك') + pill('🔥 ' + (st.streak.n || 0), 'أيام متتالية');
-    const offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0, cur = null, curStage = null, msg = '';
-    const bubbleSide = () => (offs[n % 8] >= 0 ? 'l' : 'r');
-    const nodes = [];
-    STAGES.forEach((s, i) => ['learn', 'quiz'].forEach(kind => {
-      const open = unlocked(i, kind), done = kind === 'learn' ? !!st.learn[s.id] : !!st.quiz[s.id], isCur = open && !done && !cur; if (isCur) { cur = 1; curStage = s; }
-      nodes.push({ i, kind, s, open, done, isCur, label: kind === 'learn' ? 'كلمات جديدة' : 'اختبار المرحلة', ico: kind === 'learn' ? '📖' : '⭐', stars: kind === 'quiz' && st.quiz[s.id] ? st.quiz[s.id].stars : 0, head: kind === 'learn' });
-    }));
-    ['كلمات جديدة', 'قواعد', 'كلمات جديدة', 'قواعد'].forEach(l => nodes.push({ soon: true, label: l }));
-    const allDone = nodes.filter(x => !x.soon).every(x => x.done);
-    msg = !cur ? 'أنت رائع! 🎉' : (st.learn[curStage.id] ? 'جاهز للاختبار؟' : 'هيّا نبدأ!');
-    let html = '';
-    nodes.forEach(nd => {
-      if (nd.head) html += `<div class="en-unit" style="--uc:${nd.s.color}"><b>المرحلة ${nd.i + 1}: ${esc(nd.s.title)}</b><small>${esc(nd.s.sub)}</small></div>`;
-      if (nd.soon && !nodes[n - 1].soon) html += '<div class="en-unit soon"><b>قريباً</b><small>مراحل جديدة قيد الإعداد</small></div>';
-      const o = offs[n % 8], mascot = nd.isCur || (allDone && n === nodes.filter(x => !x.soon).length - 1);
-      const stars = nd.stars ? '★'.repeat(nd.stars) + '☆'.repeat(3 - nd.stars) : '';
-      const mc = mascot ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">${msg}</div></div>` : '';
-      if (nd.soon) html += `<div class="en-nw" style="transform:translateX(${o}px)"><button type="button" class="en-node lock" disabled aria-label="${nd.label}"><i class="fa-solid fa-lock"></i></button><span class="en-node-l">${nd.label}</span></div>`;
-      else html += `<div class="en-nw" style="transform:translateX(${o}px)">${mc}<button type="button" class="en-node ${nd.open ? '' : 'lock'} ${nd.done ? 'done' : ''} ${nd.isCur ? 'cur' : ''}" style="--c:${nd.s.color}" data-i="${nd.i}" data-k="${nd.kind}" aria-label="${nd.label}">${nd.open ? nd.ico : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${nd.label}</span><span class="en-stars">${stars}</span></div>`;
-      n++;
-    });
-    $('#enPath').innerHTML = html;
-    const cs = curStage || STAGES[STAGES.length - 1]; if (cs) { $('#enCurT').textContent = 'المرحلة ' + (STAGES.indexOf(cs) + 1) + ': ' + cs.title; $('#enCurS').textContent = cs.sub; }
-  }
-  $('#enPath').addEventListener('click', e => { const b = e.target.closest('.en-node'); if (!b || b.disabled) return; const i = +b.dataset.i, k = b.dataset.k; if (b.classList.contains('lock')) { toastMsg(k === 'learn' ? 'أنهِ اختبار المرحلة السابقة أولاً' : 'أنهِ تعلّم كلمات هذه المرحلة أولاً'); return; } start(i, k); });
-  function toastMsg(t) { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
 
-  /* ---- الدرس ---- */
+  const OWL = `<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><ellipse cx="60" cy="124" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M22 30L34 6l16 18M98 30L86 6 70 24" fill="#1e3a8a"/><ellipse cx="60" cy="74" rx="44" ry="48" fill="#2563eb"/><ellipse cx="60" cy="88" rx="30" ry="32" fill="#bfdbfe"/><path d="M34 90h12l6-10 8 18 7-14h19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="52" r="17" fill="#fff"/><circle cx="78" cy="52" r="17" fill="#fff"/><circle cx="44" cy="54" r="8" fill="#0f172a"/><circle cx="76" cy="54" r="8" fill="#0f172a"/><circle cx="47" cy="51" r="3" fill="#fff"/><circle cx="79" cy="51" r="3" fill="#fff"/><path d="M54 62h12l-6 10z" fill="#f59e0b"/><path d="M14 80c-8 10-6 28 6 36 2-14 4-26-6-36zM106 80c8 10 6 28-6 36-2-14-4-26 6-36z" fill="#1d4ed8"/><path d="M22 28l38-14 38 14-38 14z" fill="#0f172a"/><path d="M98 30v16" stroke="#facc15" stroke-width="3"/><circle cx="98" cy="48" r="4" fill="#facc15"/></svg>`;
+
+  /* ---------- الإنجازات ---------- */
+  const doneCount = k => Object.keys(st.done[k] || {}).filter(i => !/^(ch|nch|ach)/.test(i) || true).length;
+  const stagesDone = k => (SEC[k].path || []).filter(n => n.t !== 'ch' && st.done[k][n.id]).length;
+  const totalStars = () => Object.values(st.done).reduce((s, d) => s + Object.values(d).reduce((a, b) => a + b, 0), 0);
+  const wordsLearned = () => Object.keys(SEC).reduce((s, k) => s + (SEC[k].path || []).filter(n => n.t !== 'ch' && st.done[k][n.id]).reduce((a, n) => a + n.stage.words.length, 0), 0);
+  const ACH = [
+    ['first', '🌱', 'البداية', 'أكمل أول مرحلة', () => stagesDone('nine') + stagesDone('bac') >= 1],
+    ['w50', '📚', 'خمسون كلمة', 'تعلّم 50 كلمة', () => wordsLearned() >= 50],
+    ['w100', '🧠', 'مئة كلمة', 'تعلّم 100 كلمة', () => wordsLearned() >= 100],
+    ['perfect', '💎', 'بلا أخطاء', 'أكمل مرحلة بثلاث نجوم', () => Object.values(st.done).some(d => Object.values(d).some(v => v === 3))],
+    ['stars30', '⭐', 'جامع النجوم', 'اجمع 30 نجمة', () => totalStars() >= 30],
+    ['s3', '🔥', 'ثلاثة أيام', 'تعلّم 3 أيام متتالية', () => st.streak.n >= 3],
+    ['s7', '🏅', 'أسبوع متواصل', 'تعلّم 7 أيام متتالية', () => st.streak.n >= 7],
+    ['match5', '🔗', 'ملك التوصيل', 'أنهِ 5 جولات توصيل', () => st.matches >= 5],
+    ['ch1', '🏆', 'قاهر التحدي', 'اجتز أول تحدٍّ', () => Object.values(st.done).some(d => Object.keys(d).some(i => /ch\d/.test(i)))],
+    ['ten', '🎖️', 'عشر مراحل', 'أكمل 10 مراحل', () => stagesDone('nine') + stagesDone('bac') >= 10],
+    ['all', '👑', 'نهاية المجاني', 'أكمل كل المراحل المجانية في قسم', () => Object.keys(SEC).some(k => stagesDone(k) >= Math.min(SEC[k].free, SEC[k].stages.length) && SEC[k].stages.length >= SEC[k].free)]
+  ];
+  function checkAch() { const got = []; ACH.forEach(([id, ic, nm, , fn]) => { if (!st.ach[id] && fn()) { st.ach[id] = todayS(); got.push([ic, nm]); } }); if (got.length) save(); return got; }
+
+  /* ---------- بناء المسار ---------- */
+  function buildPath(k) {
+    const s = SEC[k]; if (s.path) return s.path; const out = [];
+    s.stages.slice(0, s.free).forEach((stg, i) => {
+      out.push({ id: stg.id, t: i % 2 ? 'mt' : 'ls', n: i + 1, stage: stg, label: stg.title });
+      if ((i + 1) % 5 === 0) { const c = (i + 1) / 5; out.push({ id: s.prefix + 'ch' + c, t: 'ch', n: c, from: Math.max(0, i - 4), to: i, label: 'تحدي ' + c }); }
+    });
+    s.path = out; return out;
+  }
+  Object.keys(SEC).forEach(buildPath);
+  const unlockedAt = (k, i) => i === 0 || !!st.done[k][SEC[k].path[i - 1].id];
+  const poolOf = k => SEC[k].stages.slice(0, SEC[k].free).flatMap(x => x.words);
+
+  /* ---------- الواجهات ---------- */
+  let view = 'hub', cur = null;
+  const stat = (v, l) => `<div class="en-st"><b>${v}</b><span>${l}</span></div>`;
+  function head() {
+    $('#enStats').innerHTML = stat('⭐ ' + level(), 'المستوى') + stat('⚡ ' + st.xp, 'نقاطك') + stat('🔥 ' + (st.streak.n || 0), 'أيام متتالية');
+    const T = view === 'hub' ? ['تعلّم الإنكليزية', 'اختر صفّك وابدأ رحلتك'] : view === 'pro' ? [PRO.title || 'PRO', PRO.tagline || ''] : [SEC[cur].title, SEC[cur].sub];
+    $('#enCurT').textContent = T[0]; $('#enCurS').textContent = T[1];
+  }
+  function hub() {
+    const card = k => { const s = SEC[k], p = buildPath(k), d = p.filter(n => st.done[k][n.id]).length; return `<button type="button" class="en-sec" data-go="${k}" style="--c:${s.color}"><span class="en-sec-i">${s.icon}</span><span class="en-sec-t"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small><span class="en-sec-b"><i style="width:${Math.round(d / p.length * 100)}%"></i></span><small>${d} / ${p.length} · ${s.free} مرحلة مجانية</small></span><i class="fa-solid fa-chevron-left"></i></button>`; };
+    const dOk = st.daily === todayS(), any = Object.keys(SEC).some(k => buildPath(k).some(n => st.done[k][n.id]));
+    $('#enHub').innerHTML = `${card('nine')}${card('bac')}
+      <button type="button" class="en-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><span class="en-sec-t"><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم! عد غداً' : any ? '10 أسئلة من الكلمات التي تعلّمتها' : 'أكمل مرحلة أولاً لفتح التحدي'}</small></span></button>
+      <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
+  }
+  function path(k) {
+    const s = SEC[k], P = buildPath(k), offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0, curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)); const lastDone = curIdx === -1;
+    const msg = lastDone ? 'أنت رائع! 🎉' : P[curIdx].t === 'ch' ? 'تحدٍّ بانتظارك!' : 'هيّا نبدأ!';
+    let html = '';
+    P.forEach((nd, i) => {
+      const open = unlockedAt(k, i), done = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = done && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
+      if (i === 0) html += `<div class="en-unit" style="--uc:${s.color}"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></div>`;
+      const ico = nd.t === 'ch' ? '🏆' : nd.t === 'mt' ? '🔗' : '📖', lab = nd.t === 'ch' ? nd.label : nd.n + '. ' + nd.label;
+      const mc = isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">${msg}</div></div>` : '';
+      html += `<div class="en-nw" style="transform:translateX(${o}px)">${mc}<button type="button" class="en-node ${nd.t} ${open ? '' : 'lock'} ${done ? 'done' : ''} ${isCur ? 'cur' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(lab)}">${open ? ico : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${esc(lab)}</span><span class="en-stars">${stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''}</span></div>`; n++;
+    });
+    html += `<div class="en-unit pro"><b>👑 PRO</b><small>باقي المراحل مقفلة حتى التفعيل</small></div>`;
+    for (let q = 0; q < 4; q++) { html += `<div class="en-nw" style="transform:translateX(${offs[n++ % 8]}px)"><button type="button" class="en-node lock pro" data-pro="1" aria-label="PRO"><i class="fa-solid fa-crown"></i></button><span class="en-node-l">مرحلة PRO</span></div>`; }
+    $('#enPath').innerHTML = html;
+  }
+  function pro() {
+    $('#enPro').innerHTML = `<div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title || '')}</h2><p>${esc(PRO.tagline || '')}</p></div>
+      <div class="pro-box"><b>ماذا تحصل عليه؟</b><ul>${(PRO.perks || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="pro-box"><b>كيف أفعّل PRO؟</b><p>${esc(PRO.how || '')}</p>${PRO.contact ? `<p>${esc(PRO.contact)}</p>` : ''}</div>
+      <div class="pro-box"><b>المجاني حالياً</b><p>${Object.keys(SEC).map(k => `${esc(SEC[k].title)}: ${SEC[k].free} مرحلة مجانية`).join(' · ')}، بالإضافة إلى التحديات والإنجازات.</p></div>`;
+  }
+  function show(v, k) {
+    view = v; cur = k || cur;
+    $('#enHub').hidden = v !== 'hub'; $('#enPath').hidden = v !== 'path'; $('#enPro').hidden = v !== 'pro';
+    if (v === 'hub') hub(); else if (v === 'path') path(cur); else pro();
+    head(); window.scrollTo(0, 0);
+  }
+  function route() { const h = location.hash.slice(1); if (SEC[h]) show('path', h); else if (h === 'pro') show('pro'); else show('hub'); }
+  window.addEventListener('hashchange', route);
+  $('#enBack').addEventListener('click', () => { if (location.hash) history.back(); else location.href = 'index.html'; });
+  $('#enHub').addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return; }
+    if (e.target.closest('[data-pro]')) { location.hash = 'pro'; return; }
+    if (e.target.closest('[data-daily]')) daily();
+  });
+  $('#enPath').addEventListener('click', e => {
+    if (e.target.closest('[data-pro]')) { location.hash = 'pro'; return; }
+    const b = e.target.closest('.en-node'); if (!b) return; const i = +b.dataset.i;
+    if (b.classList.contains('lock')) { toast('أنهِ المرحلة السابقة أولاً'); return; } start(cur, i);
+  });
+  $('#enAch').addEventListener('click', () => achSheet());
+  function toast(t) { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
+  function achSheet() {
+    const o = $('#enAchOv') || Object.assign(document.createElement('div'), { id: 'enAchOv', className: 'en-ov' }); if (!o.parentNode) document.body.appendChild(o);
+    o.hidden = false; document.body.style.overflow = 'hidden';
+    o.innerHTML = `<div class="en-top"><button class="en-x" type="button" data-x="1">✕</button><b style="flex:1">🏆 إنجازاتك</b></div><div class="en-body"><div class="ach-grid">${ACH.map(([id, ic, nm, ds]) => `<div class="ach ${st.ach[id] ? 'on' : ''}"><i>${st.ach[id] ? ic : '🔒'}</i><b>${nm}</b><small>${ds}</small></div>`).join('')}</div></div>`;
+    o.onclick = e => { if (e.target.closest('[data-x]')) { o.hidden = true; document.body.style.overflow = ''; } };
+  }
+
+  /* ---------- محرك الدرس ---------- */
   const ov = $('#enOv'); document.body.appendChild(ov); let L = null;
-  const ask = (w, type, pool) => {
-    const others = shuffle(pool.filter(x => x.en !== w.en)).slice(0, 3);
-    if (type === 'en2ar') return { type, w, q: `ما معنى «${w.en}»؟`, opts: shuffle([w, ...others]).map(x => ({ t: x.ar, ok: x === w })), listen: false };
-    if (type === 'ar2en') return { type, w, q: `كيف تقول «${w.ar}» بالإنكليزية؟`, opts: shuffle([w, ...others]).map(x => ({ t: x.en, ok: x === w, l: 1 })) };
-    return { type: 'listen', w, q: 'اختر الكلمة التي سمعتها', opts: shuffle([w, ...others]).map(x => ({ t: x.en, ok: x === w, l: 1 })), auto: true };
+  const distract = (w, pool, key) => shuffle(pool.filter(x => x.en !== w.en && x[key] !== w[key])).slice(0, 3);
+  const mc = (w, type, pool) => {
+    if (type === 'en2ar') return { type: 'mc', w, q: `ما معنى «${w.en}»؟`, ans: w.ar, opts: shuffle([w.ar, ...distract(w, pool, 'ar').map(x => x.ar)]), ltr: false, say: false };
+    if (type === 'ar2en') return { type: 'mc', w, q: `كيف تقول «${w.ar}» بالإنكليزية؟`, ans: w.en, opts: shuffle([w.en, ...distract(w, pool, 'en').map(x => x.en)]), ltr: true };
+    return { type: 'mc', w, q: 'اختر الكلمة التي سمعتها', ans: w.en, opts: shuffle([w.en, ...distract(w, pool, 'en').map(x => x.en)]), ltr: true, listen: true };
   };
-  function start(i, kind) {
-    const s = STAGES[i], pool = s.words; let steps = [];
-    if (kind === 'learn') { steps = [...pool.map(w => ({ type: 'card', w })), ...shuffle(pool).map(w => ask(w, Math.random() < 0.5 ? 'en2ar' : 'ar2en', pool)), ...(SR ? shuffle(pool).slice(0, 3).map(w => ({ type: 'speak', w })) : [])]; }
-    else { const types = ['listen', 'en2ar', 'ar2en']; steps = shuffle(pool).map((w, k) => ask(w, types[k % 3], pool)); steps.push(...shuffle(pool).slice(0, 4).map((w, k) => ask(w, types[(k + 1) % 3], pool))); steps = shuffle(steps); }
-    L = { i, kind, s, steps, idx: 0, hearts: 3, mistakes: 0, total: steps.length, answered: false, sel: -1 };
+  const MT = ['en2ar', 'ar2en', 'listen'];
+  const matchStep = ws => ({ type: 'match', pairs: ws.slice(0, 4), left: shuffle(ws.slice(0, 4)), right: shuffle(ws.slice(0, 4)) });
+  function steps(k, i) {
+    const nd = SEC[k].path[i], pool = poolOf(k);
+    if (nd.t === 'ch') { const ws = SEC[k].stages.slice(nd.from, nd.to + 1).flatMap(x => x.words), pick = shuffle(ws); return { list: shuffle([...pick.slice(0, 8).map((w, q) => mc(w, MT[q % 3], pool)), matchStep(pick.slice(8, 12)), matchStep(pick.slice(12, 16))]), hearts: 3 }; }
+    const w = nd.stage.words, cards = w.map(x => ({ type: 'card', w: x })), sp = SR ? shuffle(w).slice(0, 2).map(x => ({ type: 'speak', w: x })) : [];
+    if (nd.t === 'ls') return { list: [...cards, ...shuffle(w).map((x, q) => mc(x, MT[q % 3], pool)), matchStep(shuffle(w)), ...sp], hearts: 0 };
+    return { list: [...cards, matchStep(w.slice(0, 4)), matchStep(w.slice(4, 8)), ...shuffle(w).slice(0, 4).map((x, q) => mc(x, MT[(q + 1) % 3], pool)), ...sp], hearts: 0 };
+  }
+  function start(k, i) {
+    const nd = SEC[k].path[i], s = steps(k, i);
+    L = { k, i, nd, list: s.list, idx: 0, hearts: s.hearts, maxHearts: s.hearts, mistakes: 0, total: s.list.length, ans: false, sel: -1, daily: false };
     ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; step();
   }
-  function close() { ov.hidden = true; document.body.classList.remove('en-lesson'); document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); L = null; render(); }
+  function daily() {
+    const any = Object.keys(SEC).flatMap(k => buildPath(k).filter(n => n.t !== 'ch' && st.done[k][n.id]).flatMap(n => n.stage.words.map(w => ({ w, k }))));
+    if (st.daily === todayS()) return toast('أنجزت تحدي اليوم! عد غداً 🌙'); if (!any.length) return toast('أكمل مرحلة واحدة أولاً لفتح التحدي');
+    const pick = shuffle(any).slice(0, 12), pool = any.map(x => x.w), list = [...pick.slice(0, 7).map((x, q) => mc(x.w, MT[q % 3], pool)), ...(pick.length >= 8 ? [matchStep(pick.slice(7, 11).map(x => x.w))] : [])];
+    L = { k: pick[0].k, i: -1, nd: { t: 'daily', id: 'daily' }, list, idx: 0, hearts: 3, maxHearts: 3, mistakes: 0, total: list.length, ans: false, sel: -1, daily: true };
+    ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; step();
+  }
+  function close() { ov.hidden = true; document.body.classList.remove('en-lesson'); document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); L = null; show(view); }
   function frame(inner, footer) {
     const pct = Math.round((L.idx / L.total) * 100);
-    ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" aria-label="إغلاق" data-a="x">✕</button><div class="en-bar"><i style="width:${pct}%"></i></div>${L.kind === 'quiz' ? `<div class="en-hearts">❤ ${L.hearts}</div>` : ''}</div><div class="en-body">${inner}</div><div class="en-foot" id="enFoot">${footer}</div>`;
+    ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" aria-label="إغلاق" data-a="x">✕</button><div class="en-bar"><i style="width:${pct}%"></i></div>${L.maxHearts ? `<div class="en-hearts">❤ ${L.hearts}</div>` : ''}</div><div class="en-body">${inner}</div><div class="en-foot" id="enFoot">${footer}</div>`;
   }
   function step() {
-    if (L.idx >= L.steps.length) return finish();
-    const q = L.steps[L.idx]; L.answered = false; L.sel = -1;
+    if (L.idx >= L.list.length) return finish();
+    const q = L.list[L.idx]; L.ans = false; L.sel = -1; L.mp = null;
     if (q.type === 'card') {
-      frame(`<div class="en-card"><div class="en-emo">${q.w.ic}</div><div class="en-w">${esc(q.w.en)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع</button><button type="button" class="en-spk en-slow" data-a="slow">🐢 ببطء</button><div class="en-m">${esc(q.w.ar)}</div><div class="en-ex">${tap(q.w.ex)}</div><div class="en-hint">👆 اضغط أي كلمة في الجملة لمعرفة معناها</div><div class="en-exa">${esc(q.w.exAr)}</div><button type="button" class="en-spk" style="background:#7c3aed;box-shadow:0 4px 0 #6d28d9" data-a="sp2"><i class="fa-solid fa-volume-high"></i> الجملة</button></div>`, '<button class="en-go" type="button" data-a="next">متابعة</button>');
+      const ex = q.w.ex ? `<div class="en-ex">${tap(q.w.ex)}</div><div class="en-hint">👆 اضغط أي كلمة في الجملة لمعرفة معناها</div><div class="en-exa">${esc(q.w.exAr)}</div>` : '';
+      frame(`<div class="en-card"><div class="en-emo">${q.w.ic || '📝'}</div><div class="en-w">${esc(q.w.en)}</div><div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع</button> <button type="button" class="en-spk en-slow" data-a="slow">🐢 ببطء</button></div><div class="en-m">${esc(q.w.ar)}</div>${ex}${q.w.ex ? '<button type="button" class="en-spk" style="background:#7c3aed;box-shadow:0 4px 0 #6d28d9" data-a="sp2"><i class="fa-solid fa-volume-high"></i> الجملة</button>' : ''}</div>`, '<button class="en-go" type="button" data-a="next">متابعة</button>');
       setTimeout(() => speak(q.w.en), 250); return;
     }
     if (q.type === 'speak') {
-      frame(`<h3 class="en-q">انطق هذه الكلمة بصوتك</h3><div class="en-card"><div class="en-emo">${q.w.ic}</div><div class="en-w">${esc(q.w.en)}</div><div class="en-m">${esc(q.w.ar)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع أولاً</button><button type="button" class="en-mic" id="enMic" data-a="mic">🎤</button><div class="en-fb" id="enFb">اضغط الميكروفون وانطق الكلمة</div></div>`, '<button class="en-go" type="button" data-a="skip" style="background:#64748b;box-shadow:0 5px 0 #475569">تخطّي</button>');
+      frame(`<h3 class="en-q">انطق هذه الكلمة بصوتك</h3><div class="en-card"><div class="en-emo">${q.w.ic || '🎤'}</div><div class="en-w">${esc(q.w.en)}</div><div class="en-m">${esc(q.w.ar)}</div><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> استمع أولاً</button><button type="button" class="en-mic" id="enMic" data-a="mic">🎤</button><div class="en-fb" id="enFb">اضغط الميكروفون وانطق الكلمة</div></div>`, '<button class="en-go" type="button" data-a="skip" style="background:#64748b;box-shadow:0 5px 0 #475569">تخطّي</button>');
       return;
     }
-    frame(`<h3 class="en-q">${esc(q.q)}</h3>${q.type === 'listen' ? '<div style="text-align:center"><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> أعد الاستماع</button></div>' : ''}<div class="en-opts">${q.opts.map((o, k) => `<button type="button" class="en-opt ${o.l ? 'en-l' : ''}" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`, '<div class="en-fb" id="enFb"></div><button class="en-go" id="enChk" type="button" data-a="chk" disabled>تحقق</button>');
-    if (q.auto) setTimeout(() => speak(q.w.en), 300);
+    if (q.type === 'match') {
+      L.mp = { l: -1, r: -1, ok: new Set() };
+      frame(`<h3 class="en-q">وصّل كل كلمة بمعناها</h3><div class="mt-grid"><div class="mt-col">${q.left.map((w, j) => `<button type="button" class="mt-it mt-l" data-side="l" data-j="${j}">${esc(w.en)}</button>`).join('')}</div><div class="mt-col">${q.right.map((w, j) => `<button type="button" class="mt-it mt-r" data-side="r" data-j="${j}">${esc(w.ar)}</button>`).join('')}</div></div><div class="en-fb" id="enFb">اختر كلمة ثم معناها</div>`, '<button class="en-go" id="enChk" type="button" disabled>أكمل التوصيل</button>');
+      return;
+    }
+    frame(`<h3 class="en-q">${esc(q.q)}</h3>${q.listen ? '<div style="text-align:center"><button type="button" class="en-spk" data-a="sp"><i class="fa-solid fa-volume-high"></i> أعد الاستماع</button></div>' : ''}<div class="en-opts">${q.opts.map((o, j) => `<button type="button" class="en-opt ${q.ltr ? 'en-l' : ''}" data-k="${j}">${esc(o)}</button>`).join('')}</div>`, '<div class="en-fb" id="enFb"></div><button class="en-go" id="enChk" type="button" data-a="chk" disabled>تحقق</button>');
+    if (q.listen) setTimeout(() => speak(q.w.en), 300);
   }
   function check() {
-    const q = L.steps[L.idx]; if (L.answered || L.sel < 0) return;
-    L.answered = true; const ok = q.opts[L.sel].ok, btns = ov.querySelectorAll('.en-opt'); beep(ok);
-    btns.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add('ok'); else if (k === L.sel) b.classList.add('bad'); });
-    const foot = $('#enFoot'); foot.classList.add(ok ? 'ok' : 'bad');
-    $('#enFb').textContent = ok ? ['ممتاز! 🎉', 'أحسنت!', 'إجابة صحيحة ✅'][Math.floor(Math.random() * 3)] : `الإجابة الصحيحة: ${q.type === 'ar2en' || q.type === 'listen' ? q.w.en : q.w.ar}`;
-    const go = $('#enChk'); go.disabled = false; go.textContent = 'متابعة'; go.dataset.a = 'cont'; go.classList.toggle('bad', !ok);
-    if (ok) { L.idx++; L.pendingOk = true; } else { L.mistakes++; if (L.kind === 'quiz') L.hearts--; L.steps.push(Object.assign({}, q)); L.total++; L.idx++; }
-    if (ok && q.type !== 'en2ar') speak(q.w.en);
+    const q = L.list[L.idx]; if (L.ans || L.sel < 0) return; L.ans = true; const ok = q.opts[L.sel] === q.ans;
+    ov.querySelectorAll('.en-opt').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.ans) b.classList.add('ok'); else if (j === L.sel) b.classList.add('bad'); });
+    beep(ok); vib(ok ? 25 : [50, 30, 50]); $('#enFoot').classList.add(ok ? 'ok' : 'bad');
+    $('#enFb').textContent = ok ? ['ممتاز! 🎉', 'أحسنت!', 'إجابة صحيحة ✅'][Math.floor(Math.random() * 3)] : `الإجابة الصحيحة: ${q.ans}`;
+    const g = $('#enChk'); g.disabled = false; g.textContent = 'متابعة'; g.dataset.a = 'cont'; g.classList.toggle('bad', !ok);
+    L.idx++; if (!ok) { L.mistakes++; if (L.maxHearts) L.hearts--; L.list.push(Object.assign({}, q)); L.total++; }
+    if (ok && !q.listen && q.type === 'mc') speak(q.w.en);
+  }
+  function pairTap(b) {
+    const m = L.mp, q = L.list[L.idx], side = b.dataset.side, j = +b.dataset.j; if (b.classList.contains('okp')) return;
+    ov.querySelectorAll(`.mt-${side}`).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); m[side] = j; if (side === 'l') speak(q.left[j].en);
+    if (m.l < 0 || m.r < 0) return;
+    const lw = q.left[m.l], rw = q.right[m.r], ls = ov.querySelector(`.mt-l[data-j="${m.l}"]`), rs = ov.querySelector(`.mt-r[data-j="${m.r}"]`);
+    if (lw.en === rw.en) { [ls, rs].forEach(x => { x.classList.remove('sel'); x.classList.add('okp'); }); m.ok.add(lw.en); beep(true); vib(20); m.l = m.r = -1;
+      if (m.ok.size === q.pairs.length) { $('#enFb').textContent = 'أحسنت! أنهيت التوصيل 🎉'; $('#enFoot').classList.add('ok'); const g = $('#enChk'); g.disabled = false; g.textContent = 'متابعة'; g.dataset.a = 'mdone'; st.matches++; } }
+    else { L.mistakes++; if (L.maxHearts) { L.hearts--; const h = ov.querySelector('.en-hearts'); if (h) h.textContent = '❤ ' + L.hearts; } beep(false); vib([40, 30, 40]); [ls, rs].forEach(x => x.classList.add('badp')); setTimeout(() => { [ls, rs].forEach(x => x.classList.remove('badp', 'sel')); }, 420); m.l = m.r = -1; if (L.maxHearts && L.hearts <= 0) setTimeout(fail, 450); }
   }
   async function finish() {
-    const quiz = L.kind === 'quiz', stars = L.mistakes === 0 ? 3 : L.mistakes <= 2 ? 2 : 1, id = L.s.id;
-    if (!quiz) st.learn[id] = true; else if (!st.quiz[id] || st.quiz[id].stars < stars) st.quiz[id] = { stars };
-    const wasStage = !!(st.stage && st.stage[id]); if (!st.stage) st.stage = {}; const stageNow = !!(st.learn[id] && st.quiz[id]) && !wasStage; if (stageNow) st.stage[id] = true;
-    bumpStreak(); const gain = quiz ? 10 + stars * 5 : 10; st.xp += gain; save();
-    let ptsTxt = ''; const aw = window.nabdPoints && window.nabdPoints.award;
-    const r = aw ? await aw(quiz ? 'english_quiz' : 'english_learn') : 0;
-    ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : 'وصلت للحد اليومي من نقاط لوحة الشرف، واصل التعلّم!';
-    let sr = 0; if (stageNow && aw) sr = await aw('english_stage_' + id); vib([40, 30, 80]);
-    const stageBlock = stageNow ? `<div class="en-stage">🏅 أنجزت المرحلة كاملة!<br><b>${sr > 0 ? '+' + sr + ' نقطة إضافية في لوحة الشرف' : r === -1 ? 'سجّل الدخول لتحصل على 15 نقطة' : 'تم احتساب مكافأة المرحلة'}</b></div>` : '';
-    ov.innerHTML = `<div class="en-confetti">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.12}s;background:hsl(${(i * 47) % 360} 85% 58%)"></i>`).join('')}</div><div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:100%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">${quiz ? ['🥉', '🥈', '🥇'][stars - 1] : '🎓'}</div><h3>${quiz ? 'أنهيت الاختبار!' : 'أنهيت تعلّم الكلمات!'}</h3>${quiz ? `<div class="en-stars" style="font-size:30px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}<span class="en-xp">⚡ +${gain} نقطة إنكليزية</span>${stageBlock}<p>${ptsTxt}</p><p>المستوى ${level()}</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="x">تم</button></div>`;
+    const nd = L.nd, k = L.k, stars = L.mistakes === 0 ? 3 : L.mistakes <= 2 ? 2 : 1, isCh = nd.t === 'ch', isDaily = L.daily, aw = window.nabdPoints && window.nabdPoints.award;
+    let ptsTxt = '', gain = isDaily ? 20 : isCh ? 40 : 15 + stars * 5, firstTime = false;
+    if (isDaily) { st.daily = todayS(); } else { firstTime = !st.done[k][nd.id]; st.done[k][nd.id] = Math.max(st.done[k][nd.id] || 0, isCh ? 1 : stars); }
+    bumpStreak(); st.xp += gain; save();
+    let r = 0; if (aw) { if (isDaily) r = await aw('english_quiz'); else if (firstTime) r = await aw('english_stage_' + (isCh ? nd.id : nd.id)); }
+    ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : (isDaily || firstTime) ? 'وصلت للحد اليومي من نقاط لوحة الشرف' : 'أعدت المرحلة، النقاط تُمنح لأول إكمال فقط';
+    const got = checkAch(); const burst = stars === 3 || isCh;
+    ov.innerHTML = (burst ? `<div class="en-confetti">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.12}s;background:hsl(${(i * 47) % 360} 85% 58%)"></i>`).join('')}</div>` : '') + `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:100%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">${isCh ? '🏆' : ['🥉', '🥈', '🥇'][stars - 1]}</div><h3>${isDaily ? 'أنجزت تحدي اليوم!' : isCh ? 'اجتزت التحدي!' : 'أنهيت المرحلة!'}</h3>${!isCh && !isDaily ? `<div class="en-stars" style="font-size:30px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}<span class="en-xp">⚡ +${gain} نقطة إنكليزية</span><p>${ptsTxt}</p>${got.map(([ic, nm]) => `<div class="en-stage">${ic} إنجاز جديد: <b>${nm}</b></div>`).join('')}<p>المستوى ${level()}</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="x">تم</button></div>`;
+    snd('success'); vib([40, 30, 80]);
   }
-  function fail() { ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:${Math.round(L.idx / L.total * 100)}%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">💔</div><h3>انتهت المحاولات</h3><p>لا بأس، راجع الكلمات وأعد المحاولة.</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="again">حاول مجدداً</button></div>`; }
+  function fail() { if (!L) return; ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:${Math.round(L.idx / L.total * 100)}%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">💔</div><h3>انتهت المحاولات</h3><p>لا بأس، راجع الكلمات وأعد المحاولة.</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="again">حاول مجدداً</button></div>`; }
   ov.addEventListener('click', e => {
+    const mi = e.target.closest('.mt-it'); if (mi && L && L.mp) { pairTap(mi); return; }
     const a = e.target.closest('[data-a]'), o = e.target.closest('.en-opt');
-    if (o && L && !L.answered) { L.sel = +o.dataset.k; ov.querySelectorAll('.en-opt').forEach(b => b.classList.toggle('sel', b === o)); const c = $('#enChk'); if (c) c.disabled = false; return; }
+    if (o && L && !L.ans) { L.sel = +o.dataset.k; ov.querySelectorAll('.en-opt').forEach(b => b.classList.toggle('sel', b === o)); const c = $('#enChk'); if (c) c.disabled = false; return; }
     const tw = e.target.closest('.en-tw'); if (tw) { pop(tw); return; }
-    if (!a || !L) return; const q = L.steps[L.idx];
+    if (!a || !L) return; const q = L.list[L.idx];
     switch (a.dataset.a) {
       case 'x': close(); break;
-      case 'sp': speak((q && q.w ? q.w.en : '')); break;
+      case 'sp': speak(q && q.w ? q.w.en : ''); break;
       case 'sp2': speak(q.w.ex); break;
       case 'slow': speak(q.w.en, 0.45); break;
       case 'skip': L.idx++; step(); break;
+      case 'next': L.idx++; step(); break;
+      case 'mdone': L.idx++; step(); break;
+      case 'chk': check(); break;
+      case 'cont': if (L.maxHearts && L.hearts <= 0) fail(); else step(); break;
+      case 'again': (L.daily ? daily : () => start(L.k, L.i))(); break;
       case 'mic': {
         const m = $('#enMic'), fb = $('#enFb'); m.classList.add('rec'); fb.textContent = 'أسمعك… انطق الآن';
         listen(q.w.en, ok => { m.classList.remove('rec'); if (ok === null) { fb.textContent = 'ميزة التعرّف على الصوت غير متاحة على جهازك أو لم يُسمح بالميكروفون.'; return; } beep(ok); vib(ok ? 30 : [60, 40, 60]); fb.textContent = ok ? 'نطق ممتاز! 🎉' : 'لم أفهمها جيداً، حاول مرة أخرى'; if (ok) { const f = $('#enFoot'); f.classList.add('ok'); f.innerHTML = '<button class="en-go" type="button" data-a="next">متابعة</button>'; } });
         break; }
-      case 'next': L.idx++; step(); break;
-      case 'chk': check(); break;
-      case 'cont': if (L.hearts <= 0 && L.kind === 'quiz') fail(); else step(); break;
-      case 'again': start(L.i, L.kind); break;
     }
   });
-  render();
+  route();
 })();
