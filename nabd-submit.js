@@ -65,7 +65,7 @@
     draw();
   }
   const wrap = document.createElement('div'); wrap.className = 'sb-fabs';
-  wrap.innerHTML = '<button type="button" class="sb-fab" data-a="up"><i class="fa-solid fa-cloud-arrow-up"></i><span>ارفع ملفاً</span></button><button type="button" class="sb-fab sb-fab2" data-a="ls"><i class="fa-solid fa-folder-open"></i><span>ملفات الطلاب</span></button>';
-  wrap.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'up') open(); else openList(); });
+  wrap.innerHTML = '<button type="button" class="sb-fab" data-a="up"><i class="fa-solid fa-cloud-arrow-up"></i><span>ارفع ملفاً</span></button>';
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; open(); });
   const add = () => document.body.appendChild(wrap); document.body ? add() : document.addEventListener('DOMContentLoaded', add);
 })();

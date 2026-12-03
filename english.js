@@ -20,7 +20,7 @@
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || 0.85; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch { /* تجاهل */ }
   }
   let ac = null;
-  function beep(ok) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.type = 'sine'; const t = ac.currentTime; o.frequency.setValueAtTime(ok ? 660 : 220, t); if (ok) o.frequency.setValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + (ok ? 0.28 : 0.35)); o.start(t); o.stop(t + 0.4); } catch { /* تجاهل */ } }
+  function beep(ok) { if (window.nabdSound) { window.nabdSound.play(ok ? 'success' : 'error'); return; } try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.type = 'sine'; const t = ac.currentTime; o.frequency.setValueAtTime(ok ? 660 : 220, t); if (ok) o.frequency.setValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + (ok ? 0.28 : 0.35)); o.start(t); o.stop(t + 0.4); } catch { /* تجاهل */ } }
 
   const tap = t => String(t).split(/(\s+)/).map(p => /^\s+$/.test(p) ? p : `<span class="en-tw" data-w="${esc(p.replace(/[^A-Za-z']/g, '').toLowerCase())}">${esc(p)}</span>`).join('');
   const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* تجاهل */ } };
@@ -45,20 +45,33 @@
   /* ---- المسار ---- */
   const level = () => Math.floor(st.xp / 50) + 1;
   const unlocked = (i, kind) => kind === 'learn' ? (i === 0 || !!st.quiz[STAGES[i - 1].id]) : !!st.learn[STAGES[i].id];
+  const OWL = `<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><ellipse cx="60" cy="124" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M22 30L34 6l16 18M98 30L86 6 70 24" fill="#1e3a8a"/><ellipse cx="60" cy="74" rx="44" ry="48" fill="#2563eb"/><ellipse cx="60" cy="88" rx="30" ry="32" fill="#bfdbfe"/><path d="M34 90h12l6-10 8 18 7-14h19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="52" r="17" fill="#fff"/><circle cx="78" cy="52" r="17" fill="#fff"/><circle cx="44" cy="54" r="8" fill="#0f172a"/><circle cx="76" cy="54" r="8" fill="#0f172a"/><circle cx="47" cy="51" r="3" fill="#fff"/><circle cx="79" cy="51" r="3" fill="#fff"/><path d="M54 62h12l-6 10z" fill="#f59e0b"/><path d="M14 80c-8 10-6 28 6 36 2-14 4-26-6-36zM106 80c8 10 6 28-6 36-2-14-4-26 6-36z" fill="#1d4ed8"/><path d="M22 28l38-14 38 14-38 14z" fill="#0f172a"/><path d="M98 30v16" stroke="#facc15" stroke-width="3"/><circle cx="98" cy="48" r="4" fill="#facc15"/></svg>`;
   function render() {
-    $('#enStats').innerHTML = `<div class="en-st"><b>${level()}</b><span>المستوى</span></div><div class="en-st"><b>${st.xp}</b><span>نقاط الإنكليزية</span></div><div class="en-st"><b>${st.streak.n || 0} 🔥</b><span>أيام متتالية</span></div>`;
-    const offs = [0, 46, 0, -46]; let n = 0, cur = null;
-    const html = STAGES.map((s, i) => {
-      const mk = (kind, ico, label) => {
-        const open = unlocked(i, kind), done = kind === 'learn' ? !!st.learn[s.id] : !!st.quiz[s.id], isCur = open && !done && !cur; if (isCur) cur = 1;
-        const stars = kind === 'quiz' && st.quiz[s.id] ? '★'.repeat(st.quiz[s.id].stars) + '☆'.repeat(3 - st.quiz[s.id].stars) : '';
-        const o = offs[n++ % 4];
-        return `<div class="en-nw" style="transform:translateX(${o}px)"><button type="button" class="en-node ${open ? '' : 'lock'} ${done ? 'done' : ''} ${isCur ? 'cur' : ''}" style="--c:${s.color}" data-i="${i}" data-k="${kind}" aria-label="${label}">${open ? ico : '🔒'}</button><span class="en-node-l">${label}</span><span class="en-stars">${stars}</span></div>`;
-      };
-      return `<div class="en-unit" style="background:${s.color}"><b>المرحلة ${i + 1}: ${esc(s.title)}</b><small>${esc(s.sub)}</small></div><div class="en-nodes">${mk('learn', '📖', 'تعلّم الكلمات')}${mk('quiz', '⭐', 'اختبار المرحلة')}</div>`;
-    }).join('');
-    const soon = `<div class="en-unit" style="background:#64748b"><b>قريباً: مراحل جديدة</b><small>سنضيف دروساً وكلمات أكثر</small></div><div class="en-nodes">${[0, 1].map(k => `<div class="en-nw" style="transform:translateX(${offs[n++ % 4]}px)"><button type="button" class="en-node lock" disabled>🔒</button></div>`).join('')}</div>`;
-    $('#enPath').innerHTML = html + soon;
+    const pill = (v, l) => `<div class="en-st"><b>${v}</b><span>${l}</span></div>`;
+    $('#enStats').innerHTML = pill('⭐ ' + level(), 'المستوى') + pill('⚡ ' + st.xp, 'نقاطك') + pill('🔥 ' + (st.streak.n || 0), 'أيام متتالية');
+    const offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0, cur = null, curStage = null, msg = '';
+    const bubbleSide = () => (offs[n % 8] >= 0 ? 'l' : 'r');
+    const nodes = [];
+    STAGES.forEach((s, i) => ['learn', 'quiz'].forEach(kind => {
+      const open = unlocked(i, kind), done = kind === 'learn' ? !!st.learn[s.id] : !!st.quiz[s.id], isCur = open && !done && !cur; if (isCur) { cur = 1; curStage = s; }
+      nodes.push({ i, kind, s, open, done, isCur, label: kind === 'learn' ? 'كلمات جديدة' : 'اختبار المرحلة', ico: kind === 'learn' ? '📖' : '⭐', stars: kind === 'quiz' && st.quiz[s.id] ? st.quiz[s.id].stars : 0, head: kind === 'learn' });
+    }));
+    ['كلمات جديدة', 'قواعد', 'كلمات جديدة', 'قواعد'].forEach(l => nodes.push({ soon: true, label: l }));
+    const allDone = nodes.filter(x => !x.soon).every(x => x.done);
+    msg = !cur ? 'أنت رائع! 🎉' : (st.learn[curStage.id] ? 'جاهز للاختبار؟' : 'هيّا نبدأ!');
+    let html = '';
+    nodes.forEach(nd => {
+      if (nd.head) html += `<div class="en-unit" style="--uc:${nd.s.color}"><b>المرحلة ${nd.i + 1}: ${esc(nd.s.title)}</b><small>${esc(nd.s.sub)}</small></div>`;
+      if (nd.soon && !nodes[n - 1].soon) html += '<div class="en-unit soon"><b>قريباً</b><small>مراحل جديدة قيد الإعداد</small></div>';
+      const o = offs[n % 8], mascot = nd.isCur || (allDone && n === nodes.filter(x => !x.soon).length - 1);
+      const stars = nd.stars ? '★'.repeat(nd.stars) + '☆'.repeat(3 - nd.stars) : '';
+      const mc = mascot ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">${msg}</div></div>` : '';
+      if (nd.soon) html += `<div class="en-nw" style="transform:translateX(${o}px)"><button type="button" class="en-node lock" disabled aria-label="${nd.label}"><i class="fa-solid fa-lock"></i></button><span class="en-node-l">${nd.label}</span></div>`;
+      else html += `<div class="en-nw" style="transform:translateX(${o}px)">${mc}<button type="button" class="en-node ${nd.open ? '' : 'lock'} ${nd.done ? 'done' : ''} ${nd.isCur ? 'cur' : ''}" style="--c:${nd.s.color}" data-i="${nd.i}" data-k="${nd.kind}" aria-label="${nd.label}">${nd.open ? nd.ico : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${nd.label}</span><span class="en-stars">${stars}</span></div>`;
+      n++;
+    });
+    $('#enPath').innerHTML = html;
+    const cs = curStage || STAGES[STAGES.length - 1]; if (cs) { $('#enCurT').textContent = 'المرحلة ' + (STAGES.indexOf(cs) + 1) + ': ' + cs.title; $('#enCurS').textContent = cs.sub; }
   }
   $('#enPath').addEventListener('click', e => { const b = e.target.closest('.en-node'); if (!b || b.disabled) return; const i = +b.dataset.i, k = b.dataset.k; if (b.classList.contains('lock')) { toastMsg(k === 'learn' ? 'أنهِ اختبار المرحلة السابقة أولاً' : 'أنهِ تعلّم كلمات هذه المرحلة أولاً'); return; } start(i, k); });
   function toastMsg(t) { const el = $('#toast'); if (!el) return alert(t); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }

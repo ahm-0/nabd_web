@@ -322,7 +322,7 @@
     const first = gap(prev, m), last = gap(m, next);
     const staff = pub && (mine ? S.me.mod : S.profiles.get(m.sid)?.mod);
     if (shotOf(m.body)) return mine ? '' : `<div class="sys-note" data-id="${esc(m.id)}">📸 ${mine ? 'تم تسجيل لقطة شاشة لصورة المرة الواحدة' : `${esc(nameOf(m.sid))} أخذ لقطة شاشة لصورتك`}</div>`;
-    let h = `<div class="row ${mine ? 'mine' : 'other'} ${staff ? 'staff' : ''} ${first ? 'first' : ''} ${isNew ? 'new' : ''}" data-id="${esc(m.id)}" style="--h:${hueOf(m.sid)}">`;
+    let h = `<div class="row ${mine ? 'mine' : 'other'} ${staff ? 'staff' : ''} ${first ? 'first' : ''} ${isNew ? 'new' : ''}" data-id="${esc(m.id)}" data-sid="${esc(m.sid)}" style="--h:${hueOf(m.sid)}">`;
     if (pub && !mine) h += `<div class="av-col">${last ? `<button type="button" data-profile="${esc(m.sid)}" aria-label="الملف">${avatarHTML(m.sid, nameOf(m.sid), 'sm')}</button>` : ''}</div>`;
     h += '<div class="bubble">';
     if (staff && (mine || !first)) h += '<div class="staff-tag"><i>✦</i> مشرف</div>';

@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="nabd-fx.css">
 <link rel="stylesheet" href="nabd-settings.css">
 <script src="nabd-smooth.js" defer></script>
-<script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css">
+<script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 </head>
 <body data-page="settings">
   <div class="app">
@@ -51,6 +51,7 @@
         <div class="st-row st-static"><span class="st-ico sun"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>المظهر</b><small id="settingsThemeStatus">اختر النمط المريح للقراءة</small></span></div>
         <div class="st-theme" role="group" aria-label="اختيار مظهر التطبيق"><button class="theme-choice" type="button" data-theme-choice="light"><i class="fa-solid fa-sun"></i><b>فاتح</b></button><button class="theme-choice" type="button" data-theme-choice="dark"><i class="fa-solid fa-moon"></i><b>داكن</b></button></div>
         <div class="st-bright"><div class="st-bright-h"><i class="fa-solid fa-sun"></i><b>سطوع التطبيق</b><span id="brightVal">100%</span></div><div class="st-bright-r"><i class="fa-regular fa-moon"></i><input type="range" id="brightRange" min="30" max="100" step="1" value="100" aria-label="سطوع التطبيق"><i class="fa-solid fa-sun"></i></div><small>يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.</small></div>
+        <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-volume-high"></i></span><span class="st-txt"><b>أصوات اللمس</b><small>نقرات ناعمة عند الضغط على الأزرار والتنقل</small></span><input id="nabdSoundSwitch" class="switch" type="checkbox" checked></label>
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="st-txt"><b>الحركات والتأثيرات</b><small>انتقالات بسيطة داخل الواجهة</small></span><input id="motionSwitch" class="switch" type="checkbox"></label>
         <label class="st-row"><span class="st-ico amber"><i class="fa-regular fa-bell"></i></span><span class="st-txt"><b>التنبيهات</b><small>أخبار الدراسة وتذكيرات المهام</small></span><input id="notificationsSwitch" class="switch" type="checkbox"></label>
       </div></section>
@@ -3351,5 +3352,6 @@
 </script>
 <script src="assets/bundle/material-ui.82fe7dde.js"></script>
 <script>(()=>{const r=document.getElementById('brightRange'),v=document.getElementById('brightVal');if(!r)return;const set=x=>{r.value=x;v.textContent=x+'%';r.style.setProperty('--p',((x-30)/70*100)+'%')};set(window.nabdBrightness?.get?.()||100);r.addEventListener('input',()=>{window.nabdBrightness?.set(+r.value);set(+r.value)})})();</script>
+<script>(()=>{const s=document.getElementById("nabdSoundSwitch");if(!s)return;const sync=()=>{s.checked=!window.nabdSound||window.nabdSound.enabled()};sync();window.addEventListener("load",sync);s.addEventListener("change",()=>{window.nabdSound&&window.nabdSound.set(s.checked);if(!s.checked){try{localStorage.setItem("nabd_sound","off")}catch{}}})})();</script>
 </body>
 </html>
