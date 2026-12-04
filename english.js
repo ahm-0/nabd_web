@@ -72,43 +72,41 @@
   function buildPath(k) {
     const s = SEC[k]; if (s.path) return s.path; const out = [];
     s.stages.slice(0, s.free).forEach((stg, i) => {
-      out.push({ id: stg.id, t: i % 2 ? 'mt' : 'ls', n: i + 1, stage: stg, label: stg.title });
-      if ((i + 1) % 5 === 0) { const c = (i + 1) / 5; out.push({ id: s.prefix + 'ch' + c, t: 'ch', n: c, from: Math.max(0, i - 4), to: i, label: 'تحدي ' + c }); }
+      out.push({ id: stg.id, t: 'ls', n: i + 1, stage: stg, label: 'كلمات جديدة' });
+      if ((i + 1) % 5 === 0) { const c = (i + 1) / 5; out.push({ id: s.prefix + 'ch' + c, t: 'ch', n: c, from: Math.max(0, i - 4), to: i, label: 'تحدي المراجعة' }); }
     });
     s.path = out; return out;
   }
   Object.keys(SEC).forEach(buildPath);
   const unlockedAt = (k, i) => i === 0 || !!st.done[k][SEC[k].path[i - 1].id];
-  const poolOf = k => SEC[k].stages.slice(0, SEC[k].free).flatMap(x => x.words);
+  const poolOf = k => SEC[k].all || (SEC[k].all = SEC[k].stages.flatMap(x => x.words));
 
   /* ---------- الواجهات ---------- */
   let view = 'hub', cur = null;
   const stat = (v, l) => `<div class="en-st"><b>${v}</b><span>${l}</span></div>`;
   function head() {
-    $('#enStats').innerHTML = stat('⭐ ' + level(), 'المستوى') + stat('⚡ ' + st.xp, 'نقاطك') + stat('🔥 ' + (st.streak.n || 0), 'أيام متتالية');
-    const T = view === 'hub' ? ['تعلّم الإنكليزية', 'اختر صفّك وابدأ رحلتك'] : view === 'pro' ? [PRO.title || 'PRO', PRO.tagline || ''] : [SEC[cur].title, SEC[cur].sub];
+    const wl = wordsLearned(), tot = Object.keys(SEC).reduce((a, k) => a + poolOf(k).length, 0), cw = view === 'path' ? poolOf(cur).length : tot, w = view === 'path' ? Object.keys(st.done[cur] || {}).filter(i => !/ch/.test(i)).length * 5 : wl;
+    $('#enStats').innerHTML = `<span class="dp-s">🔥<b>${st.streak.n || 0}</b></span><span class="dp-s">⚡<b>${st.xp}</b></span><span class="dp-s">⭐<b>${w} / ${cw}</b> كلمة</span><button type="button" class="dp-pro" data-pro="1">PRO <i class="fa-solid fa-crown"></i></button>`;
+    const T = view === 'hub' ? ['تعلّم الإنكليزية', 'اختر قسمك وابدأ رحلتك'] : view === 'pro' ? [PRO.title || 'PRO', PRO.tagline || ''] : [SEC[cur].title, SEC[cur].sub];
     $('#enCurT').textContent = T[0]; $('#enCurS').textContent = T[1];
   }
   function hub() {
-    const card = k => { const s = SEC[k], p = buildPath(k), d = p.filter(n => st.done[k][n.id]).length; return `<button type="button" class="en-sec" data-go="${k}" style="--c:${s.color}"><span class="en-sec-i">${s.icon}</span><span class="en-sec-t"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small><span class="en-sec-b"><i style="width:${Math.round(d / p.length * 100)}%"></i></span><small>${d} / ${p.length} · ${s.free} مرحلة مجانية</small></span><i class="fa-solid fa-chevron-left"></i></button>`; };
+    const card = k => { const s = SEC[k], p = SEC[k].stages, d = stagesDone(k); return `<button type="button" class="en-sec" data-go="${k}" style="--c:${s.color}"><span class="en-sec-i">${s.icon}</span><span class="en-sec-t"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small><span class="en-sec-b"><i style="width:${Math.round(d / p.length * 100)}%"></i></span><small>${d} / ${p.length} مرحلة · ${poolOf(k).length} كلمة · أول ${s.free} مجانية</small></span><i class="fa-solid fa-chevron-left"></i></button>`; };
     const dOk = st.daily === todayS(), any = Object.keys(SEC).some(k => buildPath(k).some(n => st.done[k][n.id]));
-    $('#enHub').innerHTML = `${card('nine')}${card('bac')}
+    $('#enHub').innerHTML = `${card('bac')}${card('nine')}
       <button type="button" class="en-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><span class="en-sec-t"><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم! عد غداً' : any ? '10 أسئلة من الكلمات التي تعلّمتها' : 'أكمل مرحلة أولاً لفتح التحدي'}</small></span></button>
       <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
   }
   function path(k) {
-    const s = SEC[k], P = buildPath(k), offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0, curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)); const lastDone = curIdx === -1;
-    const msg = lastDone ? 'أنت رائع! 🎉' : P[curIdx].t === 'ch' ? 'تحدٍّ بانتظارك!' : 'هيّا نبدأ!';
-    let html = '';
+    const s = SEC[k], P = buildPath(k), offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0; const curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)), done = stagesDone(k), total = s.stages.length;
+    let html = `<h2 class="dp-t">${esc(s.title)}</h2><p class="dp-sub">أنجزت <b>${done}</b> من <b>${total}</b> مرحلة</p>`;
     P.forEach((nd, i) => {
-      const open = unlockedAt(k, i), done = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = done && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
-      if (i === 0) html += `<div class="en-unit" style="--uc:${s.color}"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></div>`;
-      const ico = nd.t === 'ch' ? '🏆' : nd.t === 'mt' ? '🔗' : '📖', lab = nd.t === 'ch' ? nd.label : nd.n + '. ' + nd.label;
-      const mc = isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">${msg}</div></div>` : '';
-      html += `<div class="en-nw" style="transform:translateX(${o}px)">${mc}<button type="button" class="en-node ${nd.t} ${open ? '' : 'lock'} ${done ? 'done' : ''} ${isCur ? 'cur' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(lab)}">${open ? ico : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${esc(lab)}</span><span class="en-stars">${stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''}</span></div>`; n++;
+      const open = unlockedAt(k, i), dn = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = dn && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
+      const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : '<i class="fa-solid fa-layer-group"></i>';
+      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? '<div class="dp-bub">ابدأ! ▾</div>' : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${esc(nd.label)}</span><span class="en-stars">${stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''}</span></div>`; n++;
     });
-    html += `<div class="en-unit pro"><b>👑 PRO</b><small>باقي المراحل مقفلة حتى التفعيل</small></div>`;
-    for (let q = 0; q < 4; q++) { html += `<div class="en-nw" style="transform:translateX(${offs[n++ % 8]}px)"><button type="button" class="en-node lock pro" data-pro="1" aria-label="PRO"><i class="fa-solid fa-crown"></i></button><span class="en-node-l">مرحلة PRO</span></div>`; }
+    const rest = Math.max(0, total - s.free);
+    if (rest) html += `<button type="button" class="dp-sub-card" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>اشترك لفتح باقي المراحل</b><small>${rest} مرحلة إضافية · ${(total - s.free) * 5} كلمة</small><span class="dp-btn">اشترك الآن</span></button>`;
     $('#enPath').innerHTML = html;
   }
   function pro() {
@@ -154,13 +152,12 @@
     return { type: 'mc', w, q: 'اختر الكلمة التي سمعتها', ans: w.en, opts: shuffle([w.en, ...distract(w, pool, 'en').map(x => x.en)]), ltr: true, listen: true };
   };
   const MT = ['en2ar', 'ar2en', 'listen'];
-  const matchStep = ws => ({ type: 'match', pairs: ws.slice(0, 4), left: shuffle(ws.slice(0, 4)), right: shuffle(ws.slice(0, 4)) });
+  const matchStep = ws => ({ type: 'match', pairs: ws.slice(0, 5), left: shuffle(ws.slice(0, 5)), right: shuffle(ws.slice(0, 5)) });
   function steps(k, i) {
     const nd = SEC[k].path[i], pool = poolOf(k);
     if (nd.t === 'ch') { const ws = SEC[k].stages.slice(nd.from, nd.to + 1).flatMap(x => x.words), pick = shuffle(ws); return { list: shuffle([...pick.slice(0, 8).map((w, q) => mc(w, MT[q % 3], pool)), matchStep(pick.slice(8, 12)), matchStep(pick.slice(12, 16))]), hearts: 3 }; }
-    const w = nd.stage.words, cards = w.map(x => ({ type: 'card', w: x })), sp = SR ? shuffle(w).slice(0, 2).map(x => ({ type: 'speak', w: x })) : [];
-    if (nd.t === 'ls') return { list: [...cards, ...shuffle(w).map((x, q) => mc(x, MT[q % 3], pool)), matchStep(shuffle(w)), ...sp], hearts: 0 };
-    return { list: [...cards, matchStep(w.slice(0, 4)), matchStep(w.slice(4, 8)), ...shuffle(w).slice(0, 4).map((x, q) => mc(x, MT[(q + 1) % 3], pool)), ...sp], hearts: 0 };
+    const w = nd.stage.words, cards = w.map(x => ({ type: 'card', w: x })), five = w.slice(0, 5);
+    return { list: [...cards, ...shuffle(w).map(x => mc(x, 'en2ar', pool)), matchStep(shuffle(five)), matchStep(shuffle(five))], hearts: 0 };
   }
   function start(k, i) {
     const nd = SEC[k].path[i], s = steps(k, i);

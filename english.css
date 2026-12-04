@@ -144,3 +144,24 @@ body[data-page="english"]{background:#f5f4f0}
 .pro-crown{font-size:54px}.pro-hero h2{margin:6px 0}.pro-hero p{margin:0;opacity:.95}
 .pro-box{padding:14px;border-radius:18px;border:1px solid var(--nabd-line,rgba(130,150,180,.3));background:var(--nabd-card,#fff);line-height:1.8}
 .pro-box ul{margin:6px 0 0;padding-inline-start:20px}
+
+/* ===== v3: تصميم المسار كما في المرجع ===== */
+.en-stats{display:flex!important;align-items:center;gap:14px;margin:14px 8px 0;padding:10px 16px;border:3px solid #e4e4e7;border-radius:30px;background:#fff;font-weight:800;font-size:15px}
+:root[data-theme=dark] .en-stats{background:#0f172a;border-color:#27324a}
+.dp-s{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.dp-s b{font-size:17px}
+.dp-s:nth-child(3) b{color:#58a700}
+.dp-pro{margin-inline-start:auto;border:0;border-radius:20px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:15px;color:#3b2a00;background:linear-gradient(135deg,#ffe27a,#f5b324);cursor:pointer}
+.dp-t{text-align:center;font-size:24px;font-weight:900;margin:22px 8px 2px}
+.dp-sub{text-align:center;opacity:.7;margin:0 0 4px;font-size:15px}
+.dp-bub{position:absolute;top:-40px;z-index:3;background:#fff;color:#4f46e5;border:3px solid #e4e4e7;border-radius:16px;padding:6px 16px;font-weight:900;font-size:16px;animation:enBob 2s ease-in-out infinite}
+:root[data-theme=dark] .dp-bub{background:#1b263b;border-color:#2f3d58;color:#a5b4fc}
+.en-nw{margin:30px 0 4px}
+.en-node.dp{width:120px;height:120px;font-size:44px;color:#fff;background:var(--c);box-shadow:0 9px 0 rgba(0,0,0,.28)}
+.en-node.dp.done{background:#58cc02;box-shadow:0 9px 0 #3f9600}
+.en-node.dp.lock{background:#e5e5e5;color:#9ca3af;box-shadow:0 9px 0 #b5b5b5}
+.en-node-l{font-size:15px;margin-top:16px}
+.dp-sub-card{justify-self:stretch;margin:34px 10px 10px;padding:22px 16px;border:0;border-radius:24px;display:grid;justify-items:center;gap:6px;color:#fff;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#b45309);box-shadow:0 7px 0 #92400e}
+.dp-crown{font-size:38px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.25)}
+.dp-sub-card b{font-size:19px}.dp-sub-card small{opacity:.95;font-size:13px}
+.dp-btn{margin-top:8px;background:#fff;color:#b45309;font-weight:900;border-radius:16px;padding:10px 28px}
+#enHub[hidden],#enPro[hidden],#enPath[hidden]{display:none!important}

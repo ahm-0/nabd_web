@@ -6,7 +6,8 @@ const _BAC_FC = _w([["Future","المستقبل"],["Explore","يستكشف"],["C
 const _BAC_SU = _w([["Self-confidence","الثقة بالنفس"],["Expectancy","الترقب، التوقع"],["Cowardice","الجُبن، الخوف"],["Sullenness","التجهم"],["Confusion","الاضطراب"],["Self-acceptance","تقبل الذات"],["Rich","غني"],["Repetition","التكرار"],["Jet","طائرة نفاثة"],["Build up","يزداد، يطور"],["Matters","القضايا"],["Achievable","تم إنجازه"],["Preparation","الاستعداد، التحضير"],["Accident","الصدفة"],["Perseverance","المواظبة، المثابرة"],["Sacrifice","التضحية"],["Accomplish","ينجز"],["Measure","مقاييس، إجراءات"],["Capabilities","الكفاءات"],["Cases","الحالات"],["Essential","مهم، جوهري"],["Stretch","يزيد، يطيل"],["Committed","ملتزم"],["Remind","يُذكّر"],["Secret","السر"],["Execute","ينفذ، يؤدي"],["Least","الأقل"],["Crucial","مهم، حاسم"],["Ingredient","العنصر، المركب"],["Method","الطريقة"],["Tasks","الواجبات، مهام"],["Talents","المواهب"],["Gift","موهبة، هبة"],["Needs","الحاجات"],["Interests","الاهتمامات"],["Louder","أعلى"],["Trigger","يُطلق، يبدأ"],["Inevitably","حتميا"],["Action-oriented","شخص عملي"],["Perspiration","جهد، عرق"],["Significant","مهم"],["Benefit","فائدة"],["Success","النجاح"],["Golden","ذهبي"],["Achieve","يُنجز"],["Dangerous","خطير"]]);
 const _bacUnit = k => (k < 14 ? 'Future Careers · ' + (k + 1) : 'Success · ' + (k - 13));
 window.EN_SECTIONS = {
-  nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 20,
+  bac: { key: 'bac', title: 'البكلوريا (أدبي)', sub: 'مفردات كتاب الطالب وكتاب النشاط · الثالث الثانوي الأدبي', icon: '🎓', color: '#6366f1', prefix: 'a', free: 10, stages: _chunk(window.EN_BAC_WORDS && window.EN_BAC_WORDS.length ? _w(window.EN_BAC_WORDS) : [..._BAC_FC, ..._BAC_SU], 5, 'a', () => 'كلمات جديدة') },
+  nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 10,
     stages: [{ id: 'n01', title: 'الأساسيات', words: [
       { en: 'Hello', ar: 'مرحباً', ic: '👋', ex: 'Hello, my name is Sara.', exAr: 'مرحباً، اسمي سارة.' }, { en: 'Thank you', ar: 'شكراً لك', ic: '🙏', ex: 'Thank you for your help.', exAr: 'شكراً لك على مساعدتك.' },
       { en: 'Water', ar: 'ماء', ic: '💧', ex: 'I drink water every day.', exAr: 'أشرب الماء كل يوم.' }, { en: 'Book', ar: 'كتاب', ic: '📘', ex: 'This book is very useful.', exAr: 'هذا الكتاب مفيد جداً.' },
@@ -14,13 +15,12 @@ window.EN_SECTIONS = {
     { id: 'n02', title: 'حياتي اليومية', words: [
       { en: 'Family', ar: 'عائلة', ic: '👨‍👩‍👧', ex: 'I love my family.', exAr: 'أحب عائلتي.' }, { en: 'Teacher', ar: 'معلّم', ic: '🧑‍🏫', ex: 'The teacher explains the lesson.', exAr: 'المعلّم يشرح الدرس.' },
       { en: 'Morning', ar: 'صباح', ic: '🌅', ex: 'Good morning, everyone!', exAr: 'صباح الخير للجميع!' }, { en: 'Happy', ar: 'سعيد', ic: '😊', ex: 'I am happy today.', exAr: 'أنا سعيد اليوم.' },
-      { en: 'Apple', ar: 'تفاحة', ic: '🍎', ex: 'She eats an apple.', exAr: 'هي تأكل تفاحة.' }, { en: 'Learn', ar: 'يتعلّم', ic: '🧠', ex: 'We learn something new.', exAr: 'نتعلّم شيئاً جديداً.' }] }] },
-  bac: { key: 'bac', title: 'البكلوريا (أدبي)', sub: 'مفردات كتاب الطالب · الثالث الثانوي الأدبي', icon: '🎓', color: '#6366f1', prefix: 'a', free: 20, stages: _chunk([..._BAC_FC, ..._BAC_SU], 8, 'a', _bacUnit) }
+      { en: 'Apple', ar: 'تفاحة', ic: '🍎', ex: 'She eats an apple.', exAr: 'هي تأكل تفاحة.' }, { en: 'Learn', ar: 'يتعلّم', ic: '🧠', ex: 'We learn something new.', exAr: 'نتعلّم شيئاً جديداً.' }] }] }
 };
 /* قسم PRO: عدّل النصوص هنا عند اعتماد طريقة التفعيل */
 window.EN_PRO = {
   title: 'نبض التفوق PRO', tagline: 'افتح كل مراحل مفردات المنهاج دون حدود',
-  perks: ['كل مراحل التاسع والبكلوريا بعد أول 20 مرحلة مجانية', 'تحديات إضافية ومراجعات شاملة لكل وحدة', 'إنجازات وجوائز حصرية في لوحة الشرف', 'تحديثات مستمرة بمفردات جديدة'],
+  perks: ['كل مراحل التاسع والبكلوريا بعد أول 10 مراحل مجانية', 'تحديات إضافية ومراجعات شاملة لكل وحدة', 'إنجازات وجوائز حصرية في لوحة الشرف', 'تحديثات مستمرة بمفردات جديدة'],
   how: 'سيتم إضافة شرح طريقة التفعيل هنا قريباً.', contact: ''
 };
 
