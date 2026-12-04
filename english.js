@@ -8,7 +8,7 @@
   const todayS = () => new Date().toISOString().slice(0, 10);
   const fresh = () => ({ xp: 0, streak: { day: '', n: 0 }, done: { nine: {}, bac: {} }, ach: {}, daily: '', matches: 0 });
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'), f = fresh(); return Object.assign(f, o, { done: Object.assign(f.done, o.done || {}) }); } catch { return fresh(); } };
-  let st = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
+  let st = load(); Object.keys(SEC).forEach(k => { st.done[k] = st.done[k] || {}; }); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
   function bumpStreak() { const t = todayS(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
   const level = () => Math.floor(st.xp / 60) + 1;
   const snd = n => { if (window.nabdSound) window.nabdSound.play(n); };
@@ -82,13 +82,18 @@
   const poolOf = k => SEC[k].all || (SEC[k].all = SEC[k].stages.flatMap(x => x.words));
 
   /* ---------- الواجهات ---------- */
-  let view = 'hub', cur = null;
+  let view = 'path', cur = 'bac';
   const stat = (v, l) => `<div class="en-st"><b>${v}</b><span>${l}</span></div>`;
+  const TABS = [['bac', 'أدبي'], ['sci', 'علمي'], ['nine', 'تاسع'], ['pro', 'PRO']];
+  function tabs() { $('#enTabs').innerHTML = TABS.map(([k, n]) => `<button type="button" class="en-tab ${(k === 'pro' ? view === 'pro' : view === 'path' && cur === k) ? 'on' : ''} ${k === 'pro' ? 'gold' : ''}" data-tab="${k}">${k === 'pro' ? '<i class="fa-solid fa-crown"></i> ' : ''}${n}</button>`).join(''); }
   function head() {
-    const wl = wordsLearned(), tot = Object.keys(SEC).reduce((a, k) => a + poolOf(k).length, 0), cw = view === 'path' ? poolOf(cur).length : tot, w = view === 'path' ? Object.keys(st.done[cur] || {}).filter(i => !/ch/.test(i)).length * 5 : wl;
-    $('#enStats').innerHTML = `<span class="dp-s">🔥<b>${st.streak.n || 0}</b></span><span class="dp-s">⚡<b>${st.xp}</b></span><span class="dp-s">⭐<b>${w} / ${cw}</b> كلمة</span><button type="button" class="dp-pro" data-pro="1">PRO <i class="fa-solid fa-crown"></i></button>`;
-    const T = view === 'hub' ? ['تعلّم الإنكليزية', 'اختر قسمك وابدأ رحلتك'] : view === 'pro' ? [PRO.title || 'PRO', PRO.tagline || ''] : [SEC[cur].title, SEC[cur].sub];
-    $('#enCurT').textContent = T[0]; $('#enCurS').textContent = T[1];
+    tabs();
+    const box = $('#enStats');
+    if (view === 'pro') { box.hidden = true; } else {
+      box.hidden = false; const k = cur, total = SEC[k].stages.length, done = stagesDone(k), words = done * 5;
+      box.innerHTML = `<span class="dp-s"><i>✅</i><b>${done}<small> / ${total}</small></b><em>مرحلة</em></span><span class="dp-s"><i>⚡</i><b>${st.xp}</b><em>نقطة</em></span><span class="dp-s"><i>🔥</i><b>${st.streak.n || 0}</b><em>نشاط</em></span><span class="dp-s"><i>📚</i><b>${words}</b><em>كلمة</em></span>`;
+    }
+    $('#enCurT').textContent = 'تعلّم الإنكليزية'; $('#enCurS').textContent = view === 'pro' ? 'اشتراك PRO' : SEC[cur].title;
   }
   function hub() {
     const card = k => { const s = SEC[k], p = SEC[k].stages, d = stagesDone(k); return `<button type="button" class="en-sec" data-go="${k}" style="--c:${s.color}"><span class="en-sec-i">${s.icon}</span><span class="en-sec-t"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small><span class="en-sec-b"><i style="width:${Math.round(d / p.length * 100)}%"></i></span><small>${d} / ${p.length} مرحلة · ${poolOf(k).length} كلمة · أول ${s.free} مجانية</small></span><i class="fa-solid fa-chevron-left"></i></button>`; };
@@ -98,15 +103,18 @@
       <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
   }
   function path(k) {
-    const s = SEC[k], P = buildPath(k), offs = [0, 62, 92, 62, 0, -62, -92, -62]; let n = 0; const curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)), done = stagesDone(k), total = s.stages.length;
-    let html = `<h2 class="dp-t">${esc(s.title)}</h2><p class="dp-sub">أنجزت <b>${done}</b> من <b>${total}</b> مرحلة</p>`;
+    const s = SEC[k], P = buildPath(k), offs = [0, 46, 70, 46, 0, -46, -70, -46]; let n = 0; const curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)), total = s.stages.length;
+    if (!total) { $('#enPath').innerHTML = `<div class="dp-soon"><div>${OWL}</div><h3>${esc(s.title)}</h3><p>مفردات هذا القسم قيد الإضافة، ستظهر مراحله هنا قريباً.</p></div>`; return; }
+    const dOk = st.daily === todayS();
+    let html = `<button type="button" class="dp-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم ✓' : 'مراجعة سريعة من كلماتك'}</small></button>`;
     P.forEach((nd, i) => {
       const open = unlockedAt(k, i), dn = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = dn && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
       const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : '<i class="fa-solid fa-layer-group"></i>';
-      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? '<div class="dp-bub">ابدأ! ▾</div>' : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button><span class="en-node-l">${esc(nd.label)}</span><span class="en-stars">${stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : ''}</span></div>`; n++;
+      const star3 = nd.t === 'ch' ? '' : `<span class="en-stars">${[1, 2, 3].map(q => `<i class="${q <= stars ? 'on' : ''}">★</i>`).join('')}</span>`;
+      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`; n++;
     });
     const rest = Math.max(0, total - s.free);
-    if (rest) html += `<button type="button" class="dp-sub-card" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>اشترك لفتح باقي المراحل</b><small>${rest} مرحلة إضافية · ${(total - s.free) * 5} كلمة</small><span class="dp-btn">اشترك الآن</span></button>`;
+    if (rest) html += `<button type="button" class="dp-sub-card" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>اشترك لفتح باقي المراحل</b><small>${rest} مرحلة إضافية · ${rest * 5} كلمة</small><span class="dp-btn">اشترك الآن</span></button>`;
     $('#enPath').innerHTML = html;
   }
   function pro() {
@@ -117,19 +125,21 @@
   }
   function show(v, k) {
     view = v; cur = k || cur;
-    $('#enHub').hidden = v !== 'hub'; $('#enPath').hidden = v !== 'path'; $('#enPro').hidden = v !== 'pro';
-    if (v === 'hub') hub(); else if (v === 'path') path(cur); else pro();
+    $('#enHub').hidden = true; $('#enPath').hidden = v !== 'path'; $('#enPro').hidden = v !== 'pro';
+    if (v === 'path') path(cur); else pro();
     head(); window.scrollTo(0, 0);
   }
-  function route() { const h = location.hash.slice(1); if (SEC[h]) show('path', h); else if (h === 'pro') show('pro'); else show('hub'); }
+  function route() { const h = location.hash.slice(1); if (SEC[h]) show('path', h); else if (h === 'pro') show('pro'); else show('path', 'bac'); }
   window.addEventListener('hashchange', route);
-  $('#enBack').addEventListener('click', () => { if (location.hash) history.back(); else location.href = 'index.html'; });
+  $('#enBack').addEventListener('click', () => { location.href = 'index.html'; });
+  $('#enTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#' + b.dataset.tab); });
   $('#enHub').addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return; }
     if (e.target.closest('[data-pro]')) { location.hash = 'pro'; return; }
     if (e.target.closest('[data-daily]')) daily();
   });
   $('#enPath').addEventListener('click', e => {
+    if (e.target.closest('[data-daily]')) { daily(); return; }
     if (e.target.closest('[data-pro]')) { location.hash = 'pro'; return; }
     const b = e.target.closest('.en-node'); if (!b) return; const i = +b.dataset.i;
     if (b.classList.contains('lock')) { toast('أنهِ المرحلة السابقة أولاً'); return; } start(cur, i);
@@ -202,7 +212,7 @@
     beep(ok); vib(ok ? 25 : [50, 30, 50]); $('#enFoot').classList.add(ok ? 'ok' : 'bad');
     $('#enFb').textContent = ok ? ['ممتاز! 🎉', 'أحسنت!', 'إجابة صحيحة ✅'][Math.floor(Math.random() * 3)] : `الإجابة الصحيحة: ${q.ans}`;
     const g = $('#enChk'); g.disabled = false; g.textContent = 'متابعة'; g.dataset.a = 'cont'; g.classList.toggle('bad', !ok);
-    L.idx++; if (!ok) { L.mistakes++; if (L.maxHearts) L.hearts--; L.list.push(Object.assign({}, q)); L.total++; }
+    L.idx++; if (!ok) { L.mistakes++; if (L.maxHearts) L.hearts--; }
     if (ok && !q.listen && q.type === 'mc') speak(q.w.en);
   }
   function pairTap(b) {
