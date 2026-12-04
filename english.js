@@ -69,7 +69,7 @@
   function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 
 
-  const OWL = `<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><ellipse cx="60" cy="124" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M22 30L34 6l16 18M98 30L86 6 70 24" fill="#1e3a8a"/><ellipse cx="60" cy="74" rx="44" ry="48" fill="#2563eb"/><ellipse cx="60" cy="88" rx="30" ry="32" fill="#bfdbfe"/><path d="M34 90h12l6-10 8 18 7-14h19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="52" r="17" fill="#fff"/><circle cx="78" cy="52" r="17" fill="#fff"/><circle cx="44" cy="54" r="8" fill="#0f172a"/><circle cx="76" cy="54" r="8" fill="#0f172a"/><circle cx="47" cy="51" r="3" fill="#fff"/><circle cx="79" cy="51" r="3" fill="#fff"/><path d="M54 62h12l-6 10z" fill="#f59e0b"/><path d="M14 80c-8 10-6 28 6 36 2-14 4-26-6-36zM106 80c8 10 6 28-6 36-2-14-4-26 6-36z" fill="#1d4ed8"/><path d="M22 28l38-14 38 14-38 14z" fill="#0f172a"/><path d="M98 30v16" stroke="#facc15" stroke-width="3"/><circle cx="98" cy="48" r="4" fill="#facc15"/></svg>`;
+  const OWL = `<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><ellipse cx="60" cy="124" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M22 30L34 6l16 18M98 30L86 6 70 24" fill="#1e3a8a"/><ellipse cx="60" cy="74" rx="44" ry="48" fill="#2563eb"/><ellipse cx="60" cy="88" rx="30" ry="32" fill="#bfdbfe"/><path d="M34 90h12l6-10 8 18 7-14h19" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="52" r="17" fill="#fff"/><circle cx="78" cy="52" r="17" fill="#fff"/><g class="op"><circle cx="44" cy="54" r="8" fill="#0f172a"/><circle cx="47" cy="51" r="3" fill="#fff"/></g><g class="op"><circle cx="76" cy="54" r="8" fill="#0f172a"/><circle cx="79" cy="51" r="3" fill="#fff"/></g><path d="M54 62h12l-6 10z" fill="#f59e0b"/><path d="M14 80c-8 10-6 28 6 36 2-14 4-26-6-36zM106 80c8 10 6 28-6 36-2-14-4-26 6-36z" fill="#1d4ed8"/><path d="M22 28l38-14 38 14-38 14z" fill="#0f172a"/><path d="M98 30v16" stroke="#facc15" stroke-width="3"/><circle cx="98" cy="48" r="4" fill="#facc15"/></svg>`;
 
   /* ---------- الإنجازات ---------- */
   const doneCount = k => Object.keys(st.done[k] || {}).filter(i => !/^(ch|nch|ach)/.test(i) || true).length;
@@ -125,6 +125,18 @@
       <button type="button" class="en-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><span class="en-sec-t"><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم! عد غداً' : any ? '10 أسئلة من الكلمات التي تعلّمتها' : 'أكمل مرحلة أولاً لفتح التحدي'}</small></span></button>
       <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
   }
+  function placeOwl(k, curIdx, nodes) {
+    if (curIdx < 0) return;
+    const owl = document.createElement('div'); owl.className = 'en-owl'; owl.innerHTML = `<div class="en-bub">ابدأ!</div>${OWL}`; nodes.appendChild(owl);
+    const pos = idx => { const w = nodes.querySelectorAll('.en-nw')[idx]; if (!w) return null; const nb = w.querySelector('.en-node'), r = nb.getBoundingClientRect(), n = nodes.getBoundingClientRect(), cx = r.left + r.width / 2 - n.left, left = cx >= n.width / 2 ? cx - r.width / 2 - 100 : cx + r.width / 2 + 14; return { left: Math.max(0, Math.min(n.width - 84, left)), top: r.top - n.top - 26 }; };
+    const set = p => { owl.style.left = p.left + 'px'; owl.style.top = p.top + 'px'; };
+    const cur = pos(curIdx); if (!cur) return; let prevIdx = -1; const SK = 'nabd_en_owl_' + k; try { prevIdx = +sessionStorage.getItem(SK); if (isNaN(prevIdx)) prevIdx = -1; } catch { /* */ }
+    const prev = prevIdx >= 0 && prevIdx < curIdx ? pos(prevIdx) : null;
+    if (prev) { owl.style.transition = 'none'; set(prev); void owl.offsetWidth; owl.style.transition = 'left .85s cubic-bezier(.45,.05,.3,1), top .85s cubic-bezier(.45,.05,.3,1)'; owl.classList.add('flying'); set(cur); setTimeout(() => owl.classList.remove('flying'), 900); } else { owl.style.transition = 'none'; set(cur); }
+    try { sessionStorage.setItem(SK, String(curIdx)); } catch { /* */ }
+    if (curIdx > 2) setTimeout(() => { owl.scrollIntoView({ block: 'center', behavior: prev ? 'smooth' : 'auto' }); }, prev ? 150 : 40); if (curIdx > 2) setTimeout(() => { if (!document.body.classList.contains('en-lesson')) owl.scrollIntoView({ block: 'center' }); }, prev ? 1100 : 350);
+    if (!window.__owlLook) { window.__owlLook = true; const look = e => { const o = document.querySelector('.en-owl svg'); if (!o) return; const t = e.touches ? e.touches[0] : e, r = o.getBoundingClientRect(), dx = (t.clientX - (r.left + r.width / 2)) / 120, dy = (t.clientY - (r.top + r.height / 2)) / 160; o.style.setProperty('--px', Math.max(-5, Math.min(5, dx * 5)) + 'px'); o.style.setProperty('--py', Math.max(-3, Math.min(5, dy * 4 + 1)) + 'px'); }; window.addEventListener('pointermove', look, { passive: true }); window.addEventListener('touchstart', look, { passive: true }); window.addEventListener('scroll', () => { const o = document.querySelector('.en-owl svg'); if (o) { o.style.setProperty('--px', '0px'); o.style.setProperty('--py', '3px'); } }, { passive: true }); }
+  }
   const OWLI = '<svg class="en-oi" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 8l9 6h16l9-6v19c0 9-8 15-17 15S7 36 7 27z" fill="#fff"/><circle cx="17" cy="24" r="7.5" fill="var(--c)"/><circle cx="31" cy="24" r="7.5" fill="var(--c)"/><circle cx="17" cy="24" r="4" fill="#fff"/><circle cx="31" cy="24" r="4" fill="#fff"/><circle cx="18" cy="24.5" r="2" fill="#1f2937"/><circle cx="30" cy="24.5" r="2" fill="#1f2937"/><path d="M21.5 30h5l-2.5 5z" fill="#fbbf24"/></svg>';
   let pathAbort = null;
   function path(k) {
@@ -138,7 +150,7 @@
       if (nd.pro && !isPro && !P[i - 1].pro) h += `<button type="button" class="dp-sub-card slim" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>PRO · باقي المراحل</b><small>فعّل PRO لفتح ${total - s.free} مرحلة</small><span class="dp-btn">فعّل PRO</span></button>`;
       const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : OWLI;
       const star3 = nd.t === 'ch' ? '' : `<span class="en-stars">${[1, 2, 3].map(q => `<i class="${q <= stars ? 'on' : ''}">★</i>`).join('')}</span>`;
-      return h + `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" ${nd.pro && !isPro ? 'data-pro="1"' : ''} aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`;
+      return h + `<div class="en-nw" style="transform:translateX(${o}px)"><button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" ${nd.pro && !isPro ? 'data-pro="1"' : ''} aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`;
     };
     const firstPro = P.findIndex(x => x.pro), CH = 36;
     let shown = Math.min(P.length, Math.max(isPro ? curIdx + 20 : (firstPro < 0 ? P.length : firstPro + 8), 24));
@@ -151,7 +163,7 @@
       pathAbort = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { add(at + CH); if (at >= P.length) { pathAbort.disconnect(); pathAbort = null; } } }, { rootMargin: '900px 0px' });
       pathAbort.observe($('#enMore'));
     } else add(P.length);
-    if (isPro && curIdx > 8) { const cn = box.querySelector('.en-mas'); if (cn) requestAnimationFrame(() => cn.scrollIntoView({ block: 'center' })); }
+    placeOwl(k, curIdx, nodes);
   }
   /* تأثير الضغط على المرحلة: شرارات + قفزة + صوت */
   document.addEventListener('pointerdown', e => {

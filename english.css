@@ -233,3 +233,12 @@ body[data-page="english"]{background:#f5f4f0}
 .en-spark i{position:absolute;left:-8px;top:-8px;font-style:normal;font-size:16px;color:#fbbf24;animation:enSp .6s ease-out forwards;transform:rotate(var(--a)) translateY(-30px)}
 @keyframes enSp{to{transform:rotate(var(--a)) translateY(-78px) scale(.3);opacity:0}}
 #enNodes{display:block}
+
+/* ===== v7: البومة المرافقة تنتقل مع كل مرحلة وتنظر للمستخدم ===== */
+#enNodes{position:relative}
+.en-owl{position:absolute;z-index:4;width:84px;pointer-events:none;display:flex;flex-direction:column;align-items:center;direction:ltr}
+.en-owl svg{width:84px;height:91px;animation:enBob 2.6s ease-in-out infinite}
+.en-owl.flying svg{animation:owlFly .85s ease-in-out}
+@keyframes owlFly{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-28px) rotate(-10deg)}70%{transform:translateY(-10px) rotate(8deg)}100%{transform:none}}
+.en-owl .op{transform:translate(var(--px,0px),var(--py,3px));transition:transform .12s ease-out}
+.en-owl .en-bub{order:-1;margin-bottom:-4px;font-size:13px;padding:4px 10px}
