@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-04-en-v89';
+const CACHE_VERSION = '2026-12-04-en-v90';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -46,7 +46,7 @@ const APP_SHELL = [
   './universities.html',
   './uni-labs.html',
   './uni-labs.css',
-  './uni-labs.js','./nabd-sound.js','./nabd-rewards.js','./nabd-rewards.css','./nabd-rewards.js','./nabd-rewards.css','./science-diagrams.html','./sci.css','./sci.js','./sci-data.js','./english.html','./english.css','./english.js','./english-bac.js','./english-data.js','./nabd-submit.js','./nabd-submit.css','./lab3d.html','./lab3d/engine.js','./lab3d/models.js','./lab3d/models2d.js','./lab3d/glb.js','./lab3d/models-glb.js','./lab3d/app.css','./lab3d/app.js',
+  './uni-labs.js','./nabd-sound.js','./nabd-rewards.js','./nabd-rewards.css','./nabd-rewards.js','./nabd-rewards.css','./science-diagrams.html','./sci.css','./sci.js','./sci-data.js','./english.html','./english.css','./english.js','./english-bac.js','./shamcash-qr.jpg','./english-data.js','./nabd-submit.js','./nabd-submit.css','./lab3d.html','./lab3d/engine.js','./lab3d/models.js','./lab3d/models2d.js','./lab3d/glb.js','./lab3d/models-glb.js','./lab3d/app.css','./lab3d/app.js',
   './university-admission-2026.html',
   './university-directory.html',
   './university-info.html',

@@ -196,3 +196,29 @@ body[data-page="english"]{background:#f5f4f0}
 .pro-code{display:flex;gap:8px;margin-top:8px}.pro-code input{flex:1;min-width:0;padding:13px;border-radius:14px;border:2px solid #e4e4e7;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:transparent;color:inherit}
 .pro-code button{padding:0 22px;border:0;border-radius:14px;background:#f59e0b;color:#fff;font-family:inherit;font-weight:900;font-size:16px;box-shadow:0 4px 0 #b45309;cursor:pointer}
 .pro-msg{min-height:20px;margin:8px 0 0;font-weight:700}.pro-msg.bad{color:#dc2626}
+
+/* ===== v5: وضع ليلي صحيح + أداء + شام كاش ===== */
+.pro-box{background:#fff;color:#1f2937;border:1px solid #e4e4e7}
+.pro-box b,.pro-box p,.pro-box li,.pro-box small{color:inherit}
+:root[data-theme=dark] .pro-box{background:#16213a;color:#e5e7eb;border-color:#2a3a5c}
+:root[data-theme=dark] .pro-code input{border-color:#34456b;color:#f1f5f9}
+.en-sec,.en-daily,.en-pro,.dp-daily{color:#1f2937}.en-sec,.en-daily{background:#fff}
+:root[data-theme=dark] .en-sec,:root[data-theme=dark] .en-daily,:root[data-theme=dark] .dp-daily{background:#16213a;color:#e5e7eb}
+:root[data-theme=dark] .dp-daily{border-color:#b7791f}
+.en-tab{color:#1f2937}:root[data-theme=dark] .en-tab{color:#e5e7eb;border-color:#2a3a5c}
+:root[data-theme=dark] .en-tab.on{color:#fff;border-color:#6366f1}
+:root[data-theme=dark] .en-tab.gold{color:#fbbf24;border-color:#b7791f}:root[data-theme=dark] .en-tab.gold.on{color:#fff}
+.en-stats{color:#1f2937}:root[data-theme=dark] .en-stats{background:#16213a;color:#e5e7eb;border-color:#2a3a5c}
+.mt-it{background:#fff;color:#1f2937}
+:root[data-theme=dark] .mt-it{background:#16213a;color:#e5e7eb;border-color:#34456b}
+:root[data-theme=dark] .mt-it.sel{background:rgba(14,165,164,.25)}
+:root[data-theme=dark] .mt-it.okp{background:rgba(88,204,2,.22)}
+.ach{background:transparent;color:inherit}
+:root[data-theme=dark] .dp-s,:root[data-theme=dark] .dp-s b{color:#e5e7eb}
+:root[data-theme=dark] .en-node-l,:root[data-theme=dark] .dp-t,:root[data-theme=dark] .dp-sub{color:#e5e7eb}
+.pro-qr{display:block;width:min(260px,80%);height:auto;margin:12px auto 8px;border-radius:18px}
+.pro-save{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:0;border-radius:14px;background:#6366f1;color:#fff;font-family:inherit;font-weight:900;font-size:15px;box-shadow:0 4px 0 #4338ca;cursor:pointer}
+.pro-steps{margin:8px 0 0;padding-inline-start:22px;line-height:1.9}
+/* أداء: لا يُرسم خارج الشاشة */
+.en-nw{content-visibility:auto;contain-intrinsic-size:auto 170px}
+.en-node,.en-mas{will-change:auto}

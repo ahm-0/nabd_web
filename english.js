@@ -10,7 +10,28 @@
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'), f = fresh(); return Object.assign(f, o, { done: Object.assign(f.done, o.done || {}) }); } catch { return fresh(); } };
   let isPro = false; try { isPro = localStorage.getItem('nabd_en_pro') === '1'; } catch { /* */ }
   const setPro = v => { isPro = !!v; try { localStorage.setItem('nabd_en_pro', v ? '1' : '0'); } catch { /* */ } };
-  let st = load(); Object.keys(SEC).forEach(k => { st.done[k] = st.done[k] || {}; }); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
+  let st = load(); Object.keys(SEC).forEach(k => { st.done[k] = st.done[k] || {}; }); let syncUid = null, syncTmr = 0;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } clearTimeout(syncTmr); if (syncUid) syncTmr = setTimeout(push, 1200); };
+  async function push() { const c = window.nabdSupabase; if (!c || !syncUid) return; try { await c.rpc('english_progress_save', { p_data: st }); } catch { /* سيُعاد لاحقاً */ } }
+  function mergeProg(a, b) {
+    const o = fresh(); a = a || {}; b = b || {};
+    o.xp = Math.max(a.xp || 0, b.xp || 0); o.matches = Math.max(a.matches || 0, b.matches || 0); o.daily = [a.daily || '', b.daily || ''].sort().pop();
+    const sa = a.streak || {}, sb = b.streak || {}; o.streak = (sa.day || '') > (sb.day || '') ? sa : (sb.day || '') > (sa.day || '') ? sb : ((sa.n || 0) >= (sb.n || 0) ? sa : sb); if (!o.streak.day) o.streak = { day: '', n: 0 };
+    o.ach = Object.assign({}, b.ach || {}, a.ach || {});
+    Object.keys(SEC).forEach(k => { const x = (a.done || {})[k] || {}, y = (b.done || {})[k] || {}, r = {}; new Set([...Object.keys(x), ...Object.keys(y)]).forEach(i => { r[i] = Math.max(x[i] || 0, y[i] || 0); }); o.done[k] = r; });
+    return o;
+  }
+  (async () => {
+    const c = window.nabdSupabase; if (!c || !c.auth) return;
+    try {
+      const { data: ss } = await c.auth.getSession(); const uid = ss && ss.session && ss.session.user && ss.session.user.id; if (!uid) return;
+      const { data: srv, error } = await c.rpc('english_progress_get'); if (error) return;
+      let last = null; try { last = localStorage.getItem('nabd_en_uid'); } catch { /* */ }
+      st = !last || last === uid ? mergeProg(st, srv) : mergeProg(fresh(), srv);
+      try { localStorage.setItem('nabd_en_uid', uid); } catch { /* */ }
+      syncUid = uid; save(); push(); if (typeof show === 'function') show(view, cur);
+    } catch { /* بلا اتصال */ }
+  })();
   function bumpStreak() { const t = todayS(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
   const level = () => Math.floor(st.xp / 60) + 1;
   const snd = n => { if (window.nabdSound) window.nabdSound.play(n); };
@@ -125,8 +146,15 @@
       <div class="pro-box"><b>ماذا تحصل عليه؟</b><ul>${(PRO.perks || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <div class="pro-box"><b>تكلفة التفعيل: ${esc(PRO.price || '')}</b><p>الدفع عن طريق <b>${esc(PRO.pay || '')}</b></p><p>${esc(PRO.how || '')}</p>
         <a class="pro-wa" href="${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> اطلب كود التفعيل عبر واتساب</a><p dir="ltr" class="pro-num">${esc(PRO.whatsappShow || '')}</p></div>
+      ${isPro ? '' : `<div class="pro-box pro-pay"><b>الدفع عبر شام كاش</b><img class="pro-qr" id="proQr" src="shamcash-qr.jpg" alt="باركود حساب شام كاش" width="260" loading="lazy"><button type="button" class="pro-save" id="proSave"><i class="fa-solid fa-download"></i> حفظ الصورة في المعرض</button>
+        <b style="margin-top:14px;display:block">خطوات تفعيل تعلّم الإنكليزية PRO</b><ol class="pro-steps"><li>احفظ صورة حساب شام كاش أو خذ لقطة شاشة للباركود أعلاه.</li><li>افتح تطبيق شام كاش وحوّل مبلغ <b>2 دولار</b> عبر الباركود أعلاه.</li><li>تواصل مع المشرف عبر واتساب وشارك إشعار التحويل للحصول على رمز تفعيل PRO.</li><li>أدخل الرمز في الخانة أدناه ثم اضغط «تفعيل».</li></ol></div>`}
       ${isPro ? '' : `<div class="pro-box"><b>لديك كود تفعيل؟</b><div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p></div>`}`;
     const go = $('#proGo'); if (go) go.onclick = redeem;
+    const sv = $('#proSave'); if (sv) sv.onclick = async () => {
+      try { const r = await fetch('shamcash-qr.jpg'), b = await r.blob(), f = new File([b], 'shamcash-nabd.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'باركود شام كاش' }); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'shamcash-nabd.jpg'; document.body.appendChild(a); a.click(); a.remove(); toast('تم حفظ الصورة');
+      } catch (e) { if (!e || e.name !== 'AbortError') toast('اضغط مطولاً على الصورة ثم اختر «حفظ الصورة»'); } };
   }
   async function redeem() {
     const inp = $('#proCode'), msg = $('#proMsg'), code = (inp.value || '').trim(), c = window.nabdSupabase;
