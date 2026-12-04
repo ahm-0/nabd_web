@@ -7,7 +7,7 @@ const _BAC_SU = _w([["Self-confidence","الثقة بالنفس"],["Expectancy",
 const _bacUnit = k => (k < 14 ? 'Future Careers · ' + (k + 1) : 'Success · ' + (k - 13));
 window.EN_SECTIONS = {
   bac: { key: 'bac', title: 'البكلوريا (أدبي)', sub: 'مفردات كتاب الطالب وكتاب النشاط · الثالث الثانوي الأدبي', icon: '🎓', color: '#6366f1', prefix: 'a', free: 10, stages: _chunk(window.EN_BAC_WORDS && window.EN_BAC_WORDS.length ? _w(window.EN_BAC_WORDS) : [..._BAC_FC, ..._BAC_SU], 5, 'a', () => 'كلمات جديدة') },
-  sci: { key: 'sci', title: 'البكلوريا (علمي)', sub: 'مفردات الثالث الثانوي العلمي', icon: '🔬', color: '#0ea5a4', prefix: 's', free: 10, stages: [] },
+  sci: { key: 'sci', title: 'البكلوريا (علمي)', sub: 'مفردات كتاب الطالب · الثالث الثانوي العلمي', icon: '🔬', color: '#0ea5a4', prefix: 's', free: 10, stages: _chunk(_w(window.EN_SCI_WORDS || []), 5, 's', () => 'كلمات جديدة') },
   nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 10,
     stages: [{ id: 'n01', title: 'الأساسيات', words: [
       { en: 'Hello', ar: 'مرحباً', ic: '👋', ex: 'Hello, my name is Sara.', exAr: 'مرحباً، اسمي سارة.' }, { en: 'Thank you', ar: 'شكراً لك', ic: '🙏', ex: 'Thank you for your help.', exAr: 'شكراً لك على مساعدتك.' },
