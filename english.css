@@ -222,3 +222,14 @@ body[data-page="english"]{background:#f5f4f0}
 /* أداء: لا يُرسم خارج الشاشة */
 .en-nw{content-visibility:auto;contain-intrinsic-size:auto 170px}
 .en-node,.en-mas{will-change:auto}
+
+/* ===== v6: بومة على المراحل + تأثير الضغط ===== */
+.en-oi{width:62%;height:62%;display:block;margin:auto}
+.en-node.dp.ls{display:grid;place-items:center}
+.en-node.dp:not(.lock):active{transform:translateY(6px) scale(.95);box-shadow:0 1px 0 rgba(0,0,0,.3)!important}
+.en-node.dp.hop .en-oi,.en-node.dp.hop>i{animation:enHop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes enHop{0%{transform:scale(1)}30%{transform:translateY(-9px) rotate(-10deg) scale(1.18)}60%{transform:translateY(0) rotate(8deg) scale(.95)}100%{transform:none}}
+.en-spark{position:fixed;z-index:2147482500;width:0;height:0;pointer-events:none}
+.en-spark i{position:absolute;left:-8px;top:-8px;font-style:normal;font-size:16px;color:#fbbf24;animation:enSp .6s ease-out forwards;transform:rotate(var(--a)) translateY(-30px)}
+@keyframes enSp{to{transform:rotate(var(--a)) translateY(-78px) scale(.3);opacity:0}}
+#enNodes{display:block}

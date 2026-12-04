@@ -125,20 +125,42 @@
       <button type="button" class="en-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><span class="en-sec-t"><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم! عد غداً' : any ? '10 أسئلة من الكلمات التي تعلّمتها' : 'أكمل مرحلة أولاً لفتح التحدي'}</small></span></button>
       <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
   }
+  const OWLI = '<svg class="en-oi" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 8l9 6h16l9-6v19c0 9-8 15-17 15S7 36 7 27z" fill="#fff"/><circle cx="17" cy="24" r="7.5" fill="var(--c)"/><circle cx="31" cy="24" r="7.5" fill="var(--c)"/><circle cx="17" cy="24" r="4" fill="#fff"/><circle cx="31" cy="24" r="4" fill="#fff"/><circle cx="18" cy="24.5" r="2" fill="#1f2937"/><circle cx="30" cy="24.5" r="2" fill="#1f2937"/><path d="M21.5 30h5l-2.5 5z" fill="#fbbf24"/></svg>';
+  let pathAbort = null;
   function path(k) {
-    const s = SEC[k], P = buildPath(k), offs = [0, 46, 70, 46, 0, -46, -70, -46]; let n = 0; const curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)), total = s.stages.length;
+    if (pathAbort) { pathAbort.disconnect(); pathAbort = null; }
+    const s = SEC[k], P = buildPath(k), offs = [0, 46, 70, 46, 0, -46, -70, -46], total = s.stages.length;
     if (!total) { $('#enPath').innerHTML = `<div class="dp-soon"><div>${OWL}</div><h3>${esc(s.title)}</h3><p>مفردات هذا القسم قيد الإضافة، ستظهر مراحله هنا قريباً.</p></div>`; return; }
-    const dOk = st.daily === todayS();
-    let html = `<button type="button" class="dp-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم ✓' : 'مراجعة سريعة من كلماتك'}</small></button>`;
-    P.forEach((nd, i) => {
-      const open = unlockedAt(k, i), dn = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = dn && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
-      if (nd.pro && !isPro && !P[i - 1].pro) html += `<button type="button" class="dp-sub-card slim" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>PRO · باقي المراحل</b><small>فعّل PRO لفتح ${total - s.free} مرحلة</small><span class="dp-btn">فعّل PRO</span></button>`;
-      const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : '<i class="fa-solid fa-layer-group"></i>';
+    const curIdx = P.findIndex((x, i) => !st.done[k][x.id] && unlockedAt(k, i)), dOk = st.daily === todayS();
+    const node = i => {
+      const nd = P[i], open = unlockedAt(k, i), dn = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[i % 8], stars = dn && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
+      let h = '';
+      if (nd.pro && !isPro && !P[i - 1].pro) h += `<button type="button" class="dp-sub-card slim" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>PRO · باقي المراحل</b><small>فعّل PRO لفتح ${total - s.free} مرحلة</small><span class="dp-btn">فعّل PRO</span></button>`;
+      const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : OWLI;
       const star3 = nd.t === 'ch' ? '' : `<span class="en-stars">${[1, 2, 3].map(q => `<i class="${q <= stars ? 'on' : ''}">★</i>`).join('')}</span>`;
-      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" ${nd.pro && !isPro ? 'data-pro="1"' : ''} aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`; n++;
-    });
-    $('#enPath').innerHTML = html;
+      return h + `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" ${nd.pro && !isPro ? 'data-pro="1"' : ''} aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`;
+    };
+    const firstPro = P.findIndex(x => x.pro), CH = 36;
+    let shown = Math.min(P.length, Math.max(isPro ? curIdx + 20 : (firstPro < 0 ? P.length : firstPro + 8), 24));
+    const box = $('#enPath');
+    box.innerHTML = `<button type="button" class="dp-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم ✓' : 'مراجعة سريعة من كلماتك'}</small></button><div id="enNodes"></div><div id="enMore" style="height:1px"></div>`;
+    const nodes = $('#enNodes'); let at = 0;
+    const add = n => { let h = ''; for (; at < Math.min(n, P.length); at++) h += node(at); nodes.insertAdjacentHTML('beforeend', h); };
+    add(shown);
+    if (at < P.length && 'IntersectionObserver' in window) {
+      pathAbort = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { add(at + CH); if (at >= P.length) { pathAbort.disconnect(); pathAbort = null; } } }, { rootMargin: '900px 0px' });
+      pathAbort.observe($('#enMore'));
+    } else add(P.length);
+    if (isPro && curIdx > 8) { const cn = box.querySelector('.en-mas'); if (cn) requestAnimationFrame(() => cn.scrollIntoView({ block: 'center' })); }
   }
+  /* تأثير الضغط على المرحلة: شرارات + قفزة + صوت */
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('#enPath .en-node:not(.lock)'); if (!b) return;
+    b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+    const r = b.getBoundingClientRect(), box = document.createElement('div'); box.className = 'en-spark'; box.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+    box.innerHTML = Array.from({ length: 8 }, (_, q) => `<i style="--a:${q * 45}deg">✦</i>`).join(''); document.body.appendChild(box); setTimeout(() => box.remove(), 650);
+    snd('tap'); vib(15);
+  }, { passive: true });
   function pro() {
     const wa = 'https://wa.me/' + (PRO.whatsapp || '') + '?text=' + encodeURIComponent('مرحباً، أريد كود تفعيل PRO لتطبيق نبض التفوق');
     $('#enPro').innerHTML = `<div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title || '')}</h2><p>${esc(PRO.tagline || '')}</p>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
