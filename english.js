@@ -8,6 +8,8 @@
   const todayS = () => new Date().toISOString().slice(0, 10);
   const fresh = () => ({ xp: 0, streak: { day: '', n: 0 }, done: { nine: {}, bac: {} }, ach: {}, daily: '', matches: 0 });
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'), f = fresh(); return Object.assign(f, o, { done: Object.assign(f.done, o.done || {}) }); } catch { return fresh(); } };
+  let isPro = false; try { isPro = localStorage.getItem('nabd_en_pro') === '1'; } catch { /* */ }
+  const setPro = v => { isPro = !!v; try { localStorage.setItem('nabd_en_pro', v ? '1' : '0'); } catch { /* */ } };
   let st = load(); Object.keys(SEC).forEach(k => { st.done[k] = st.done[k] || {}; }); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* تجاهل */ } };
   function bumpStreak() { const t = todayS(); if (st.streak.day === t) return; const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); st.streak = { day: t, n: st.streak.day === y ? st.streak.n + 1 : 1 }; }
   const level = () => Math.floor(st.xp / 60) + 1;
@@ -71,14 +73,14 @@
   /* ---------- بناء المسار ---------- */
   function buildPath(k) {
     const s = SEC[k]; if (s.path) return s.path; const out = [];
-    s.stages.slice(0, s.free).forEach((stg, i) => {
-      out.push({ id: stg.id, t: 'ls', n: i + 1, stage: stg, label: 'كلمات جديدة' });
-      if ((i + 1) % 5 === 0) { const c = (i + 1) / 5; out.push({ id: s.prefix + 'ch' + c, t: 'ch', n: c, from: Math.max(0, i - 4), to: i, label: 'تحدي المراجعة' }); }
+    s.stages.forEach((stg, i) => {
+      out.push({ id: stg.id, t: 'ls', n: i + 1, stage: stg, label: 'المرحلة ' + (i + 1), pro: i >= s.free });
+      if ((i + 1) % 5 === 0) { const c = (i + 1) / 5; out.push({ id: s.prefix + 'ch' + c, t: 'ch', n: c, from: Math.max(0, i - 4), to: i, label: 'تحدي المراجعة', pro: i >= s.free }); }
     });
     s.path = out; return out;
   }
   Object.keys(SEC).forEach(buildPath);
-  const unlockedAt = (k, i) => i === 0 || !!st.done[k][SEC[k].path[i - 1].id];
+  const unlockedAt = (k, i) => (!SEC[k].path[i].pro || isPro) && (i === 0 || !!st.done[k][SEC[k].path[i - 1].id]);
   const poolOf = k => SEC[k].all || (SEC[k].all = SEC[k].stages.flatMap(x => x.words));
 
   /* ---------- الواجهات ---------- */
@@ -109,20 +111,32 @@
     let html = `<button type="button" class="dp-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم ✓' : 'مراجعة سريعة من كلماتك'}</small></button>`;
     P.forEach((nd, i) => {
       const open = unlockedAt(k, i), dn = !!st.done[k][nd.id], isCur = i === curIdx, o = offs[n % 8], stars = dn && nd.t !== 'ch' ? st.done[k][nd.id] : 0;
+      if (nd.pro && !isPro && !P[i - 1].pro) html += `<button type="button" class="dp-sub-card slim" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>PRO · باقي المراحل</b><small>فعّل PRO لفتح ${total - s.free} مرحلة</small><span class="dp-btn">فعّل PRO</span></button>`;
       const ico = nd.t === 'ch' ? '<i class="fa-solid fa-trophy"></i>' : '<i class="fa-solid fa-layer-group"></i>';
       const star3 = nd.t === 'ch' ? '' : `<span class="en-stars">${[1, 2, 3].map(q => `<i class="${q <= stars ? 'on' : ''}">★</i>`).join('')}</span>`;
-      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`; n++;
+      html += `<div class="en-nw" style="transform:translateX(${o}px)">${isCur ? `<div class="en-mas ${o >= 0 ? 'ml' : 'mr'}">${OWL}<div class="en-bub">ابدأ!</div></div>` : ''}<button type="button" class="en-node dp ${nd.t} ${open ? '' : 'lock'} ${dn ? 'done' : ''}" style="--c:${nd.t === 'ch' ? '#a855f7' : s.color}" data-i="${i}" ${nd.pro && !isPro ? 'data-pro="1"' : ''} aria-label="${esc(nd.label)}">${open ? (dn ? '<i class="fa-solid fa-check"></i>' : ico) : '<i class="fa-solid fa-lock"></i>'}</button>${star3}<span class="en-node-l">${esc(nd.label)}</span></div>`; n++;
     });
-    const rest = Math.max(0, total - s.free);
-    if (rest) html += `<button type="button" class="dp-sub-card" data-pro="1"><span class="dp-crown"><i class="fa-solid fa-crown"></i></span><b>اشترك لفتح باقي المراحل</b><small>${rest} مرحلة إضافية · ${rest * 5} كلمة</small><span class="dp-btn">اشترك الآن</span></button>`;
     $('#enPath').innerHTML = html;
   }
   function pro() {
-    $('#enPro').innerHTML = `<div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title || '')}</h2><p>${esc(PRO.tagline || '')}</p></div>
+    const wa = 'https://wa.me/' + (PRO.whatsapp || '') + '?text=' + encodeURIComponent('مرحباً، أريد كود تفعيل PRO لتطبيق نبض التفوق');
+    $('#enPro').innerHTML = `<div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title || '')}</h2><p>${esc(PRO.tagline || '')}</p>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
+      ${(PRO.about || []).map(([ic, t, d]) => `<div class="pro-box pro-sec"><span>${ic}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join('')}
       <div class="pro-box"><b>ماذا تحصل عليه؟</b><ul>${(PRO.perks || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div class="pro-box"><b>كيف أفعّل PRO؟</b><p>${esc(PRO.how || '')}</p>${PRO.contact ? `<p>${esc(PRO.contact)}</p>` : ''}</div>
-      <div class="pro-box"><b>المجاني حالياً</b><p>${Object.keys(SEC).map(k => `${esc(SEC[k].title)}: ${SEC[k].free} مرحلة مجانية`).join(' · ')}، بالإضافة إلى التحديات والإنجازات.</p></div>`;
+      <div class="pro-box"><b>تكلفة التفعيل: ${esc(PRO.price || '')}</b><p>الدفع عن طريق <b>${esc(PRO.pay || '')}</b></p><p>${esc(PRO.how || '')}</p>
+        <a class="pro-wa" href="${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> اطلب كود التفعيل عبر واتساب</a><p dir="ltr" class="pro-num">${esc(PRO.whatsappShow || '')}</p></div>
+      ${isPro ? '' : `<div class="pro-box"><b>لديك كود تفعيل؟</b><div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p></div>`}`;
+    const go = $('#proGo'); if (go) go.onclick = redeem;
   }
+  async function redeem() {
+    const inp = $('#proCode'), msg = $('#proMsg'), code = (inp.value || '').trim(), c = window.nabdSupabase;
+    if (code.length < 6) { msg.textContent = 'أدخل الكود كاملاً'; msg.className = 'pro-msg bad'; return; }
+    if (!c) { msg.textContent = 'تعذر الاتصال، تأكد من الإنترنت وسجّل الدخول'; msg.className = 'pro-msg bad'; return; }
+    msg.textContent = 'جارٍ التفعيل…'; msg.className = 'pro-msg';
+    try { const { error } = await c.rpc('pro_redeem', { p_code: code }); if (error) throw error; setPro(true); snd('success'); show('pro'); toast('تم تفعيل PRO 🎉'); }
+    catch (e) { msg.textContent = /invalid_code/.test(String(e && e.message)) ? 'الكود غير صحيح أو مستخدم سابقاً' : /not_authenticated/.test(String(e && e.message)) ? 'سجّل الدخول أولاً' : 'تعذر التفعيل، حاول لاحقاً'; msg.className = 'pro-msg bad'; snd('error'); }
+  }
+  (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status'); if (!error && typeof data === 'boolean') { const was = isPro; setPro(data); if (was !== data) show(view, cur); } } catch { /* */ } })();
   function show(v, k) {
     view = v; cur = k || cur;
     $('#enHub').hidden = true; $('#enPath').hidden = v !== 'path'; $('#enPro').hidden = v !== 'pro';
