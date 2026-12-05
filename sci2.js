@@ -113,7 +113,7 @@
   function body(msg, cls) {
     const it = L.it;
     ov.innerHTML = `<div class="s2-top"><button class="s2-x" type="button" data-a="x" aria-label="إغلاق">✕</button><b>${esc(it.title)}</b><span class="s2-lives" id="s2L">${lives()}</span></div>
-      <div class="s2-body"><div class="s2-imgw" id="s2W"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"></div><button type="button" class="s2-zoom" data-a="zoom">🔍 تكبير الرسمة</button>${it.note ? `<div class="s2-note">ℹ️ ${esc(it.note)}</div>` : ''}<div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div>
+      <div class="s2-body"><div class="s2-fix"><div class="s2-imgw" id="s2W"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"></div><button type="button" class="s2-zoom" data-a="zoom">🔍 تكبير الرسمة</button>${it.note ? `<div class="s2-note">ℹ️ ${esc(it.note)}</div>` : ''}</div><div class="s2-scroll"><div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div></div>
       <div class="s2-foot"><button class="s2-btn s2-hint" type="button" data-a="hint" ${L.over ? 'disabled' : ''}>💡 تلميح (${MAXHINT - L.hints})</button><button class="s2-btn s2-chk" type="button" data-a="chk" ${L.over ? 'disabled' : ''}>تحقق</button><button class="s2-btn s2-sol" type="button" data-a="sol" ${L.over ? 'disabled' : ''}>الحل</button></div>`;
     ov.querySelectorAll('.s2-in').forEach(inp => { const k = +inp.dataset.k; if (L.ok.has(k)) inp.classList.add('ok'); if (L.rev.has(k)) inp.classList.add('rev'); });
   }
@@ -144,7 +144,7 @@
     body(); const rows = it.ans.map((a, k) => `<div class="s2-row" style="margin:6px 0"><span class="s2-n">${k + 1}</span><b>${esc(show1(a))}</b></div>`).join('');
     ov.querySelector('.s2-foot').innerHTML = `<button class="s2-btn s2-chk" type="button" data-a="x">${win ? 'متابعة' : 'إغلاق'}</button>${!win ? '<button class="s2-btn s2-hint" type="button" data-a="again">أعد المحاولة</button>' : (L.s.items[L.i + 1] && (L.i + 1 < FREE || isPro) ? '<button class="s2-btn s2-hint" type="button" data-a="next">الرسمة التالية</button>' : '')}`;
     $('#s2M').className = 's2-msg ' + (win ? 'ok' : 'bad'); $('#s2M').innerHTML = (win ? `<div class="s2-done"><div class="big">${['', '🥉', '🥈', '🥇'][stars]}</div><b>أحسنت! أكملت الرسمة</b><div class="s2-stars">${[1, 2, 3].map(q => `<i class="${q <= stars ? 'on' : ''}">★</i>`).join('')}</div><p>${pts}</p></div>` : 'هذا هو الحل، راجعه ثم أعد المحاولة') + (win ? '' : `<div style="text-align:right;margin-top:10px">${rows}</div>`);
-    ov.querySelector('.s2-body').scrollTop = 1e5;
+    ov.querySelector('.s2-scroll').scrollTop = 1e5;
   }
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'); if (!a || !L) return;

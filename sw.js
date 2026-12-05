@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-06-sci-v97';
+const CACHE_VERSION = '2026-12-06-sci-v98';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

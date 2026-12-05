@@ -105,3 +105,14 @@
 .s2-prob>span:first-child{font-size:30px}.s2-prob b{font-size:18px}.s2-prob small{opacity:.95;font-size:13px}.s2-probtn{margin-top:6px;background:#fff;color:#b45309;padding:6px 18px;border-radius:12px;font-weight:900}
 .s2-st2.lock{opacity:.72}.s2-st2.lock .s2-node{background:#d4d4d8;color:#71717a}
 .s2-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483100;background:#111827;color:#fff;padding:11px 18px;border-radius:14px;font-weight:800;font-size:14px}
+
+/* v5: الصورة ثابتة والتمرير بين الأرقام فقط */
+.s2-body{display:flex;flex-direction:column;overflow:hidden;padding:10px 14px 0;min-height:0}
+.s2-fix{flex:none}
+.s2-imgw,.s2-imgw.z{height:clamp(150px,36dvh,340px);max-height:none;display:grid;place-items:center}
+.s2-imgw:not(.z) .s2-img{height:100%;width:100%;max-height:none;object-fit:contain}
+.s2-imgw.z{display:block}.s2-imgw.z .s2-img{width:220%;max-width:none;height:auto;max-height:none}
+.s2-zoom{margin:6px 0 4px;padding:6px 12px}
+.s2-note{margin-top:4px;padding:6px 10px;font-size:12px}
+.s2-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 2px 24px}
+.s2-rows{margin-top:6px}
