@@ -33,7 +33,7 @@
 
   let tab = 'sci', sec = null, L = null;
   const all = () => SECS.flatMap(s => s.items), totalStars = () => Object.values(st.done).reduce((a, b) => a + b, 0);
-  const TABS = [['sci', 'علمي'], ['nine', 'تاسع'], ['pro', 'PRO']];
+  const TABS = [['sci', 'بكالوريا علمي'], ['nine', 'تاسع'], ['pro', 'PRO']];
   function render() {
     $('#s2Tabs').innerHTML = TABS.map(([k, n]) => `<button type="button" class="s2-tab ${tab === k ? 'on' : ''} ${k === 'pro' ? 'gold' : ''}" data-tab="${k}">${k === 'pro' ? '<i class="fa-solid fa-crown"></i> ' : ''}${n}</button>`).join('');
     const stats = $('#s2Stats'), v = $('#s2View');
@@ -54,7 +54,8 @@
     return '<div class="s2-secs">' + SECS.map(s => { const d = s.items.filter(x => st.done[x.id]).length, p = s.items.length ? Math.round(d / s.items.length * 100) : 0; return `<button type="button" class="s2-sec" data-sec="${s.id}" style="--c:${s.color}"><span class="s2-sec-i">${s.icon}</span><span class="s2-sec-t"><b>${esc(s.title)}</b><small>${d} / ${s.items.length} رسمة</small><span class="s2-bar2"><i style="width:${p}%"></i></span></span><i class="fa-solid fa-chevron-left"></i></button>`; }).join('') + '</div>';
   }
   function secView(s) {
-    return `<div class="s2-head"><button type="button" data-back="1"><i class="fa-solid fa-arrow-right"></i> الأقسام</button><b>${s.icon} ${esc(s.title)}</b></div><div class="s2-grid">` + s.items.map((it, i) => { const d = st.done[it.id] || 0; return `<button type="button" class="s2-card ${d ? 'done' : ''}" data-i="${i}"><span class="s2-th" style="background-image:url('${it.img}')"></span><span class="s2-no">المرحلة ${i + 1}</span><b>${esc(it.title)}</b><span class="s2-stars">${[1, 2, 3].map(q => `<i class="${q <= d ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('') + '</div>';
+    const nxt = s.items.findIndex(x => !st.done[x.id]), d = s.items.length - s.items.filter(x => !st.done[x.id]).length;
+    return `<div class="s2-head"><button type="button" data-back="1"><i class="fa-solid fa-arrow-right"></i> الأقسام</button><b>${s.icon} ${esc(s.title)}</b></div><div class="s2-prog" style="--c:${s.color}"><span>${d} / ${s.items.length} مرحلة</span><span class="s2-bar2"><i style="width:${Math.round(d / s.items.length * 100)}%"></i></span></div><div class="s2-path" style="--c:${s.color}">` + s.items.map((it, i) => { const k = st.done[it.id] || 0; return `<button type="button" class="s2-st2 ${k ? 'done' : ''} ${i === nxt ? 'next' : ''}" data-i="${i}"><span class="s2-node">${k ? '✓' : i + 1}</span><span class="s2-sti"><small>المرحلة ${i + 1}${i === nxt ? ' · ابدأ من هنا' : ''}</small><b>${esc(it.title)}</b><small>${it.ans.length} أجزاء</small></span><span class="s2-stars">${[1, 2, 3].map(q => `<i class="${q <= k ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('') + '</div>';
   }
   $('#s2Tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; sec = null; render(); } });
   $('#s2View').addEventListener('click', e => {
@@ -74,7 +75,7 @@
   function body(msg, cls) {
     const it = L.it;
     ov.innerHTML = `<div class="s2-top"><button class="s2-x" type="button" data-a="x" aria-label="إغلاق">✕</button><b>${esc(it.title)}</b><span class="s2-lives" id="s2L">${lives()}</span></div>
-      <div class="s2-body"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"><div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div>
+      <div class="s2-body"><div class="s2-imgw" id="s2W"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"></div><button type="button" class="s2-zoom" data-a="zoom">🔍 تكبير الرسمة</button>${it.note ? `<div class="s2-note">ℹ️ ${esc(it.note)}</div>` : ''}<div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div>
       <div class="s2-foot"><button class="s2-btn s2-hint" type="button" data-a="hint" ${L.over ? 'disabled' : ''}>💡 تلميح (${MAXHINT - L.hints})</button><button class="s2-btn s2-chk" type="button" data-a="chk" ${L.over ? 'disabled' : ''}>تحقق</button><button class="s2-btn s2-sol" type="button" data-a="sol" ${L.over ? 'disabled' : ''}>الحل</button></div>`;
     ov.querySelectorAll('.s2-in').forEach(inp => { const k = +inp.dataset.k; if (L.ok.has(k)) inp.classList.add('ok'); if (L.rev.has(k)) inp.classList.add('rev'); });
   }
@@ -109,7 +110,7 @@
   }
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'); if (!a || !L) return;
-    switch (a.dataset.a) { case 'x': close(); break; case 'chk': check(); break; case 'hint': hint(); break; case 'sol': if (confirm('هل تريد رؤية الحل؟ لن تُحتسب الرسمة كمكتملة.')) solution(); break; case 'again': open(L.s, L.i); break; case 'next': open(L.s, L.i + 1); break; }
+    switch (a.dataset.a) { case 'x': close(); break; case 'zoom': { const w = $('#s2W'); w.classList.toggle('z'); a.textContent = w.classList.contains('z') ? '🔍 تصغير الرسمة' : '🔍 تكبير الرسمة'; break; } case 'chk': check(); break; case 'hint': hint(); break; case 'sol': if (confirm('هل تريد رؤية الحل؟ لن تُحتسب الرسمة كمكتملة.')) solution(); break; case 'again': open(L.s, L.i); break; case 'next': open(L.s, L.i + 1); break; }
   });
   ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('s2-in')) { e.preventDefault(); check(); } });
   render();
