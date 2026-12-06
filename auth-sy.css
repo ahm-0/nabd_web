@@ -78,8 +78,8 @@ html[data-theme="light"] .auth-input-wrap:focus-within{border-color:#a6842e!impo
 @media(max-height:700px){.lg-logo{width:64px!important;height:64px!important}.lg-logo img{width:56px!important;height:56px!important}.lg-brand{font-size:22px!important}}
 
 /* ===== v3: لونان فقط (أخضر + ذهبي) — الشعار أعلى الواجهة في أقصى اليمين ===== */
-.lg-eagle,.lg-stars,.lg-bg .sp,.lg-bg .grid,.lg-bg .b3,.lg-logo .lg-ring{display:none!important}
-html[data-theme="dark"] body[data-page="auth"],html[data-theme="dark"] body[data-page="auth"] .lg-page{background-color:#061a13!important}
+.lg-stars,.lg-bg .sp,.lg-bg .grid,.lg-bg .b3,.lg-logo .lg-ring{display:none!important}
+html[data-theme="dark"] body[data-page="auth"]{background-color:#061a13!important}
 html[data-theme="dark"] .lg-bg{background:radial-gradient(90% 38% at 100% 0%,rgba(217,189,126,.14),transparent 70%),radial-gradient(80% 45% at 0% 100%,rgba(46,155,106,.18),transparent 70%),#061a13!important}
 html[data-theme="light"] .lg-bg{background:radial-gradient(90% 38% at 100% 0%,rgba(184,147,74,.2),transparent 70%),radial-gradient(80% 45% at 0% 100%,rgba(21,105,75,.12),transparent 70%),#f5efe0!important}
 .lg-bg .b1,.lg-bg .b2{display:none!important}
@@ -94,3 +94,11 @@ html[data-theme="light"] .lg-bg{background:radial-gradient(90% 38% at 100% 0%,rg
 .lg-card{background:linear-gradient(180deg,#0c2d21,#09241a)!important;border:1px solid rgba(217,189,126,.28)!important;box-shadow:0 24px 50px -20px rgba(0,0,0,.7)!important}
 html[data-theme="light"] .lg-card{background:#fffdf6!important;border-color:rgba(184,147,74,.38)!important;box-shadow:0 20px 44px -22px rgba(80,60,15,.4)!important}
 .lg-ht{display:grid;gap:0;text-align:right}
+
+.lg-eagle{top:calc(env(safe-area-inset-top) + 16vh)!important;opacity:.08!important}
+html[data-theme="light"] .lg-eagle{opacity:.13!important}
+.lg-card{background:linear-gradient(180deg,rgba(12,45,33,.82),rgba(9,36,26,.88))!important;backdrop-filter:blur(2px)}
+html[data-theme="light"] .lg-card{background:rgba(255,253,246,.86)!important}
+.lg-eagle{z-index:0;opacity:.14!important}.lg-page{position:relative;z-index:1}
+.lg-page{background:transparent!important}
+.lg-eagle{top:calc(env(safe-area-inset-top) + 8vh)!important;width:min(96vw,460px)!important;opacity:.2!important}html[data-theme="light"] .lg-eagle{opacity:.2!important}

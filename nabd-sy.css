@@ -149,6 +149,18 @@ body[data-page] .bottom-nav .bottom-link.active:nth-child(n){background:none!imp
 body[data-page] .bottom-nav .bottom-link.active:nth-child(n) span{color:inherit!important}
 
 /* خلفية نظيفة بدون زخارف */
-body::before,body::after{background-image:none!important}
 body .app,body[data-page="home"] .app,html[data-theme] body[data-page="home"] .app{background-image:none!important}
 .nx-new,.et-new{background:linear-gradient(135deg,#f6e7b8,#d9bd7e)!important;color:#052016!important;box-shadow:0 4px 12px rgba(217,189,126,.45)!important}
+
+/* شعار سوريا (النسر الذهبي) في خلفية كل صفحات التطبيق */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(assets/auth/eagle-gold.webp) center 16vh/min(78vw,380px) auto no-repeat!important;opacity:.07}
+html[data-theme="light"] body::before{opacity:.12;filter:brightness(.55) saturate(1.3)}
+body[data-page="chat"] .app{background-image:url(assets/auth/eagle-gold.webp)!important;background-repeat:no-repeat!important;background-position:center 22vh!important;background-size:min(78vw,380px) auto!important}
+body[data-page="chat"]::before{display:none}
+/* الدردشة: النسر على لوحة القائمة وعلى جدار المحادثة */
+body[data-page="chat"] .list-pane{background-image:url(assets/auth/eagle-gold.webp)!important;background-repeat:no-repeat!important;background-position:center 24vh!important;background-size:min(78vw,380px) auto!important;background-blend-mode:normal}
+body[data-page="chat"] .list-pane::before,body[data-page="chat"] .msgs-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--bg);opacity:.93;z-index:0}
+body[data-page="chat"] .msgs-wrap::before{background:url(assets/auth/eagle-gold.webp) center 28%/min(70vw,340px) auto no-repeat;opacity:.07}
+body[data-page="chat"] .list-pane>*{position:relative;z-index:1}
+body[data-page="chat"] .list-pane::before{z-index:0}
+body[data-page="chat"] .list-pane,body[data-page="chat"] .list-pane .scroll{background-color:transparent}
