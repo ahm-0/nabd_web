@@ -25,23 +25,23 @@ body[data-page="home"] .hm-head > a {
 }
 
 /* ---------- ألوان كل مسار وأداة ---------- */
-.journey-science, .tool-grade        { --pc: #5b8cff; --pc2: #7a6bff; }
-.journey-nine, .tool-schedule        { --pc: #14c9a3; --pc2: #2fa8e8; }
-.journey-university, .tool-tests     { --pc: #c25bff; --pc2: #ff5fa8; }
-.journey-sites                       { --pc: #1fb6e8; --pc2: #5b7cff; }
+.journey-science, .tool-grade        { --pc: #5bffbd; --pc2: #6bffc4; }
+.journey-nine, .tool-schedule        { --pc: #14c9a3; --pc2: #2fe89e; }
+.journey-university, .tool-tests     { --pc: #dec47c; --pc2: #ff5fa8; }
+.journey-sites                       { --pc: #1fe898; --pc2: #5bffbd; }
 .collection-completion               { --pc: #ffb547; --pc2: #ff7a45; }
-.collection-saved                    { --pc: #ff6b9a; --pc2: #c25bff; }
+.collection-saved                    { --pc: #ff6b9a; --pc2: #dec47c; }
 .access-elite                        { --pc: #ffb547; --pc2: #ff7a45; }
-.access-free                         { --pc: #14c9a3; --pc2: #5b7cff; }
+.access-free                         { --pc: #14c9a3; --pc2: #5bffbd; }
 
 /* ---------- أيقونة موحدة ---------- */
 body[data-page="home"] .hm-ico {
   width: 36px; height: 36px; flex: none;
   display: grid; place-items: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--pc, #5b7cff), var(--pc2, #a763ff));
+  background: linear-gradient(135deg, var(--pc, #5bffbd), var(--pc2, #e0c782));
   color: #fff; font-size: 15px; line-height: 1;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5b7cff) 30%, transparent);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5bffbd) 30%, transparent);
 }
 
 /* ---------- الأدوات: ثلاث بطاقات متساوية ---------- */
@@ -112,6 +112,6 @@ body[data-page="home"] .hm-row > .hm-txt {
   background: none !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; color: inherit !important;
 }
 body[data-page="home"] .hm-ico {
-  background: linear-gradient(135deg, var(--pc, #5b7cff), var(--pc2, #a763ff)) !important;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5b7cff) 30%, transparent) !important;
+  background: linear-gradient(135deg, var(--pc, #5bffbd), var(--pc2, #e0c782)) !important;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5bffbd) 30%, transparent) !important;
 }

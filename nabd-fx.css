@@ -1,9 +1,9 @@
 /* ===== مؤثرات الاحتراف: تنقل، انتقال بين الأقسام، ألوان الأيقونات ===== */
 /* 1) ألوان مميزة لأيقونات شريط التنقل: كل قسم له تدرّجه */
-body .bottom-nav .bottom-link:nth-child(1){--tc1:#38bdf8;--tc2:#2563eb}
-body .bottom-nav .bottom-link:nth-child(2){--tc1:#c084fc;--tc2:#ec4899}
+body .bottom-nav .bottom-link:nth-child(1){--tc1:#38f8ab;--tc2:#25eb9c}
+body .bottom-nav .bottom-link:nth-child(2){--tc1:#e6d29a;--tc2:#ec4899}
 body .bottom-nav .bottom-link:nth-child(3){--tc1:#fbbf24;--tc2:#f97316}
-body .bottom-nav .bottom-link:nth-child(4){--tc1:#34d399;--tc2:#0ea5e9}
+body .bottom-nav .bottom-link:nth-child(4){--tc1:#34d399;--tc2:#0ee991}
 body .bottom-nav .bottom-link:nth-child(5){--tc1:#fb7185;--tc2:#f43f5e}
 body .bottom-nav .bottom-link:nth-child(n) i{
   background:linear-gradient(140deg,var(--tc1),var(--tc2))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
@@ -41,12 +41,12 @@ html[data-fx="prev"]::view-transition-new(root){animation-name:fx-in-r!important
 @keyframes fx-in-r{from{opacity:0;transform:translateX(46px) scale(.985)}}
 
 /* 4) شريط تقدّم علوي أثناء التنقل */
-#fxBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,#38bdf8,#a855f7,#f43f5e,#fbbf24);box-shadow:0 0 10px rgba(168,85,247,.7);opacity:0}
+#fxBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,#38f8ab,#dbbf71,#f43f5e,#fbbf24);box-shadow:0 0 10px rgba(219, 191, 113,.7);opacity:0}
 #fxBar.on{opacity:1;transition:transform 1.6s cubic-bezier(.1,.7,.2,1);transform:scaleX(.85)}
 @media (prefers-reduced-motion:reduce){.nx-ico::after,.bottom-link.active::after,.bottom-link.active i{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation-duration:.01s!important}}
 
 /* بطاقات المكثفات الديناميكية */
-.nx-slide--violet{background:linear-gradient(160deg,#7c3aed,#5b21b6 60%,#3b1280)!important;box-shadow:0 16px 34px rgba(91,33,182,.4)}
+.nx-slide--violet{background:linear-gradient(160deg,#d4b253,#ac8a2b 60%,#755d1d)!important;box-shadow:0 16px 34px rgba(172, 138, 43,.4)}
 .nx-slide--orange{background:linear-gradient(160deg,#f97316,#c2410c 60%,#7c2d12)!important;box-shadow:0 16px 34px rgba(194,65,12,.4)}
 .nx-slide--pink{background:linear-gradient(160deg,#ec4899,#be185d 60%,#831843)!important;box-shadow:0 16px 34px rgba(190,24,93,.4)}
 .nx-slide--green{background:linear-gradient(160deg,#10b981,#047857 60%,#064e3b)!important;box-shadow:0 16px 34px rgba(4,120,87,.4)}

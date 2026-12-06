@@ -6,17 +6,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg: #071324;
-  --surface: #0b1d36;
-  --surface-2: #112a4a;
-  --surface-3: #17375e;
-  --text: #f0f7ff;
-  --muted: #93b4d8;
-  --line: rgba(56, 189, 248, 0.16);
-  --brand: #38bdf8;
-  --brand-2: #0ea5e9;
-  --accent: #0ea5e9;
-  --accent-bg: rgba(14, 165, 233, 0.14);
+  --bg: #072418;
+  --surface: #0b3625;
+  --surface-2: #114a33;
+  --surface-3: #175e42;
+  --text: #f0fff9;
+  --muted: #93d8bc;
+  --line: rgba(56, 248, 171, 0.16);
+  --brand: #38f8ab;
+  --brand-2: #0ee991;
+  --accent: #0ee991;
+  --accent-bg: rgba(14, 233, 145, 0.14);
   --danger: #fb7185;
   --danger-bg: rgba(251, 113, 133, 0.14);
   --success: #34d399;
@@ -26,23 +26,23 @@
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
-  --shadow-card: 0 8px 24px rgba(4, 12, 24, 0.42);
-  --shadow-glow: 0 6px 20px rgba(14, 165, 233, 0.28);
+  --shadow-card: 0 8px 24px rgba(4, 24, 16, 0.42);
+  --shadow-glow: 0 6px 20px rgba(14, 233, 145, 0.28);
   font-family: var(--app-font);
 }
 
 html[data-theme="light"] {
-  --bg: #f0f7ff;
+  --bg: #f0fff9;
   --surface: #ffffff;
-  --surface-2: #e6f2ff;
-  --surface-3: #d4e9ff;
-  --text: #07192e;
-  --muted: #3b5a7c;
-  --line: rgba(14, 165, 233, 0.2);
-  --brand: #0284c7;
-  --brand-2: #0ea5e9;
-  --accent: #0284c7;
-  --accent-bg: rgba(2, 132, 199, 0.1);
+  --surface-2: #e6fff5;
+  --surface-3: #d4ffee;
+  --text: #072e1e;
+  --muted: #3b7c62;
+  --line: rgba(14, 233, 145, 0.2);
+  --brand: #02c778;
+  --brand-2: #0ee991;
+  --accent: #02c778;
+  --accent-bg: rgba(2, 199, 120, 0.1);
 }
 
 *, *::before, *::after {
@@ -73,7 +73,7 @@ a {
 }
 
 a:hover {
-  color: #7dd3fc;
+  color: #7dfcc9;
 }
 
 /* Core Application Layout */
@@ -82,8 +82,8 @@ a:hover {
   display: flex;
   background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.12), transparent 38%),
-    radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.08), transparent 42%);
+    radial-gradient(circle at 12% 8%, rgba(14, 233, 145, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(56, 248, 171, 0.08), transparent 42%);
 }
 
 .main-content,
@@ -102,7 +102,7 @@ a:hover {
 
 .brand-mark {
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  color: #041e36;
+  color: #043622;
   font-weight: 800;
   border-radius: 14px;
   box-shadow: var(--shadow-glow);
@@ -141,7 +141,7 @@ a:hover {
 .home-tool-card:hover,
 .journey-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: rgba(56, 248, 171, 0.45);
   box-shadow: var(--shadow-glow);
 }
 
@@ -157,17 +157,17 @@ button,
 
 .btn-primary,
 button.primary {
-  background: linear-gradient(135deg, var(--brand) 0%, #0284c7 100%);
-  color: #041e36;
+  background: linear-gradient(135deg, var(--brand) 0%, #02c778 100%);
+  color: #043622;
   font-weight: 700;
   border: none;
-  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28);
+  box-shadow: 0 4px 14px rgba(14, 233, 145, 0.28);
 }
 
 .btn-primary:hover,
 button.primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 6px 20px rgba(56, 248, 171, 0.4);
 }
 
 input, select, textarea {
@@ -188,39 +188,39 @@ input:focus, select:focus, textarea:focus {
 
 /* === Nabd Navy & Sky Blue Unified Theme & Performance Layer === */
 :root {
-  --bg: #071324 !important;
-  --surface: #0b1d36 !important;
-  --surface-2: #112a4a !important;
-  --surface-3: #17375e !important;
-  --text: #f0f7ff !important;
-  --muted: #93b4d8 !important;
-  --line: rgba(56, 189, 248, 0.16) !important;
-  --brand: #38bdf8 !important;
-  --brand-2: #0ea5e9 !important;
-  --accent: #0ea5e9 !important;
-  --accent-bg: rgba(14, 165, 233, 0.14) !important;
+  --bg: #072418 !important;
+  --surface: #0b3625 !important;
+  --surface-2: #114a33 !important;
+  --surface-3: #175e42 !important;
+  --text: #f0fff9 !important;
+  --muted: #93d8bc !important;
+  --line: rgba(56, 248, 171, 0.16) !important;
+  --brand: #38f8ab !important;
+  --brand-2: #0ee991 !important;
+  --accent: #0ee991 !important;
+  --accent-bg: rgba(14, 233, 145, 0.14) !important;
   --font-sans: 'Cairo', 'Readex Pro', system-ui, -apple-system, sans-serif !important;
   --app-font: 'Cairo', 'Readex Pro', system-ui, -apple-system, sans-serif !important;
-  --md-primary: #38bdf8 !important;
-  --md-on-primary: #041e36 !important;
-  --md-primary-container: #0c3b5e !important;
-  --md-on-primary-container: #d8f2ff !important;
+  --md-primary: #38f8ab !important;
+  --md-on-primary: #043622 !important;
+  --md-primary-container: #0c5e3d !important;
+  --md-on-primary-container: #d8ffef !important;
 }
 
 html[data-theme="light"] {
-  --bg: #f0f7ff !important;
+  --bg: #f0fff9 !important;
   --surface: #ffffff !important;
-  --surface-2: #e6f2ff !important;
-  --surface-3: #d4e9ff !important;
-  --text: #07192e !important;
-  --muted: #3b5a7c !important;
-  --line: rgba(14, 165, 233, 0.2) !important;
-  --brand: #0284c7 !important;
-  --brand-2: #0ea5e9 !important;
-  --accent: #0284c7 !important;
-  --md-primary: #0284c7 !important;
+  --surface-2: #e6fff5 !important;
+  --surface-3: #d4ffee !important;
+  --text: #072e1e !important;
+  --muted: #3b7c62 !important;
+  --line: rgba(14, 233, 145, 0.2) !important;
+  --brand: #02c778 !important;
+  --brand-2: #0ee991 !important;
+  --accent: #02c778 !important;
+  --md-primary: #02c778 !important;
   --md-on-primary: #ffffff !important;
-  --md-primary-container: #cfefff !important;
+  --md-primary-container: #cfffec !important;
 }
 
 html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 {

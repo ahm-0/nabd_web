@@ -3,12 +3,12 @@
    تُستخدم في: تواصل مع الدعم (الطالب) + صندوق الدعم (المشرف)
    ========================================================================== */
 :root {
-  --wa-bg: #0b141a; --wa-head: #1f2c34; --wa-in: #202c33; --wa-out: #005c4b; --wa-text: #e9edef; --wa-muted: #8696a0; --wa-accent: #00a884; --wa-line: rgba(134,150,160,.18); --wa-composer: #1f2c34; --wa-field: #2a3942;
+  --wa-bg: #0b1a14; --wa-head: #1f342c; --wa-in: #20332b; --wa-out: #005c4b; --wa-text: #e9efed; --wa-muted: #86a096; --wa-accent: #00a884; --wa-line: rgba(134, 160, 150,.18); --wa-composer: #1f342c; --wa-field: #2a4238;
 }
 html[data-theme="light"] {
-  --wa-bg: #efeae2; --wa-head: #008069; --wa-in: #ffffff; --wa-out: #d9fdd3; --wa-text: #111b21; --wa-muted: #667781; --wa-accent: #00a884; --wa-line: rgba(0,0,0,.08); --wa-composer: #f0f2f5; --wa-field: #ffffff;
+  --wa-bg: #efeae2; --wa-head: #008069; --wa-in: #ffffff; --wa-out: #d9fdd3; --wa-text: #11211b; --wa-muted: #667781; --wa-accent: #00a884; --wa-line: rgba(0,0,0,.08); --wa-composer: #f0f5f3; --wa-field: #ffffff;
 }
-.wa-pattern { background-color: var(--wa-bg); background-image: radial-gradient(rgba(134,150,160,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
+.wa-pattern { background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
 
 /* ------------------------------------------------------------------
    1) صفحة «تواصل مع الدعم» للطالب
@@ -19,7 +19,7 @@ html body[data-page="support-chat"] .app { animation: none !important; transform
 body[data-page="support-chat"] .layout, body[data-page="support-chat"] .main-content { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; background: transparent !important; }
 body[data-page="support-chat"] .support-chat-shell {
   position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  background-color: var(--wa-bg); background-image: radial-gradient(rgba(134,150,160,.10) 1px, transparent 1.4px); background-size: 22px 22px;
+  background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px;
 }
 body[data-page="support-chat"] .support-chat-head {
   flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; border: 0; border-radius: 0; background: var(--wa-head); color: #fff; box-shadow: none;
@@ -48,7 +48,7 @@ body[data-page="support-chat"] .support-message.student { align-self: flex-start
 body[data-page="support-chat"] .support-message.student > div { background: var(--wa-out); border-top-right-radius: 2px; }
 body[data-page="support-chat"] .support-message.admin { align-self: flex-end; }
 body[data-page="support-chat"] .support-message.admin > div { border-top-left-radius: 2px; }
-body[data-page="support-chat"] .support-chat-empty { margin: auto; text-align: center; padding: 14px 18px; border-radius: 12px; background: rgba(32,44,51,.85); color: var(--wa-text); display: grid; gap: 6px; justify-items: center; font-size: 13px; }
+body[data-page="support-chat"] .support-chat-empty { margin: auto; text-align: center; padding: 14px 18px; border-radius: 12px; background: rgba(32, 51, 43,.85); color: var(--wa-text); display: grid; gap: 6px; justify-items: center; font-size: 13px; }
 body[data-page="support-chat"] .support-chat-empty i { font-size: 26px; color: var(--wa-accent); }
 body[data-page="support-chat"] .support-chat-composer {
   flex: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; background: var(--wa-composer); box-shadow: none;
@@ -69,7 +69,7 @@ body[data-page="supervision"] #adminSupportSection { padding: 0 !important; bord
 body[data-page="supervision"] #adminSupportSection > .admin-section-header { padding: 6px 14px 12px; margin: 0; }
 body[data-page="supervision"] #adminSupportRows { display: block; margin: 0; padding: 0; }
 body[data-page="supervision"] .wa-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; border-top: 1px solid var(--wa-line); background: transparent; }
-body[data-page="supervision"] .wa-row:active { background: rgba(134,150,160,.12); }
+body[data-page="supervision"] .wa-row:active { background: rgba(134, 160, 150,.12); }
 body[data-page="supervision"] .wa-av { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; background: var(--c, #4c7d4a); }
 body[data-page="supervision"] .wa-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 body[data-page="supervision"] .wa-top, body[data-page="supervision"] .wa-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -77,14 +77,14 @@ body[data-page="supervision"] .wa-top b { font-size: 15.5px; font-weight: 700; c
 body[data-page="supervision"] .wa-time { flex: none; font-size: 11.5px; color: var(--ap-muted); }
 body[data-page="supervision"] .wa-row.is-open .wa-time { color: var(--wa-accent); }
 body[data-page="supervision"] .wa-prev { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--ap-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body[data-page="supervision"] .wa-prev .tick { color: #53bdeb; margin-inline-end: 3px; font-size: 11px; }
-body[data-page="supervision"] .wa-cat { flex: none; font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: rgba(134,150,160,.16); color: var(--ap-muted); }
+body[data-page="supervision"] .wa-prev .tick { color: #53ebae; margin-inline-end: 3px; font-size: 11px; }
+body[data-page="supervision"] .wa-cat { flex: none; font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: rgba(134, 160, 150,.16); color: var(--ap-muted); }
 body[data-page="supervision"] .wa-dot { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--wa-accent); color: #fff; font-size: 11px; font-weight: 800; }
 
 /* نافذة محادثة المشرف: شاشة كاملة بنمط واتساب */
 .modal-backdrop:has(.admin-support-chat-modal) { padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; background: var(--wa-bg) !important; }
 .modal:has(.admin-support-chat-modal) { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--wa-bg) !important; overflow: hidden !important; }
-.admin-support-chat-modal { height: 100%; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134,150,160,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
+.admin-support-chat-modal { height: 100%; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
 .admin-support-chat-modal .modal-head { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; border: 0; border-radius: 0; background: var(--wa-head); color: #fff; }
 .admin-support-chat-modal .modal-head > div { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .admin-support-chat-modal-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4c7d4a; color: #fff; }
@@ -113,7 +113,7 @@ body[data-page="supervision"] .wa-dot { flex: none; min-width: 20px; height: 20p
    3) محادثة الدعم عند المشرف: شاشة كاملة (نفس تصميم محادثة الطالب)
    ------------------------------------------------------------------ */
 body.wc-open { overflow: hidden; }
-.wc-chat { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134,150,160,.10) 1px, transparent 1.4px); background-size: 22px 22px; color: var(--wa-text); }
+.wc-chat { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; color: var(--wa-text); }
 .wc-head { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: var(--wa-head); color: #fff; }
 .wc-back { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
 .wc-av { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4c7d4a; color: #fff; font-size: 18px; font-weight: 700; }
@@ -122,9 +122,9 @@ body.wc-open { overflow: hidden; }
 .wc-title small { font-size: 12px; color: rgba(255,255,255,.78); }
 .wc-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
 .wc-day { align-self: center; margin: 8px 0; }
-.wc-day span { display: block; padding: 4px 12px; border-radius: 8px; background: rgba(32,44,51,.9); color: var(--wa-muted); font-size: 11.5px; }
+.wc-day span { display: block; padding: 4px 12px; border-radius: 8px; background: rgba(32, 51, 43,.9); color: var(--wa-muted); font-size: 11.5px; }
 html[data-theme="light"] .wc-day span { background: #fff; }
-.wc-empty { margin: auto; padding: 10px 16px; border-radius: 10px; background: rgba(32,44,51,.85); color: var(--wa-muted); font-size: 13px; }
+.wc-empty { margin: auto; padding: 10px 16px; border-radius: 10px; background: rgba(32, 51, 43,.85); color: var(--wa-muted); font-size: 13px; }
 .wc-msg { display: flex; max-width: 82%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .wc-msg.out { align-self: flex-start; }
 .wc-msg.in { align-self: flex-end; }
@@ -133,7 +133,7 @@ html[data-theme="light"] .wc-day span { background: #fff; }
 .wc-msg.in .wc-bubble { border-top-left-radius: 2px; }
 .wc-bubble p { margin: 0 0 3px; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .wc-bubble small { display: block; text-align: end; font-size: 10.5px; color: var(--wa-muted); line-height: 1; }
-.wc-bubble small i { color: #53bdeb; font-size: 9px; }
+.wc-bubble small i { color: #53ebae; font-size: 9px; }
 .wc-composer { flex: none; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--wa-composer); }
 .wc-row { display: flex; align-items: flex-end; gap: 8px; }
 .wc-row textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 120px; padding: 11px 16px; border: 0; border-radius: 22px; background: var(--wa-field); color: var(--wa-text); font-family: inherit; font-size: 15px; line-height: 1.4; resize: none; outline: none; }
@@ -152,7 +152,7 @@ html[data-theme="light"] .wc-day span { background: #fff; }
 .wc-picker { position: fixed; z-index: 6000; display: flex; gap: 2px; padding: 6px 8px; border-radius: 26px; background: var(--wa-head); box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: wcPop .14s ease-out; }
 html[data-theme="light"] .wc-picker { background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
 .wc-picker button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--wa-muted); }
-.wc-picker button:active { background: rgba(134,150,160,.25); transform: scale(1.15); }
+.wc-picker button:active { background: rgba(134, 160, 150,.25); transform: scale(1.15); }
 @keyframes wcPop { from { opacity: 0; transform: translateY(6px) scale(.94); } to { opacity: 1; transform: none; } }
 .wc-rx { position: absolute; bottom: -12px; inset-inline-start: 8px; display: flex; gap: 3px; }
 .wc-rx span { display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--wa-head); border: 1.5px solid var(--wa-bg); font-size: 13px; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
