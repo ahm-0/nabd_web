@@ -164,3 +164,16 @@ body[data-page="chat"] .msgs-wrap::before{background:url(assets/auth/eagle-gold.
 body[data-page="chat"] .list-pane>*{position:relative;z-index:1}
 body[data-page="chat"] .list-pane::before{z-index:0}
 body[data-page="chat"] .list-pane,body[data-page="chat"] .list-pane .scroll{background-color:transparent}
+
+/* إشعارات + تعلّم الإنكليزية + رسمات العلوم: بدون حواف */
+body[data-page="notifications"] :where(.app,main) *:not(input):not(textarea):not(select),
+body[data-page="english"] :where(.app,main) *:not(input):not(textarea):not(select),
+body[data-page="sci"] :where(.app,main) *:not(input):not(textarea):not(select){border-color:transparent!important;outline-color:transparent!important}
+body[data-page="notifications"] .bottom-nav,body[data-page="english"] .bottom-nav,body[data-page="sci"] .bottom-nav{border-color:var(--nx-line)!important}
+body[data-page="notifications"] .bottom-nav *,body[data-page="english"] .bottom-nav *,body[data-page="sci"] .bottom-nav *{border-color:transparent!important}
+body[data-page="english"] input,body[data-page="sci"] input,body[data-page="notifications"] input{border-color:rgba(217,189,126,.18)!important}
+/* النسر أوضح */
+body::before{opacity:.14!important}
+html[data-theme="light"] body::before{opacity:.2!important}
+body[data-page="chat"] .list-pane::before{opacity:.86!important}
+body[data-page="chat"] .msgs-wrap::before{opacity:.13!important}

@@ -609,6 +609,7 @@
     try { const blob = await shrink(f); pendImg = { blob, prev: URL.createObjectURL(blob), once: false }; { const t = $('#onceToggle'); t.hidden = S.view.type !== 'private'; t.classList.remove('on'); t.setAttribute('aria-pressed', 'false'); } $('#imgPrevImg').src = pendImg.prev; $('#imgPrev').hidden = false; syncSend(); E.input.focus(); }
     catch (err) { toast(err.message || 'تعذر قراءة الصورة'); e.target.value = ''; }
   });
+  const withRetry = async fn => { try { return await fn(); } catch (e) { await new Promise(r => setTimeout(r, 700)); return fn(); } };
   async function uploadOnceImage(blob) {
     const path = `${S.uid}/${uuid()}.jpg`;
     const { error } = await sb.storage.from('chat-once').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
@@ -628,11 +629,16 @@
   });
   E.input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !isTouch && !event.isComposing) { event.preventDefault(); E.composer.requestSubmit(); } });
   E.input.addEventListener('focus', () => { setTimeout(() => { if (S.atBottom) scrollBottom(false); }, 250); });
+  /* إبقاء لوحة المفاتيح مفتوحة بعد الإرسال (لا تُغلق إلا إذا ضغط الطالب «رجوع/تم») */
+  let kbOpen = false;
+  const holdKb = e => { kbOpen = document.activeElement === E.input; if (kbOpen) e.preventDefault(); };
+  E.sendBtn.addEventListener('pointerdown', holdKb); E.sendBtn.addEventListener('mousedown', holdKb);
+  E.composer.addEventListener('submit', () => { if (kbOpen || document.activeElement === E.input) { kbOpen = false; [0, 120, 400].forEach(d => setTimeout(() => { try { E.input.focus({ preventScroll: true }); } catch { /* تجاهل */ } }, d)); } });
   E.composer.addEventListener('submit', event => { event.preventDefault(); let text = E.input.value.trim(); text = window.nabdMentions ? window.nabdMentions.encode(E.input, text) : text; if (text.length > 1000) return toast('الرسالة طويلة بسبب الإشارات'); if (!text && !pendImg) return; if (S.editing) return void submitEdit(text);
     if (!pendImg) return void sendMessage(text);
     const img = pendImg; E.sendBtn.disabled = true; toast('جارٍ رفع الصورة…');
     const once = img.once && S.view.type === 'private';
-    (once ? uploadOnceImage(img.blob) : uploadChatImage(img.blob)).then(ref => { clearImg(); void sendMessage(`[[${once ? 'once' : 'img'}:${ref}]]${text ? '\n' + text : ''}`.slice(0, 1000), once ? { once: ref } : {}); }).catch(err => { syncSend(); toast(errText(err)); });
+    withRetry(() => once ? uploadOnceImage(img.blob) : uploadChatImage(img.blob)).then(ref => { clearImg(); void sendMessage(`[[${once ? 'once' : 'img'}:${ref}]]${text ? '\n' + text : ''}`.slice(0, 1000), once ? { once: ref } : {}); }).catch(err => { syncSend(); toast(errText(err)); });
   });
   let onceView = null;
   async function openOnce(id, btn) {
@@ -682,7 +688,7 @@
     c.msgs.push(m); appendRow(m, true);
     if (c.scope === 'public') seenAt = m.at;
     await deliver(c, m);
-    if (opts.once && !m.status) { try { await rpc('chat_once_register', { p_message: m.id, p_path: opts.once }); } catch (e) { console.warn('تعذر تسجيل الصورة', e); } }
+    if (opts.once && !m.status) { let ok = false; for (let i = 0; i < 4 && !ok; i++) { try { await rpc('chat_once_register', { p_message: m.id, p_path: opts.once }); ok = true; } catch (e) { console.warn('تعذر تسجيل الصورة', e); await new Promise(r => setTimeout(r, 600 * (i + 1))); } } if (!ok) toast('تعذر تجهيز الصورة لمرة واحدة، أعد إرسالها'); }
   }
   async function deliver(c, m) {
     m.status = 'sending'; patchRow(m.id);

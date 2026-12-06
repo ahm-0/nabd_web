@@ -102,3 +102,4 @@ html[data-theme="light"] .lg-card{background:rgba(255,253,246,.86)!important}
 .lg-eagle{z-index:0;opacity:.14!important}.lg-page{position:relative;z-index:1}
 .lg-page{background:transparent!important}
 .lg-eagle{top:calc(env(safe-area-inset-top) + 8vh)!important;width:min(96vw,460px)!important;opacity:.2!important}html[data-theme="light"] .lg-eagle{opacity:.2!important}
+.lg-eagle{opacity:.28!important}html[data-theme="light"] .lg-eagle{opacity:.28!important}
