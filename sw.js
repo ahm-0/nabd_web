@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-06-sci-v99';
+const CACHE_VERSION = '2026-12-06-sci-v100';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -86,6 +86,8 @@ const APP_SHELL = [
   './nabd-material.css',
   './nabd-showcase.css',
   './auth-pro.css',
+  './auth-sy.css',
+  './assets/auth/eagle-gold.webp',
   './nabd-profile.css',
   './assets/bundle/all.min.e8e1e872.css',
   './assets/bundle/material-ui.82fe7dde.js',

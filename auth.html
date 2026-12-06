@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071324">
+  <meta name="theme-color" content="#04170f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>نبض التفوق | تسجيل الدخول</title>
-  <script id="nabd-theme-init">(()=>{try{const raw=localStorage.getItem('nabd_v3_student')||localStorage.getItem('nabd_v2_student');const saved=raw?JSON.parse(raw):null;const theme=saved?.theme==='dark'&&saved?.themeSet?'dark':'light';document.documentElement.dataset.theme=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#f2f7ff':'#080d19';}catch{document.documentElement.dataset.theme='light';}})();</script>
+  <script id="nabd-theme-init">(()=>{try{const raw=localStorage.getItem('nabd_v3_student')||localStorage.getItem('nabd_v2_student');const saved=raw?JSON.parse(raw):null;const theme=saved?.theme==='dark'&&saved?.themeSet?'dark':'light';document.documentElement.dataset.theme=theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#f5efe0':'#04170f';}catch{document.documentElement.dataset.theme='light';}})();</script>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <script src="assets/bundle/pwa.b83d2ef2.js"></script>
@@ -28,17 +28,18 @@
 <link rel="stylesheet" href="nabd-motion.css">
 <link rel="stylesheet" href="nabd-fx.css">
 <link rel="stylesheet" href="auth-pro.css">
-<link rel="stylesheet" href="auth-fx.css">
+<link rel="stylesheet" href="auth-sy.css">
 <script src="nabd-smooth.js" defer></script>
 <script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 </head>
 <body data-page="auth">
-  <div class="lg-bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="grid"></span><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
+  <div class="lg-bg" aria-hidden="true"><img class="lg-eagle" src="assets/auth/eagle-gold.webp" alt="" width="380" height="297"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="grid"></span><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
   <main class="lg-page">
     <header class="lg-hero">
-      <div class="lg-logo"><span class="lg-ring"></span><span class="lg-ring r2"></span><img src="assets/exam-card/emblem.webp" alt="نبض التفوق" width="74" height="74"></div>
+      <div class="lg-logo"><span class="lg-ring"></span><span class="lg-ring r2"></span><img src="assets/exam-card/emblem.webp" alt="شعار نبض التفوق" width="100" height="100"></div>
       <h1 class="lg-brand">نبض التفوق</h1>
       <p class="lg-tag">خطوتك الأذكى نحو النجاح</p>
+      <div class="lg-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
     </header>
     <section class="lg-card" aria-labelledby="authTitle">
       <div class="lg-tabs" id="lgTabs" data-mode="signup" role="tablist" aria-label="نوع الدخول"><i class="lg-tabs-ind"></i><button type="button" role="tab" id="tabSignup" aria-selected="true">حساب جديد</button><button type="button" role="tab" id="tabLogin" aria-selected="false">تسجيل الدخول</button></div>
@@ -70,6 +71,7 @@
       <div class="lg-social"><div class="lg-or"><span>أو تابع باستخدام</span></div><button class="lg-google" type="button" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>المتابعة عبر Google</span></button></div>
       <div><p class="auth-switch"><span id="authSwitchText">لديك حساب بالفعل؟</span><button type="button" id="authModeToggle">تسجيل الدخول</button></p><div class="lg-note"><i class="fa-solid fa-shield-halved"></i><span>بياناتك محمية ومتصلة بحسابك بأمان</span></div></div>
     </section>
+    <p class="lg-foot">منصة تعليمية للطالب السوري · <b>بكالوريا</b> و<b>تاسع</b></p>
   </main>
   <script src="assets/bundle/supabase.f9ccb1e9.js"></script>
 <script src="assets/bundle/supabase-client.291eac98.js"></script>
