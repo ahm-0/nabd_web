@@ -10,9 +10,9 @@ html body[data-page="universities"] .study-page-shell{background:transparent!imp
 html body[data-page="nine"] .curriculum-track-head,
 html body[data-page="curriculum"] .curriculum-track-head,
 html body[data-page="universities"] .study-page-head{position:relative;overflow:hidden;display:flex!important;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:14px;margin:0!important;padding:22px 20px!important;border:0!important;border-radius:var(--sx-radius)!important;box-shadow:none!important;color:#fff!important;background:linear-gradient(135deg,var(--hero-a),var(--hero-b))!important}
-html body[data-page="nine"]{--hero-a:#0f9e8e;--hero-b:#1fd88e}
-html body[data-page="curriculum"]{--hero-a:#55e8ad;--hero-b:#2fffac}
-html body[data-page="universities"]{--hero-a:#d6478f;--hero-b:#55e8ad}
+html body[data-page="nine"]{--hero-a:#218c61;--hero-b:#2fc88b}
+html body[data-page="curriculum"]{--hero-a:#63daaa;--hero-b:#57d7a4}
+html body[data-page="universities"]{--hero-a:#d4ad49;--hero-b:#63daaa}
 html body[data-page="nine"] .curriculum-track-head::after,
 html body[data-page="curriculum"] .curriculum-track-head::after,
 html body[data-page="universities"] .study-page-head::after{content:"";position:absolute;inset-inline-start:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
@@ -30,7 +30,7 @@ html body[data-page="nine"] .study-track-card:first-child{grid-column:1/-1}
 
 html body[data-page="nine"] .study-track-card,
 html body[data-page="curriculum"] .study-track-card,
-html body[data-page="universities"] .study-card{--acr:76,255,183;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;min-height:0;margin:0!important;padding:16px 14px!important;border:0!important;border-radius:var(--sx-radius)!important;box-shadow:none!important;text-align:start;color:inherit;background:rgba(var(--acr),var(--sx-tint))!important;transition:transform .16s ease,background .2s}
+html body[data-page="universities"] .study-card{--acr:110,221,177;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;min-height:0;margin:0!important;padding:16px 14px!important;border:0!important;border-radius:var(--sx-radius)!important;box-shadow:none!important;text-align:start;color:inherit;background:rgba(var(--acr),var(--sx-tint))!important;transition:transform .16s ease,background .2s}
 html body[data-page] .study-track-card:active,html body[data-page="universities"] .study-card:active{transform:scale(.97)}
 html body[data-page] .study-track-icon,html body[data-page="universities"] .study-card-icon{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:15px!important;font-size:20px;color:#fff!important;border:0!important;box-shadow:none!important;background:rgb(var(--acr))!important}
 html body[data-page] .study-track-copy,html body[data-page="universities"] .study-card-copy{display:grid;gap:3px;min-width:0;flex:1}
@@ -43,22 +43,22 @@ html body[data-page="nine"] .study-track-card:first-child{flex-direction:row;ali
 html body[data-page="nine"] .study-track-card:first-child .study-track-icon{width:56px;height:56px;font-size:24px}
 
 /* ألوان البطاقات */
-html body[data-page="nine"] .study-track-card:nth-child(1){--acr:15,158,142}
-html body[data-page="nine"] .study-track-card:nth-child(2){--acr:245,158,11}
-html body[data-page="nine"] .study-track-card:nth-child(3){--acr:76,255,183}
-html body[data-page="nine"] .study-track-card:nth-child(4){--acr:214,71,143}
-html body[data-page="nine"] .study-track-card:nth-child(5){--acr:101,230,178}
-html body[data-page="curriculum"] .study-track-card.track-science{--acr:47,255,172}
-html body[data-page="curriculum"] .study-track-card.track-literary{--acr:214,71,143}
+html body[data-page="nine"] .study-track-card:nth-child(1){--acr:33,140,97}
+html body[data-page="nine"] .study-track-card:nth-child(2){--acr:207,162,49}
+html body[data-page="nine"] .study-track-card:nth-child(3){--acr:110,221,177}
+html body[data-page="nine"] .study-track-card:nth-child(4){--acr:212,173,73}
+html body[data-page="nine"] .study-track-card:nth-child(5){--acr:110,221,177}
+html body[data-page="curriculum"] .study-track-card.track-science{--acr:87,215,164}
+html body[data-page="curriculum"] .study-track-card.track-literary{--acr:212,173,73}
 html body[data-page="curriculum"] .study-track-card{min-height:190px;padding:18px 14px!important}
 html body[data-page="curriculum"] .study-track-icon{width:56px;height:56px;font-size:24px}
 
 /* الجامعات: خمس بطاقات رئيسية ثم بطاقتان منتهيتان في الأسفل */
-html body[data-page="universities"] .study-card:nth-child(1){--acr:47,255,172}
-html body[data-page="universities"] .study-card:nth-child(2){--acr:214,71,143}
-html body[data-page="universities"] .study-card:nth-child(3){--acr:101,230,178}
-html body[data-page="universities"] .study-card:nth-child(4){--acr:239,68,68}
-html body[data-page="universities"] .study-card:nth-child(5){--acr:22,163,74;grid-column:1/-1}
+html body[data-page="universities"] .study-card:nth-child(1){--acr:87,215,164}
+html body[data-page="universities"] .study-card:nth-child(2){--acr:212,173,73}
+html body[data-page="universities"] .study-card:nth-child(3){--acr:110,221,177}
+html body[data-page="universities"] .study-card:nth-child(4){--acr:216,181,91}
+html body[data-page="universities"] .study-card:nth-child(5){--acr:35,150,104;grid-column:1/-1}
 html body[data-page="universities"] .study-card.is-ended{grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:12px;padding:12px 14px!important;--acr:140,170,158;opacity:.85}
 html body[data-page="universities"] .study-card.is-ended .study-card-icon{width:40px;height:40px;font-size:17px;border-radius:13px!important}
 html body[data-page="universities"] .study-card.is-ended .study-card-copy small{display:none}
@@ -81,6 +81,6 @@ html body[data-page="universities"] .study-page-head{flex-direction:row-reverse!
 /* «قريبًا» */
 .is-soon{opacity:.82;cursor:default;pointer-events:none}
 .is-soon .study-track-icon{background:#8caa9e!important}
-.soon-tag{position:absolute;inset-block-start:12px;inset-inline-end:12px;font-style:normal;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;color:#fff!important;background:#f59e0b;line-height:1.4}
+.soon-tag{position:absolute;inset-block-start:12px;inset-inline-end:12px;font-style:normal;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;color:#fff!important;background:#cfa231;line-height:1.4}
 html body[data-page="nine"] .study-track-card.is-soon{grid-column:1/-1!important;flex-direction:row;align-items:center;--acr:140,170,158}
 html body[data-page="nine"] .study-track-card.is-soon .study-track-copy small{display:none}

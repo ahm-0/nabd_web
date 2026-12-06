@@ -1,10 +1,10 @@
 /* أدوات الدراسة: برنامج الختم · تنظيم الوقت · تنظيم الصور · المعدل · المحفوظات — تصميم مسطّح موحّد */
 body:is([data-page="completion"],[data-page="study-schedule"],[data-page="gallery"],[data-page="calculator"],[data-page="saved"]){--tl-tint:rgba(150, 230, 198,.13);--tl-r:22px;--tl-text:var(--text,#0e3324);--tl-muted:var(--muted,#6b9987)}
-body[data-page="completion"]{--ha:#0f9e8e;--hb:#2fffac}
-body[data-page="study-schedule"]{--ha:#65e6b2;--hb:#2fffac}
-body[data-page="gallery"]{--ha:#d6478f;--hb:#65e6b2}
-body[data-page="calculator"]{--ha:#16a34a;--hb:#0f9e8e}
-body[data-page="saved"]{--ha:#e5791a;--hb:#f0a82e}
+body[data-page="completion"]{--ha:#218c61;--hb:#57d7a4}
+body[data-page="study-schedule"]{--ha:#6eddb1;--hb:#57d7a4}
+body[data-page="gallery"]{--ha:#d4ad49;--hb:#6eddb1}
+body[data-page="calculator"]{--ha:#239668;--hb:#218c61}
+body[data-page="saved"]{--ha:#cfa230;--hb:#d4ad4a}
 /* الترويسات */
 body[data-page] :is(.completion-hero,.study-schedule-hero,.gallery-head,.calculator-head,.saved-items-hero){position:relative;overflow:hidden;display:flex!important;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:14px;margin:0 0 4px!important;padding:20px 18px!important;border:0!important;border-radius:var(--tl-r)!important;box-shadow:none!important;color:#fff!important;background:linear-gradient(135deg,var(--ha),var(--hb))!important}
 :is(.completion-hero,.study-schedule-hero,.gallery-head,.calculator-head,.saved-items-hero)::after{content:"";position:absolute;inset-inline-start:-40px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
@@ -13,7 +13,7 @@ body[data-page] :is(.completion-hero,.study-schedule-hero,.gallery-head,.calcula
 :is(.completion-hero,.study-schedule-hero,.gallery-head,.calculator-head,.saved-items-hero) :is(.tool-head-icon,.saved-items-hero-icon,.study-hero-orb){display:grid!important;place-items:center;flex:none;width:54px;height:54px;border-radius:18px!important;background:rgba(255,255,255,.2)!important;color:#fff!important;border:0!important;box-shadow:none!important;position:static!important;filter:none!important}
 /* إخفاء غير المهم */
 :is(.completion-hero .eyebrow,.study-schedule-hero .eyebrow,.gallery-head .eyebrow,.calculator-head .eyebrow,.saved-items-hero .eyebrow,.study-native-note,.saved-items-back,.completion-update,.grade-summary-strip,.completion-schedule-count,.gallery-upload-copy small){display:none!important}
-.study-add-button,.completion-hero .primary-button{border:0!important;border-radius:14px!important;background:#fff!important;color:#1dd88d!important;font-weight:800;box-shadow:none!important}
+.study-add-button,.completion-hero .primary-button{border:0!important;border-radius:14px!important;background:#fff!important;color:#2fc68a!important;font-weight:800;box-shadow:none!important}
 /* اللوحات */
 body:is([data-page="completion"],[data-page="study-schedule"],[data-page="gallery"],[data-page="calculator"],[data-page="saved"]) :is(.panel,.completion-baccalaureate,.completion-schedule-shell,.study-board,.gallery-upload,.grade-mode,.calculator-stage,.grade-workspace,.custom-grade-builder,.grade-result,.saved-items-tools){border:0!important;box-shadow:none!important;background:var(--tl-tint)!important;border-radius:var(--tl-r)!important}
 :is(.completion-hero,.study-schedule-hero,.saved-items-hero,.gallery-head,.calculator-head).panel{background:linear-gradient(135deg,var(--ha),var(--hb))!important}
@@ -34,7 +34,7 @@ body:is([data-page="completion"],[data-page="study-schedule"],[data-page="galler
 .study-empty,.completion-empty{border:0!important;background:rgba(150, 230, 198,.1)!important;border-radius:var(--tl-r)!important}
 .study-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .study-gallery>*{border:0!important;border-radius:18px!important;overflow:hidden}
-.gallery-clear{border:0!important;border-radius:14px!important;background:rgba(239,68,68,.14)!important;color:#ef4444!important}
+.gallery-clear{border:0!important;border-radius:14px!important;background:rgba(216, 181, 91,.14)!important;color:#d8b55b!important}
 .grade-chip{border:0!important;border-radius:99px!important}
 .completion-hero{flex-direction:column!important;align-items:stretch!important}
 .completion-hero>*{min-width:0;max-width:100%}
@@ -48,4 +48,4 @@ body[data-page] .completion-hero :is(h1,h2,h3,p,span,small){color:#fff!important
 .completion-track-card.active :is(b,small,span,em,i){color:#fff!important}
 .completion-track-card:not(.active) :is(b,small,span,em){color:var(--tl-text)!important}
 .grade-subjects input{width:92px!important;min-width:92px;padding-inline:8px!important;text-align:center}
-body[data-page] .completion-hero .primary-button,body[data-page] .completion-hero .primary-button *{background:#fff!important;color:#1dd88d!important}
+body[data-page] .completion-hero .primary-button,body[data-page] .completion-hero .primary-button *{background:#fff!important;color:#2fc68a!important}

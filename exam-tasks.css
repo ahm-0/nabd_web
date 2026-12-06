@@ -1,22 +1,22 @@
 .et-page{display:grid;gap:14px}
-.et-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(21,105,75,.9),rgba(11,58,43,.95));color:#f6f1e2}
-.et-hero h2{margin:0 0 4px;font-size:18px;line-height:1.5;color:#fff}.et-hero p{margin:0;font-size:12.5px;color:rgba(246,241,226,.8)}
-.et-hero-ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#f6e7b8,#b8934a);color:#052016}
-.et-new{display:inline-block;vertical-align:middle;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.8px;padding:3px 7px;border-radius:7px;background:linear-gradient(135deg,#e5384a,#b5172a);color:#fff}
+.et-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(24, 102, 71,.9),rgba(13, 56, 39,.95));color:#f6f0e2}
+.et-hero h2{margin:0 0 4px;font-size:18px;line-height:1.5;color:#fff}.et-hero p{margin:0;font-size:12.5px;color:rgba(246, 240, 226,.8)}
+.et-hero-ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#f0e2be,#b8994a);color:#071e15}
+.et-new{display:inline-block;vertical-align:middle;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.8px;padding:3px 7px;border-radius:7px;background:linear-gradient(135deg,#d4ad49,#a58127);color:#fff}
 .et-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
 .et-tabs button{padding:11px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
-.et-tabs .is-on{background:linear-gradient(135deg,#f6e7b8,#b8934a);color:#052016}
+.et-tabs .is-on{background:linear-gradient(135deg,#f0e2be,#b8994a);color:#071e15}
 .et-total{padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:8px;font-size:13px}
-.et-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.et-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9bd7e,#15694b);transition:width .4s}
+.et-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.et-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9bf7e,#186647);transition:width .4s}
 .et-list{display:grid;gap:12px}
 .et-card{padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:grid;gap:10px}
 .et-card>header{display:flex;align-items:center;gap:10px}.et-card header b{display:block;font-size:15px}.et-card header small{color:var(--muted);font-size:11.5px}
-.et-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4cc08a,#0f6b49);color:#fff}
+.et-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4cc092,#176345);color:#fff}
 .et-cnt{margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--primary)}
 .et-card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .et-card li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:13px}
 .et-card li span{flex:1;min-width:0;overflow-wrap:anywhere}.et-card li.is-done span{text-decoration:line-through;opacity:.6}
 .et-card li button{border:0;background:transparent;color:var(--primary);font-size:17px;cursor:pointer;padding:2px}.et-card li .et-del{color:var(--muted);font-size:13px}
 .et-card form{display:flex;gap:8px}.et-card input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px}
-.et-card form button{width:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#f6e7b8,#b8934a);color:#052016;cursor:pointer}
+.et-card form button{width:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0e2be,#b8994a);color:#071e15;cursor:pointer}
 .et-note{margin:0;font-size:12px;line-height:1.8;color:var(--muted);text-align:center}

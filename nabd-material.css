@@ -8,10 +8,10 @@
 
 /* ---------- 1) الرموز اللونية ---------- */
 :root {
-  --m3-primary: #0bd081;
+  --m3-primary: #2ab17b;
   --m3-on-primary: #ffffff;
-  --m3-primary-container: #d3fdec;
-  --m3-on-primary-container: #04492d;
+  --m3-primary-container: #daf6eb;
+  --m3-on-primary-container: #0f3e2b;
   --m3-surface: #f8fffc;
   --m3-surface-container-low: #f0fbf7;
   --m3-surface-container: #e9f9f3;
@@ -19,7 +19,7 @@
   --m3-on-surface: #1b1c20;
   --m3-on-surface-variant: #44474f;
   --m3-outline-variant: #c4c7d0;
-  --m3-secondary-container: #d8ffef;
+  --m3-secondary-container: #dff8ee;
   --m3-on-secondary-container: #102c21;
   --m3-state: #1b1c20;
   --m3-elev-1: 0 1px 2px rgba(20, 70, 50, .08), 0 1px 3px rgba(20, 70, 50, .06);
@@ -30,10 +30,10 @@
 }
 
 html[data-theme="dark"] {
-  --m3-primary: #a8fad9;
-  --m3-on-primary: #066f45;
-  --m3-primary-container: #08a063;
-  --m3-on-primary-container: #d3fdec;
+  --m3-primary: #b4eed7;
+  --m3-on-primary: #165f42;
+  --m3-primary-container: #20885e;
+  --m3-on-primary-container: #daf6eb;
   --m3-surface: #111815;
   --m3-surface-container-low: #1a1c21;
   --m3-surface-container: #1e2824;
@@ -42,7 +42,7 @@ html[data-theme="dark"] {
   --m3-on-surface-variant: #c4c7c5;
   --m3-outline-variant: #44474f;
   --m3-secondary-container: #3b6353;
-  --m3-on-secondary-container: #d8ffef;
+  --m3-on-secondary-container: #dff8ee;
   --m3-state: #e3e2e6;
   --m3-elev-1: 0 1px 2px rgba(0, 0, 0, .35);
   --m3-elev-2: 0 2px 8px rgba(0, 0, 0, .45);
@@ -154,7 +154,7 @@ body[data-page="home"] .hm-ico {
 }
 body[data-page="home"] .hm-tool .hm-ico,
 body[data-page="home"] .hm-tile .hm-ico,
-body[data-page="home"] .hm-row .hm-ico { background: color-mix(in srgb, var(--pc, #5bffbd) 18%, var(--m3-surface)) !important; color: var(--pc, #5bffbd) !important; }
+body[data-page="home"] .hm-row .hm-ico { background: color-mix(in srgb, var(--pc, #7ae0b7) 18%, var(--m3-surface)) !important; color: var(--pc, #7ae0b7) !important; }
 
 /* ---------- 7) البطاقة المميزة ---------- */
 body[data-page="home"] .premium-home-card {

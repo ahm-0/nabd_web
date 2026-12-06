@@ -1,5 +1,5 @@
 /* القسم المميز + إدارته — تصميم مسطّح بدون زوائد */
-body:is([data-page="premium"],[data-page="premium-admin"]){--pm-a:#e5791a;--pm-b:#f0a82e;--pm-tint:rgba(150, 230, 198,.13);--pm-text:var(--text,#0e3324);--pm-muted:var(--muted,#6b9987)}
+body:is([data-page="premium"],[data-page="premium-admin"]){--pm-a:#cfa230;--pm-b:#d4ad4a;--pm-tint:rgba(150, 230, 198,.13);--pm-text:var(--text,#0e3324);--pm-muted:var(--muted,#6b9987)}
 body[data-page="premium"] .premium-page,body[data-page="premium-admin"] .premium-admin-page{display:grid;gap:14px;max-width:640px;margin-inline:auto}
 /* بانر العنوان */
 body[data-page="premium"] .premium-toolbar,body[data-page="premium-admin"] .premium-hero{position:relative;overflow:hidden;display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:20px 18px!important;border:0!important;border-radius:22px!important;box-shadow:none!important;color:#fff!important;background:linear-gradient(135deg,var(--pm-a),var(--pm-b))!important}
@@ -8,7 +8,7 @@ body[data-page="premium"] .premium-toolbar,body[data-page="premium-admin"] .prem
 .premium-toolbar p,.premium-hero p{margin:4px 0 0!important;font-size:12.5px!important;color:rgba(255,255,255,.92)!important}
 .premium-hero .eyebrow{display:none!important}
 .premium-hero-icon{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:18px;font-size:24px;color:#fff;background:rgba(255,255,255,.22)!important;border:0!important}
-.premium-back{flex:none;border:0!important;border-radius:99px!important;padding:8px 14px;font-weight:800;color:#b45309!important;background:#fff!important;box-shadow:none!important}
+.premium-back{flex:none;border:0!important;border-radius:99px!important;padding:8px 14px;font-weight:800;color:#997824!important;background:#fff!important;box-shadow:none!important}
 /* شبكة البطاقات */
 body[data-page="premium"] .premium-grid{display:grid!important;grid-template-columns:1fr;gap:10px}
 body[data-page="premium"] .premium-card{display:flex;align-items:center;gap:12px;width:100%;padding:14px!important;border:0!important;border-radius:20px!important;box-shadow:none!important;text-align:start;color:var(--pm-text)!important;background:var(--pm-tint)!important;transition:transform .15s}

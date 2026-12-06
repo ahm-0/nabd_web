@@ -3,10 +3,10 @@
    تُستخدم في: تواصل مع الدعم (الطالب) + صندوق الدعم (المشرف)
    ========================================================================== */
 :root {
-  --wa-bg: #0b1a14; --wa-head: #1f342c; --wa-in: #20332b; --wa-out: #005c4b; --wa-text: #e9efed; --wa-muted: #86a096; --wa-accent: #00a884; --wa-line: rgba(134, 160, 150,.18); --wa-composer: #1f342c; --wa-field: #2a4238;
+  --wa-bg: #0b1a14; --wa-head: #1f342c; --wa-in: #20332b; --wa-out: #114b34; --wa-text: #e9efed; --wa-muted: #86a096; --wa-accent: #20885e; --wa-line: rgba(134, 160, 150,.18); --wa-composer: #1f342c; --wa-field: #2a4238;
 }
 html[data-theme="light"] {
-  --wa-bg: #efeae2; --wa-head: #008069; --wa-in: #ffffff; --wa-out: #d9fdd3; --wa-text: #11211b; --wa-muted: #667781; --wa-accent: #00a884; --wa-line: rgba(0,0,0,.08); --wa-composer: #f0f5f3; --wa-field: #ffffff;
+  --wa-bg: #efebe2; --wa-head: #186848; --wa-in: #ffffff; --wa-out: #daf6eb; --wa-text: #11211b; --wa-muted: #667781; --wa-accent: #20885e; --wa-line: rgba(0,0,0,.08); --wa-composer: #f0f5f3; --wa-field: #ffffff;
 }
 .wa-pattern { background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
 
@@ -25,16 +25,16 @@ body[data-page="support-chat"] .support-chat-head {
   flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; border: 0; border-radius: 0; background: var(--wa-head); color: #fff; box-shadow: none;
 }
 body[data-page="support-chat"] .support-chat-back { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; font-size: 18px; }
-body[data-page="support-chat"] .support-chat-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; font-size: 18px; border: 0; box-shadow: none; }
+body[data-page="support-chat"] .support-chat-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #2fc98b; color: #fff; font-size: 18px; border: 0; box-shadow: none; }
 body[data-page="support-chat"] .support-chat-head > div { min-width: 0; display: flex; flex-direction: column; }
 body[data-page="support-chat"] .support-chat-head small { display: none; }
 body[data-page="support-chat"] .support-chat-head h2 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; line-height: 1.3; }
 body[data-page="support-chat"] .support-chat-head p { margin: 1px 0 0; font-size: 12px; color: rgba(255,255,255,.78); }
 body[data-page="support-chat"] .support-chat-notice {
   flex: none; align-self: center; display: flex; align-items: center; gap: 8px; margin: 10px 14px 4px; padding: 7px 12px; max-width: 92%; border: 0; border-radius: 10px;
-  background: rgba(255,214,102,.14); color: #f5d56b; font-size: 11.5px; line-height: 1.6; text-align: center;
+  background: rgba(226, 199, 131,.14); color: #e1c57f; font-size: 11.5px; line-height: 1.6; text-align: center;
 }
-html[data-theme="light"] body[data-page="support-chat"] .support-chat-notice { background: #fff3c4; color: #6b5a1f; }
+html[data-theme="light"] body[data-page="support-chat"] .support-chat-notice { background: #f4e9cf; color: #6b551f; }
 body[data-page="support-chat"] .support-chat-messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; margin: 0; border: 0; border-radius: 0; background: transparent; }
 body[data-page="support-chat"] .support-message { display: flex; max-width: 82%; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
 body[data-page="support-chat"] .support-message-avatar { display: none !important; }
@@ -70,14 +70,14 @@ body[data-page="supervision"] #adminSupportSection > .admin-section-header { pad
 body[data-page="supervision"] #adminSupportRows { display: block; margin: 0; padding: 0; }
 body[data-page="supervision"] .wa-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; border-top: 1px solid var(--wa-line); background: transparent; }
 body[data-page="supervision"] .wa-row:active { background: rgba(134, 160, 150,.12); }
-body[data-page="supervision"] .wa-av { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; background: var(--c, #4c7d4a); }
+body[data-page="supervision"] .wa-av { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; background: var(--c, #4a7d69); }
 body[data-page="supervision"] .wa-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 body[data-page="supervision"] .wa-top, body[data-page="supervision"] .wa-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 body[data-page="supervision"] .wa-top b { font-size: 15.5px; font-weight: 700; color: var(--ap-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body[data-page="supervision"] .wa-time { flex: none; font-size: 11.5px; color: var(--ap-muted); }
 body[data-page="supervision"] .wa-row.is-open .wa-time { color: var(--wa-accent); }
 body[data-page="supervision"] .wa-prev { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--ap-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body[data-page="supervision"] .wa-prev .tick { color: #53ebae; margin-inline-end: 3px; font-size: 11px; }
+body[data-page="supervision"] .wa-prev .tick { color: #63dbab; margin-inline-end: 3px; font-size: 11px; }
 body[data-page="supervision"] .wa-cat { flex: none; font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: rgba(134, 160, 150,.16); color: var(--ap-muted); }
 body[data-page="supervision"] .wa-dot { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--wa-accent); color: #fff; font-size: 11px; font-weight: 800; }
 
@@ -87,7 +87,7 @@ body[data-page="supervision"] .wa-dot { flex: none; min-width: 20px; height: 20p
 .admin-support-chat-modal { height: 100%; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; }
 .admin-support-chat-modal .modal-head { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; border: 0; border-radius: 0; background: var(--wa-head); color: #fff; }
 .admin-support-chat-modal .modal-head > div { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-.admin-support-chat-modal-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4c7d4a; color: #fff; }
+.admin-support-chat-modal-avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4a7d69; color: #fff; }
 .admin-support-chat-modal-copy h3 { margin: 0; font-size: 16px; color: #fff; }
 .admin-support-chat-modal-copy small { color: rgba(255,255,255,.78); font-size: 12px; }
 .admin-support-chat-modal .close-modal { order: -1; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 24px; }
@@ -116,7 +116,7 @@ body.wc-open { overflow: hidden; }
 .wc-chat { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background-color: var(--wa-bg); background-image: radial-gradient(rgba(134, 160, 150,.10) 1px, transparent 1.4px); background-size: 22px 22px; color: var(--wa-text); }
 .wc-head { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: var(--wa-head); color: #fff; }
 .wc-back { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
-.wc-av { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4c7d4a; color: #fff; font-size: 18px; font-weight: 700; }
+.wc-av { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #4a7d69; color: #fff; font-size: 18px; font-weight: 700; }
 .wc-title { min-width: 0; display: flex; flex-direction: column; }
 .wc-title b { font-size: 16px; font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wc-title small { font-size: 12px; color: rgba(255,255,255,.78); }
@@ -133,7 +133,7 @@ html[data-theme="light"] .wc-day span { background: #fff; }
 .wc-msg.in .wc-bubble { border-top-left-radius: 2px; }
 .wc-bubble p { margin: 0 0 3px; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .wc-bubble small { display: block; text-align: end; font-size: 10.5px; color: var(--wa-muted); line-height: 1; }
-.wc-bubble small i { color: #53ebae; font-size: 9px; }
+.wc-bubble small i { color: #63dbab; font-size: 9px; }
 .wc-composer { flex: none; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--wa-composer); }
 .wc-row { display: flex; align-items: flex-end; gap: 8px; }
 .wc-row textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 120px; padding: 11px 16px; border: 0; border-radius: 22px; background: var(--wa-field); color: var(--wa-text); font-family: inherit; font-size: 15px; line-height: 1.4; resize: none; outline: none; }

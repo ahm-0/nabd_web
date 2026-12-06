@@ -25,23 +25,23 @@ body[data-page="home"] .hm-head > a {
 }
 
 /* ---------- ألوان كل مسار وأداة ---------- */
-.journey-science, .tool-grade        { --pc: #5bffbd; --pc2: #6bffc4; }
-.journey-nine, .tool-schedule        { --pc: #14c9a3; --pc2: #2fe89e; }
-.journey-university, .tool-tests     { --pc: #dec47c; --pc2: #ff5fa8; }
-.journey-sites                       { --pc: #1fe898; --pc2: #5bffbd; }
-.collection-completion               { --pc: #ffb547; --pc2: #ff7a45; }
-.collection-saved                    { --pc: #ff6b9a; --pc2: #dec47c; }
-.access-elite                        { --pc: #ffb547; --pc2: #ff7a45; }
-.access-free                         { --pc: #14c9a3; --pc2: #5bffbd; }
+.journey-science, .tool-grade        { --pc: #7ae0b7; --pc2: #87e3be; }
+.journey-nine, .tool-schedule        { --pc: #2ab37c; --pc2: #44d39a; }
+.journey-university, .tool-tests     { --pc: #dec27c; --pc2: #e1c47d; }
+.journey-sites                       { --pc: #37d093; --pc2: #7ae0b7; }
+.collection-completion               { --pc: #dcbc6a; --pc2: #dcbb68; }
+.collection-saved                    { --pc: #e3c987; --pc2: #dec27c; }
+.access-elite                        { --pc: #dcbc6a; --pc2: #dcbb68; }
+.access-free                         { --pc: #2ab37c; --pc2: #7ae0b7; }
 
 /* ---------- أيقونة موحدة ---------- */
 body[data-page="home"] .hm-ico {
   width: 36px; height: 36px; flex: none;
   display: grid; place-items: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--pc, #5bffbd), var(--pc2, #e0c782));
+  background: linear-gradient(135deg, var(--pc, #7ae0b7), var(--pc2, #e0c582));
   color: #fff; font-size: 15px; line-height: 1;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5bffbd) 30%, transparent);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #7ae0b7) 30%, transparent);
 }
 
 /* ---------- الأدوات: ثلاث بطاقات متساوية ---------- */
@@ -112,6 +112,6 @@ body[data-page="home"] .hm-row > .hm-txt {
   background: none !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; color: inherit !important;
 }
 body[data-page="home"] .hm-ico {
-  background: linear-gradient(135deg, var(--pc, #5bffbd), var(--pc2, #e0c782)) !important;
-  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #5bffbd) 30%, transparent) !important;
+  background: linear-gradient(135deg, var(--pc, #7ae0b7), var(--pc2, #e0c582)) !important;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pc, #7ae0b7) 30%, transparent) !important;
 }
