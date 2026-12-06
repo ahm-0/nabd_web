@@ -34,7 +34,6 @@ html[data-theme="light"] .lg-brand{background:linear-gradient(180deg,#0f5a3f,#0b
 .lg-card{border-radius:26px!important;border:1px solid var(--lg-line)!important;background:var(--lg-card)!important;animation:fx-rise .8s cubic-bezier(.16,1,.3,1) .12s both!important;box-shadow:0 30px 60px -28px rgba(0,0,0,.65),0 0 0 1px rgba(217,189,126,.08)!important}
 html[data-theme="light"] .lg-card{box-shadow:0 24px 50px -26px rgba(60,45,10,.35)!important}
 .lg-card::before{background:linear-gradient(145deg,rgba(241,224,176,.75),transparent 30%,transparent 70%,rgba(217,189,126,.5))!important}
-.lg-card::after{content:"";position:absolute;top:0;left:34px;right:34px;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#1e7a4f 0 33.3%,#fff 33.3% 66.6%,#111 66.6%);box-shadow:0 0 0 .5px rgba(217,189,126,.5)}
 
 /* التبويبات */
 .lg-tabs{background:var(--lg-field);border-color:var(--lg-line)}
@@ -68,3 +67,12 @@ html[data-theme="light"] .auth-input-wrap:focus-within{border-color:#a67c2e!impo
 .lg-foot b{color:var(--lg-accent2);font-weight:700}
 @media(max-height:700px){.lg-stars,.lg-foot{display:none}.lg-logo{width:78px;height:78px}.lg-logo img{width:70px;height:70px}.lg-brand{font-size:24px!important}}
 @media(prefers-reduced-motion:reduce){.lg-logo,.lg-logo .lg-ring{animation:none!important}}
+
+/* الشعار والاسم على اليمين */
+.lg-hero{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"logo brand" "logo tag" "stars stars";align-items:center;justify-items:start;column-gap:14px;text-align:right;direction:rtl}
+.lg-logo{grid-area:logo;width:88px!important;height:88px!important}
+.lg-logo img{width:78px!important;height:78px!important}
+.lg-brand{grid-area:brand;align-self:end;margin:0!important;font-size:28px!important;text-align:right}
+.lg-tag{grid-area:tag;align-self:start;margin:2px 0 0!important;text-align:right}
+.lg-stars{grid-area:stars;justify-self:center;margin-top:10px}
+@media(max-height:700px){.lg-logo{width:64px!important;height:64px!important}.lg-logo img{width:56px!important;height:56px!important}.lg-brand{font-size:22px!important}}
