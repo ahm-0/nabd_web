@@ -6,12 +6,12 @@
   const vib = n => { try { navigator.vibrate && navigator.vibrate(n); } catch { /* */ } };
   const fresh = () => ({ done: {} });            // done[id] = نجوم 1..3
   let st = (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.done ? o : fresh(); } catch { return fresh(); } })();
-  const FREE = 10;   // أول 10 مراحل مجانية في كل قسم
+  const FREE = 5;   // أول 5 مراحل مجانية في كل قسم
   let isPro = false; try { isPro = localStorage.getItem('nabd_en_pro') === '1'; } catch { /* */ }
   const setPro = v => { isPro = !!v; try { localStorage.setItem('nabd_en_pro', v ? '1' : '0'); } catch { /* */ } };
   const PRO = { title: 'نبض التفوق PRO', tagline: 'افتح كل مراحل مخططات العلوم دون حدود', price: '2 دولار', pay: 'شام كاش', whatsapp: '963956783552', whatsappShow: '+963956783552',
     about: [['🎓', 'قسم البكالوريا العلمي', 'يحوي كافة رسمات كتاب العلوم للبكالوريا العلمي: الجهاز العصبي والحواس والغدد الصم والفيروسات والنباتات والتكاثر والجنين، كل رسمة مرحلة تسمّي أجزاءها بنفسك.'], ['🧠', 'تدرّب على الرسمات كما في الامتحان', 'الرسمة تظهر بأرقام فقط، وتكتب اسم كل رقم، مع تلميحات ومحاولات محدودة لتثبّت المعلومة.'], ['📘', 'قسم التاسع', 'سيضاف قريباً ضمن الاشتراك نفسه.']],
-    perks: ['فتح كل مراحل مخططات العلوم في كل الأقسام', 'تسمية الأجزاء بالكتابة مع تلميح وحل ومحاولات محدودة', 'نجوم لكل مرحلة وتتبّع تقدّمك على حسابك', 'نقاط تُضاف إلى لوحة الشرف عند إكمال كل رسمة', 'الاشتراك نفسه يفتح مراحل تعلّم الإنكليزية أيضاً'],
+perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في الأقسام التسعة دون قفل'], ['✍️', 'سمِّ الأجزاء بنفسك', 'كتابة الاسم لكل رقم مع تلميح وحل ومحاولات محدودة'], ['⭐', 'نجوم وتقدّم', 'تتبّع تقدّمك لكل مرحلة محفوظ على حسابك'], ['🏆', 'نقاط لوحة الشرف', 'نقاط تُضاف عند إكمال كل رسمة']],
     how: 'تكلفة تفعيل PRO هي 2 دولار فقط. يمكنك الدفع عن طريق شام كاش، ثم تواصل مع المطور عبر واتساب لطلب كود التفعيل، وأدخله في الخانة أدناه لتفعيل PRO.' };
   const toast = m => { const t = document.createElement('div'); t.className = 's2-toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
   let syncUid = null, tmr = 0;
@@ -61,14 +61,21 @@
   }
   function proView() {
     const wa = 'https://wa.me/' + PRO.whatsapp + '?text=' + encodeURIComponent('مرحباً، أريد كود تفعيل PRO لتطبيق نبض التفوق');
-    return `<div class="s2-pw"><div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title)}</h2><p>${esc(PRO.tagline)}</p>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
-      ${PRO.about.map(([ic, t, d]) => `<div class="pro-box pro-sec"><span>${ic}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></div>`).join('')}
-      <div class="pro-box"><b>ماذا تحصل عليه؟</b><ul>${PRO.perks.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div class="pro-box"><b>تكلفة التفعيل: ${esc(PRO.price)}</b><p>الدفع عن طريق <b>${esc(PRO.pay)}</b></p><p>${esc(PRO.how)}</p>
-        <a class="pro-wa" href="${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> اطلب كود التفعيل عبر واتساب</a><p dir="ltr" class="pro-num">${esc(PRO.whatsappShow)}</p></div>
-      ${isPro ? '' : `<div class="pro-box pro-pay"><b>الدفع عبر شام كاش</b><img class="pro-qr" src="shamcash-qr.jpg" alt="باركود حساب شام كاش" width="260" loading="lazy"><button type="button" class="pro-save" id="proSave"><i class="fa-solid fa-download"></i> حفظ الصورة في المعرض</button>
-        <b style="margin-top:14px;display:block">خطوات تفعيل مخططات العلوم PRO</b><ol class="pro-steps"><li>احفظ صورة حساب شام كاش أو خذ لقطة شاشة للباركود أعلاه.</li><li>افتح تطبيق شام كاش وحوّل مبلغ <b>2 دولار</b> عبر الباركود أعلاه.</li><li>تواصل مع المشرف عبر واتساب وشارك إشعار التحويل للحصول على رمز تفعيل PRO.</li><li>أدخل الرمز في الخانة أدناه ثم اضغط «تفعيل».</li></ol></div>
-      <div class="pro-box"><b>لديك كود تفعيل؟</b><div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p></div>`}</div>`;
+    const total = all().length, locked = SECS.reduce((a, x) => a + Math.max(0, x.items.length - FREE), 0), freeN = total - locked;
+    const rows = [['المراحل', `أول ${FREE} من كل قسم (${freeN})`, `كل المراحل (${total})`], ['تسمية الأجزاء والتلميح', true, true], ['النجوم وحفظ التقدّم', true, true], ['نقاط لوحة الشرف', true, true], ['فتح كل الأقسام التسعة', false, true], ['مراحل الإنكليزي كاملة', false, true]];
+    const cell = v => v === true ? '<i class="pw-yes">✓</i>' : v === false ? '<i class="pw-no">—</i>' : `<span>${esc(v)}</span>`;
+    const steps = [
+      ['احفظ الباركود', 'احفظ صورة حساب شام كاش أو خذ لقطة شاشة له.', isPro ? '' : '<img class="pro-qr" src="shamcash-qr.jpg" alt="باركود حساب شام كاش" width="240" loading="lazy"><button type="button" class="pro-save" id="proSave"><i class="fa-solid fa-download"></i> حفظ الصورة في المعرض</button>'],
+      ['حوّل المبلغ', 'افتح تطبيق شام كاش وحوّل <b>2 دولار</b> عبر الباركود.', ''],
+      ['أرسل الإشعار', 'شارك إشعار التحويل مع المشرف على واتساب لتحصل على الكود.', `<a class="pro-wa" href="${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> اطلب كود التفعيل عبر واتساب</a><p dir="ltr" class="pro-num">${esc(PRO.whatsappShow)}</p>`],
+      ['فعّل الكود', 'أدخل الكود في الخانة ثم اضغط «تفعيل».', '<div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p>']];
+    return `<div class="s2-pw">
+      <div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title)}</h2><p>${esc(PRO.tagline)}</p>
+        <div class="pw-chips"><span>💵 ${esc(PRO.price)} · مرة واحدة</span><span>🔓 ${total} مرحلة</span><span>🧠 9 أقسام</span></div>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
+      <div class="pw-card"><h3>مجاني أم PRO؟</h3><div class="pw-tbl"><div class="pw-r pw-h"><span></span><b>مجاني</b><b class="g">PRO 👑</b></div>${rows.map(r => `<div class="pw-r"><span>${r[0]}</span>${cell(r[1])}${cell(r[2])}</div>`).join('')}</div></div>
+      <div class="pw-card"><h3>ماذا تحصل عليه؟</h3><div class="pw-perks">${PRO.perks.map(([ic, t, d]) => `<div><span>${ic}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>
+      ${isPro ? '' : `<div class="pw-card"><h3>كيف أفعّل PRO؟</h3><p class="pw-sub">الدفع عن طريق <b>${esc(PRO.pay)}</b> · تكلفة التفعيل <b>${esc(PRO.price)}</b> فقط</p><ol class="pw-steps">${steps.map(([t, d, x], i) => `<li><span class="pw-n">${i + 1}</span><div><b>${t}</b><p>${d}</p>${x}</div></li>`).join('')}</ol></div>`}
+      <div class="pw-card pw-note"><b>ملاحظة</b><p>الاشتراك نفسه يفتح مراحل تعلّم الإنكليزية أيضاً، وقسم التاسع سيُضاف إليه فور جاهزيته.</p></div></div>`;
   }
   function bindPro() {
     const go = $('#proGo'); if (go) go.onclick = redeem;
@@ -106,18 +113,26 @@
   const MAXTRY = 3, MAXHINT = 3;
   function open(s, i) {
     if (i >= FREE && !isPro) { tab = 'pro'; sec = null; render(); return; }
-    const it = s.items[i]; L = { s, i, it, tries: 0, hints: 0, ok: new Set(), rev: new Set(), over: false };
-    ov.hidden = false; document.body.style.overflow = 'hidden'; body();
+    const it = s.items[i]; L = { z: 0, s, i, it, tries: 0, hints: 0, ok: new Set(), rev: new Set(), over: false };
+    ov.hidden = false; document.body.style.overflow = 'hidden';
+    if (!solveHist) { try { history.pushState({ s2: 1 }, '', location.href); solveHist = true; } catch { /* */ } }
+    body();
   }
+  const ZW = [100, 170, 250, 340];
+  function zoomTo(n) { L.z = Math.max(0, Math.min(ZW.length - 1, n)); const w = $('#s2W'), im = w && w.querySelector('img'); if (!im) return; w.classList.toggle('z', L.z > 0); im.style.width = L.z ? ZW[L.z] + '%' : ''; ov.querySelector('[data-a=zout]').disabled = L.z === 0; ov.querySelector('[data-a=zin]').disabled = L.z === ZW.length - 1; }
   function lives() { return '❤'.repeat(Math.max(0, MAXTRY - L.tries)) + '🤍'.repeat(Math.min(MAXTRY, L.tries)); }
   function body(msg, cls) {
     const it = L.it;
     ov.innerHTML = `<div class="s2-top"><button class="s2-x" type="button" data-a="x" aria-label="إغلاق">✕</button><b>${esc(it.title)}</b><span class="s2-lives" id="s2L">${lives()}</span></div>
-      <div class="s2-body"><div class="s2-fix"><div class="s2-imgw" id="s2W"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"></div><button type="button" class="s2-zoom" data-a="zoom">🔍 تكبير الرسمة</button>${it.note ? `<div class="s2-note">ℹ️ ${esc(it.note)}</div>` : ''}</div><div class="s2-scroll"><div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div></div>
+      <div class="s2-body"><div class="s2-fix"><div class="s2-imgw" id="s2W"><img class="s2-img" src="${it.img}" alt="${esc(it.title)}"></div><div class="s2-zb"><button type="button" class="s2-zoom" data-a="zout" aria-label="تصغير الرسمة">🔍− تصغير</button><button type="button" class="s2-zoom" data-a="zin" aria-label="تكبير الرسمة">🔍＋ تكبير</button></div>${it.note ? `<div class="s2-note">ℹ️ ${esc(it.note)}</div>` : ''}</div><div class="s2-scroll"><div class="s2-rows">${it.ans.map((a, k) => `<div><div class="s2-row"><span class="s2-n">${k + 1}</span><input class="s2-in" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="اسم الجزء رقم ${k + 1}" ${L.ok.has(k) || L.rev.has(k) || L.over ? 'readonly' : ''} value="${L.ok.has(k) || L.rev.has(k) ? esc(show1(a)) : ''}"></div><div class="s2-hintline" id="s2h${k}"></div></div>`).join('')}</div><div class="s2-msg ${cls || ''}" id="s2M">${msg || ''}</div></div></div>
       <div class="s2-foot"><button class="s2-btn s2-hint" type="button" data-a="hint" ${L.over ? 'disabled' : ''}>💡 تلميح (${MAXHINT - L.hints})</button><button class="s2-btn s2-chk" type="button" data-a="chk" ${L.over ? 'disabled' : ''}>تحقق</button><button class="s2-btn s2-sol" type="button" data-a="sol" ${L.over ? 'disabled' : ''}>الحل</button></div>`;
+    zoomTo(L.z || 0);
     ov.querySelectorAll('.s2-in').forEach(inp => { const k = +inp.dataset.k; if (L.ok.has(k)) inp.classList.add('ok'); if (L.rev.has(k)) inp.classList.add('rev'); });
   }
-  function close() { ov.hidden = true; document.body.style.overflow = ''; L = null; render(); }
+  /* زر الرجوع (أندرويد/إيماءة) يغلق شاشة الحل فقط ولا يُخرج من القسم */
+  let solveHist = false;
+  window.addEventListener('popstate', () => { if (solveHist) { solveHist = false; if (!ov.hidden) close(true); } });
+  function close(fromPop) { if (!fromPop && solveHist) { solveHist = false; try { history.back(); } catch { /* */ } } ov.hidden = true; document.body.style.overflow = ''; L = null; render(); }
   function check() {
     if (L.over) return; const ins = [...ov.querySelectorAll('.s2-in')]; let right = 0, wrong = 0, empty = 0;
     ins.forEach(inp => { const k = +inp.dataset.k; if (L.ok.has(k) || L.rev.has(k)) return; const v = inp.value.trim(); if (!v) { empty++; inp.classList.remove('bad'); return; } if (match(v, L.it.ans[k])) { L.ok.add(k); inp.classList.remove('bad'); inp.classList.add('ok'); inp.readOnly = true; right++; } else { inp.classList.add('bad'); wrong++; } });
@@ -148,7 +163,7 @@
   }
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-a]'); if (!a || !L) return;
-    switch (a.dataset.a) { case 'x': close(); break; case 'zoom': { const w = $('#s2W'); w.classList.toggle('z'); a.textContent = w.classList.contains('z') ? '🔍 تصغير الرسمة' : '🔍 تكبير الرسمة'; break; } case 'chk': check(); break; case 'hint': hint(); break; case 'sol': if (confirm('هل تريد رؤية الحل؟ لن تُحتسب الرسمة كمكتملة.')) solution(); break; case 'again': open(L.s, L.i); break; case 'next': open(L.s, L.i + 1); break; }
+    switch (a.dataset.a) { case 'x': close(); break; case 'zin': zoomTo(L.z + 1); break; case 'zout': zoomTo(L.z - 1); break; case 'chk': check(); break; case 'hint': hint(); break; case 'sol': if (confirm('هل تريد رؤية الحل؟ لن تُحتسب الرسمة كمكتملة.')) solution(); break; case 'again': open(L.s, L.i); break; case 'next': open(L.s, L.i + 1); break; }
   });
   ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('s2-in')) { e.preventDefault(); check(); } });
   render();

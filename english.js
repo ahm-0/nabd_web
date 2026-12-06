@@ -125,9 +125,46 @@
       <button type="button" class="en-daily ${dOk ? 'ok' : ''}" data-daily="1"><span>🎯</span><span class="en-sec-t"><b>تحدي اليوم</b><small>${dOk ? 'أنجزته اليوم! عد غداً' : any ? '10 أسئلة من الكلمات التي تعلّمتها' : 'أكمل مرحلة أولاً لفتح التحدي'}</small></span></button>
       <button type="button" class="en-pro" data-pro="1"><span>👑</span><span class="en-sec-t"><b>${esc(PRO.title || 'PRO')}</b><small>${esc(PRO.tagline || '')}</small></span><i class="fa-solid fa-chevron-left"></i></button>`;
   }
+
+  /* ---------- كلام البومة ---------- */
+  const OWLK = { last: 'nabd_en_last_lesson', visit: 'nabd_en_last_visit' };
+  const lsNum = k => { try { return +localStorage.getItem(k) || 0; } catch { return 0; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* */ } };
+  const studentName = () => { try { const o = JSON.parse(localStorage.getItem('nabd_v3_student') || '{}'); return String(o.first || '').trim().split(/\s+/)[0] || 'يا بطل'; } catch { return 'يا بطل'; } };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const OWL_MSG = {
+    call: n => [`أبداً.. وينك يا ${n}؟ تعال أدرس الإنكليزي 📚`, `وينك يا ${n}، تعال أدرس الإنكليزي`, `${n}.. تعال أدرس شوي، مرحلة وحدة بس 💪`, `يا ${n} الكلمات عم تشتاقلك، تعال 🥺`],
+    guilt: n => ['والله بكرة رح تندم لأنك ما درستن 🙂💔', 'خلصنا تعال أدرس 😤', `${n}.. الامتحان ما بيستنى حدا ⏰`, 'كل كلمة بتحفظها اليوم علامة بكرة ✨', 'لا تخليني أزعل منك 🙂💔', 'دقيقتين بس وبترجع بطل 🦉'],
+    scold: n => ['ارقد وحاج تطلع وتفوت 😡', `يا ${n} كل شوي طالع وفايت! ثبّت وادرس 😠`, 'ثبّت مكانك وادرس، مو تلف 😡', 'طلعت وفتت وما درست شي! 😤'],
+    away: (n, d) => [`إذا ما رح تدرس رح ازعل 💔🙂`, `صرلك ${d} أيام ما فتت درس يا ${n}.. زعلانة منك 💔`, `رح أخبر المعلم إنك مو عم تدرس 😤`, `يا ${n} إذا ما رجعت تدرس رح أنقر على الشاشة لحتى تصحى 😠`],
+    far: (n, d) => [`${n}!! صرلك ${d} أيام بلا دراسة؟! هاد آخر تحذير 😭`, `والله زعلت منك يا ${n}.. ${d} أيام وأنا لحالي هون 💔🙂`, 'إذا ما رح تدرس رح ازعل 💔🙂 وبكرة بتندم والله']
+  };
+  const ENTER = (() => {  // السياق يُحسب مرة واحدة عند الدخول للقسم
+    const now = Date.now(), last = lsNum(OWLK.last), visit = lsNum(OWLK.visit), n = studentName(); lsSet(OWLK.visit, now);
+    const away = last ? Math.floor((now - last) / 864e5) : 0;
+    if (last && away >= 7) return pick(OWL_MSG.far(n, away));
+    if (last && away >= 2) return pick(OWL_MSG.away(n, away));
+    if (visit && now - visit < 4 * 60e3 && last < visit) return pick(OWL_MSG.scold(n));
+    return pick(visit ? [...OWL_MSG.call(n), ...OWL_MSG.guilt(n)] : ['ابدأ!']);
+  })();
+  let enterUsed = false, lastTalk = '';
+  function owlTalk(owl) {
+    const bub = owl.querySelector('.en-bub'); let tm = 0;
+    const say = (t, ms) => {
+      bub.textContent = t; bub.classList.add('talk'); bub.style.transform = '';
+      const r = bub.getBoundingClientRect(), W = window.innerWidth, dx = r.left < 8 ? 8 - r.left : r.right > W - 8 ? W - 8 - r.right : 0; if (dx) bub.style.transform = `translateX(${Math.round(dx)}px)`;
+      clearTimeout(tm); tm = setTimeout(() => { bub.classList.remove('talk'); bub.style.transform = ''; bub.textContent = 'ابدأ!'; }, ms || 6500);
+    };
+    if (!enterUsed && ENTER !== 'ابدأ!') { enterUsed = true; setTimeout(() => say(ENTER, 7500), 700); } else enterUsed = true;
+    owl.addEventListener('animationend', e => { if (e.animationName === 'owlHop') owl.classList.remove('hop'); });
+    owl.addEventListener('click', () => {
+      const n = studentName(), pool = [...OWL_MSG.call(n), ...OWL_MSG.guilt(n), ...OWL_MSG.scold(n)]; let t = pick(pool), g = 0; while (t === lastTalk && g++ < 6) t = pick(pool); lastTalk = t;
+      owl.classList.remove('hop'); void owl.offsetWidth; owl.classList.add('hop'); try { navigator.vibrate && navigator.vibrate(25); } catch { /* */ } snd('tap'); say(t);
+    });
+  }
   function placeOwl(k, curIdx, nodes) {
     if (curIdx < 0) return;
-    const owl = document.createElement('div'); owl.className = 'en-owl'; owl.innerHTML = `<div class="en-bub">ابدأ!</div>${OWL}`; nodes.appendChild(owl);
+    const owl = document.createElement('div'); owl.className = 'en-owl'; owl.innerHTML = `<div class="en-bub">ابدأ!</div>${OWL}`; nodes.appendChild(owl); owlTalk(owl);
     const pos = idx => { const w = nodes.querySelectorAll('.en-nw')[idx]; if (!w) return null; const nb = w.querySelector('.en-node'), r = nb.getBoundingClientRect(), n = nodes.getBoundingClientRect(), cx = r.left + r.width / 2 - n.left, left = cx >= n.width / 2 ? cx - r.width / 2 - 100 : cx + r.width / 2 + 14; return { left: Math.max(0, Math.min(n.width - 84, left)), top: r.top - n.top - 26 }; };
     const set = p => { owl.style.left = p.left + 'px'; owl.style.top = p.top + 'px'; };
     const cur = pos(curIdx); if (!cur) return; let prevIdx = -1; const SK = 'nabd_en_owl_' + k; try { prevIdx = +sessionStorage.getItem(SK); if (isNaN(prevIdx)) prevIdx = -1; } catch { /* */ }
@@ -248,16 +285,20 @@
   function start(k, i) {
     const nd = SEC[k].path[i], s = steps(k, i);
     L = { k, i, nd, list: s.list, idx: 0, hearts: s.hearts, maxHearts: s.hearts, mistakes: 0, total: s.list.length, ans: false, sel: -1, daily: false };
-    ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; step();
+    ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; pushLesson(); step();
   }
   function daily() {
     const any = Object.keys(SEC).flatMap(k => buildPath(k).filter(n => n.t !== 'ch' && st.done[k][n.id]).flatMap(n => n.stage.words.map(w => ({ w, k }))));
     if (st.daily === todayS()) return toast('أنجزت تحدي اليوم! عد غداً 🌙'); if (!any.length) return toast('أكمل مرحلة واحدة أولاً لفتح التحدي');
     const pick = shuffle(any).slice(0, 12), pool = any.map(x => x.w), list = [...pick.slice(0, 7).map((x, q) => mc(x.w, MT[q % 3], pool)), ...(pick.length >= 8 ? [matchStep(pick.slice(7, 11).map(x => x.w))] : [])];
     L = { k: pick[0].k, i: -1, nd: { t: 'daily', id: 'daily' }, list, idx: 0, hearts: 3, maxHearts: 3, mistakes: 0, total: list.length, ans: false, sel: -1, daily: true };
-    ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; step();
+    ov.hidden = false; document.body.classList.add('en-lesson'); document.body.style.overflow = 'hidden'; pushLesson(); step();
   }
-  function close() { ov.hidden = true; document.body.classList.remove('en-lesson'); document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); L = null; show(view); }
+  /* زر الرجوع (أندرويد/إيماءة) يغلق الدرس فقط ولا يُخرج من القسم */
+  let lessonHist = false;
+  const pushLesson = () => { if (!lessonHist) { try { history.pushState({ enLesson: 1 }, '', location.href); lessonHist = true; } catch { /* */ } } };
+  window.addEventListener('popstate', () => { if (lessonHist) { lessonHist = false; if (!ov.hidden) close(true); } });
+  function close(fromPop) { if (!fromPop && lessonHist) { lessonHist = false; try { history.back(); } catch { /* */ } } ov.hidden = true; document.body.classList.remove('en-lesson'); document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); L = null; show(view); }
   function frame(inner, footer) {
     const pct = Math.round((L.idx / L.total) * 100);
     ov.innerHTML = `<div class="en-top"><button class="en-x" type="button" aria-label="إغلاق" data-a="x">✕</button><div class="en-bar"><i style="width:${pct}%"></i></div>${L.maxHearts ? `<div class="en-hearts">❤ ${L.hearts}</div>` : ''}</div><div class="en-body">${inner}</div><div class="en-foot" id="enFoot">${footer}</div>`;
@@ -304,7 +345,7 @@
     const nd = L.nd, k = L.k, stars = L.mistakes === 0 ? 3 : L.mistakes <= 2 ? 2 : 1, isCh = nd.t === 'ch', isDaily = L.daily, aw = window.nabdPoints && window.nabdPoints.award;
     let ptsTxt = '', gain = isDaily ? 20 : isCh ? 40 : 15 + stars * 5, firstTime = false;
     if (isDaily) { st.daily = todayS(); } else { firstTime = !st.done[k][nd.id]; st.done[k][nd.id] = Math.max(st.done[k][nd.id] || 0, isCh ? 1 : stars); }
-    bumpStreak(); st.xp += gain; save();
+    bumpStreak(); st.xp += gain; save(); lsSet(OWLK.last, Date.now());
     let r = 0; if (aw) { if (isDaily) r = await aw('english_quiz'); else if (firstTime) r = await aw('english_stage_' + (isCh ? nd.id : nd.id)); }
     ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : (isDaily || firstTime) ? 'وصلت للحد اليومي من نقاط لوحة الشرف' : 'أعدت المرحلة، النقاط تُمنح لأول إكمال فقط';
     const got = checkAch(); const burst = stars === 3 || isCh;
