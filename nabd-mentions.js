@@ -9,8 +9,11 @@
     ['profile', 'الملف الشخصي', 'profile.html', 'fa-user', 'ملف'], ['settings', 'الإعدادات', 'settings.html', 'fa-gear', 'اعدادات'],
     ['premium', 'بكالوريا المميز', 'premium.html', 'fa-crown', 'مميز'], ['calc', 'حاسبة المعدل', 'grade-calculator.html', 'fa-calculator', 'معدل'],
     ['time', 'تنظيم الوقت', 'time-organizer.html', 'fa-clock', 'وقت'], ['uni', 'الجامعات', 'universities.html', 'fa-building-columns', 'جامعة'],
-    ['nine', 'قسم التاسع', 'nine.html', 'fa-book', 'تاسع'], ['saved', 'المحفوظات', 'saved-items.html', 'fa-bookmark', 'حفظ']
+    ['nine', 'قسم التاسع', 'nine.html', 'fa-book', 'تاسع'], ['saved', 'المحفوظات', 'saved-items.html', 'fa-bookmark', 'حفظ'],
+    ['english', 'تعلّم الإنكليزية', 'english.html', 'fa-language', 'انكليزي انجليزي english لغة'], ['sci', 'مخططات العلوم', 'science-diagrams.html', 'fa-dna', 'علوم رسمات رسومات مخططات'],
+    ['examtasks', 'المهام الامتحانية (سبر ترشيحي)', 'exam-tasks.html', 'fa-list-check', 'مهام امتحانيه سبر ترشيحي ثالث ثانوي بكالوريا']
   ];
+  const NEWKEYS = new Set(['english', 'sci', 'examtasks']);
   const CHILD = {
     home: [['nine', 'قسم التاسع', 'nine.html', 'fa-book', 'تاسع'], ['bacsci', 'بكالوريا علمي', 'baccalaureate-science.html', 'fa-flask', 'علمي'], ['baclit', 'بكالوريا أدبي', 'baccalaureate-literary.html', 'fa-feather', 'ادبي'],
       ['curriculum', 'المنهاج', 'curriculum.html', 'fa-book-open', 'كتب منهاج'], ['library', 'المكتبة', 'library.html', 'fa-book-bookmark', 'مكتبه'], ['gallery', 'الصور', 'gallery.html', 'fa-images', 'صور'],
@@ -31,7 +34,8 @@
   const hasToken = text => { TOKEN.lastIndex = 0; const r = TOKEN.test(String(text || '')); TOKEN.lastIndex = 0; return r; };
 
   const st = document.createElement('style');
-  st.textContent = '.mention{display:inline;padding:0 2px;border-radius:6px;font-weight:700;color:#2f6fe0;background:rgba(47,111,224,.12);cursor:pointer;text-decoration:none}html[data-theme="dark"] .mention{color:#7fb6ff;background:rgba(127,182,255,.14)}.mention-sec{color:#0f9d58;background:rgba(15,157,88,.12)}.mn-pop{position:fixed;z-index:400;inset-inline:auto;min-width:230px;max-width:min(92vw,360px);max-height:260px;overflow:auto;padding:6px;border-radius:16px;background:var(--panel,#fff);color:var(--text,#0e1b33);box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:inherit}.mn-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}.mn-pop button:hover,.mn-pop button.on{background:rgba(47,111,224,.13)}.mn-pop i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:13px;background:rgba(15,157,88,.14);color:#0f9d58}.mn-pop i.p{background:rgba(47,111,224,.14);color:#2f6fe0;font-style:normal;font-weight:800}.mn-row{display:flex;align-items:center}.mn-row>button{flex:1}.mn-row.child{padding-inline-start:18px}.mn-arrow{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;cursor:pointer;opacity:.7}.mn-arrow i{width:auto;height:auto;background:none;color:inherit;font-size:12px}.mn-arrow:hover{background:rgba(47,111,224,.13)}.mn-pop small{margin-inline-start:auto;font-size:10.5px;opacity:.6}';
+  st.textContent = '.mention{display:inline;padding:0 2px;border-radius:6px;font-weight:700;color:#15694b;background:rgba(21,105,75,.12);cursor:pointer;text-decoration:none}html[data-theme="dark"] .mention{color:#e4cc94;background:rgba(217,189,126,.16)}.mention-sec{color:#0f9d58;background:rgba(15,157,88,.12)}.mn-pop{position:fixed;z-index:400;inset-inline:auto;min-width:230px;max-width:min(92vw,360px);max-height:260px;overflow:auto;padding:6px;border-radius:16px;background:var(--panel,#fff);color:var(--text,#0b2a1f);box-shadow:0 8px 30px rgba(0,0,0,.28);font-family:inherit}.mn-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:11px;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}.mn-pop button:hover,.mn-pop button.on{background:rgba(47,111,224,.13)}.mn-pop i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:13px;background:rgba(15,157,88,.14);color:#0f9d58}.mn-pop i.p{background:rgba(47,111,224,.14);color:#15694b;font-style:normal;font-weight:800}.mn-row{display:flex;align-items:center}.mn-row>button{flex:1}.mn-row.child{padding-inline-start:18px}.mn-arrow{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;cursor:pointer;opacity:.7}.mn-arrow i{width:auto;height:auto;background:none;color:inherit;font-size:12px}.mn-arrow:hover{background:rgba(47,111,224,.13)}.mn-pop small{margin-inline-start:auto;font-size:10.5px;opacity:.6}';
+  st.textContent += '.mn-pop small.mn-new{background:linear-gradient(135deg,#f6e7b8,#d9bd7e);color:#052016!important;font-weight:900;padding:2px 7px;border-radius:7px;font-size:10px}';
   document.head.appendChild(st);
 
   let pop = null, active = null;
@@ -46,7 +50,7 @@
       closePop(); if (!items.length) return; ctx.items = items;
       pop = document.createElement('div'); pop.className = 'mn-pop'; pop.dir = 'rtl';
       pop.innerHTML = items.map((it, i) => it.kind === 's'
-        ? `<div class="mn-row ${it.child ? 'child' : ''}"><button type="button" data-i="${i}"><i class="fa-solid ${it.icon}"></i><span>${esc(it.label)}</span><small>قسم</small></button>${it.kids ? `<b class="mn-arrow" data-x="${i}" role="button" aria-label="الأقسام الفرعية"><i class="fa-solid fa-chevron-${ctx.open === it.key ? 'up' : 'down'}"></i></b>` : ''}</div>`
+        ? `<div class="mn-row ${it.child ? 'child' : ''}"><button type="button" data-i="${i}"><i class="fa-solid ${it.icon}"></i><span>${esc(it.label)}</span><small class="${it.isNew ? 'mn-new' : ''}">${it.isNew ? 'جديد NEW' : 'قسم'}</small></button>${it.kids ? `<b class="mn-arrow" data-x="${i}" role="button" aria-label="الأقسام الفرعية"><i class="fa-solid fa-chevron-${ctx.open === it.key ? 'up' : 'down'}"></i></b>` : ''}</div>`
         : `<button type="button" data-i="${i}"><i class="p">${esc(Array.from(it.label)[0] || '؟')}</i><span>${esc(it.label)}</span></button>`).join('');
       document.body.appendChild(pop);
       const r = el.getBoundingClientRect(); pop.style.bottom = `${Math.max(8, innerHeight - r.top + 8)}px`; pop.style.right = `${Math.max(8, innerWidth - r.right)}px`;
@@ -70,7 +74,7 @@
         const hit = !q || norm(s[1]).includes(q) || norm(s[4]).includes(q);
         const kids = (s.children || []).filter(c => !ex.has(c[0]));
         const kidHit = q ? kids.filter(c => norm(c[1]).includes(q) || norm(c[4]).includes(q)) : [];
-        if (hit) secs.push({ kind: 's', key: s[0], label: s[1], icon: s[3], kids: kids.length });
+        if (hit) secs.push({ kind: 's', key: s[0], label: s[1], icon: s[3], kids: kids.length, isNew: NEWKEYS.has(s[0]) });
         if (ctx.open === s[0] && !q) kids.forEach(c => secs.push({ kind: 's', key: c[0], label: c[1], icon: c[3], child: true }));
         else if (q) kidHit.forEach(c => { if (!secs.some(x => x.key === c[0])) secs.push({ kind: 's', key: c[0], label: c[1], icon: c[3], child: true }); });
       });

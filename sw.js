@@ -86,7 +86,7 @@ const APP_SHELL = [
   './nabd-material.css',
   './nabd-showcase.css',
   './auth-pro.css',
-  './auth-sy.css','./nabd-sy.css',
+  './auth-sy.css','./nabd-sy.css','./pro-fx.js','./pro-fx.css',
   './assets/auth/eagle-gold.webp',
   './nabd-profile.css',
   './assets/bundle/all.min.e8e1e872.css',

@@ -233,7 +233,7 @@
     if (code.length < 6) { msg.textContent = 'أدخل الكود كاملاً'; msg.className = 'pro-msg bad'; return; }
     if (!c) { msg.textContent = 'تعذر الاتصال، تأكد من الإنترنت وسجّل الدخول'; msg.className = 'pro-msg bad'; return; }
     msg.textContent = 'جارٍ التفعيل…'; msg.className = 'pro-msg';
-    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'english' }); if (error) throw error; setPro(true); snd('success'); show('pro'); toast('تم تفعيل PRO 🎉'); }
+    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'english' }); if (error) throw error; setPro(true); snd('success'); show('pro'); window.nabdProFx && window.nabdProFx('تم فتح كل مراحل تعلّم الإنكليزية'); toast('تم تفعيل PRO 🎉'); }
     catch (e) { msg.textContent = /invalid_code/.test(String(e && e.message)) ? 'الكود غير صحيح أو مستخدم سابقاً' : /not_authenticated/.test(String(e && e.message)) ? 'سجّل الدخول أولاً' : 'تعذر التفعيل، حاول لاحقاً'; msg.className = 'pro-msg bad'; snd('error'); }
   }
   (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status', { p_product: 'english' }); if (!error && typeof data === 'boolean') { const was = isPro; setPro(data); if (was !== data) show(view, cur); } } catch { /* */ } })();
@@ -347,8 +347,8 @@
     let ptsTxt = '', gain = isDaily ? 20 : isCh ? 40 : 15 + stars * 5, firstTime = false;
     if (isDaily) { st.daily = todayS(); } else { firstTime = !st.done[k][nd.id]; st.done[k][nd.id] = Math.max(st.done[k][nd.id] || 0, isCh ? 1 : stars); }
     bumpStreak(); st.xp += gain; save(); lsSet(OWLK.last, Date.now());
-    let r = 0; if (aw) { if (isDaily) r = await aw('english_quiz'); else if (firstTime) r = await aw('english_stage_' + (isCh ? nd.id : nd.id)); }
-    ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : (isDaily || firstTime) ? 'وصلت للحد اليومي من نقاط لوحة الشرف' : 'أعدت المرحلة، النقاط تُمنح لأول إكمال فقط';
+    let r = 0; if (aw) { if (isDaily) r = await aw('english_quiz'); else r = await window.nabdPoints.awardStage('english', nd.id, isCh ? 3 : stars); }
+    ptsTxt = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : isDaily ? 'وصلت للحد اليومي من نقاط لوحة الشرف' : (isCh || stars >= 3) ? 'حصلت على كامل نقاط هذه المرحلة (10)' : 'نجمة = 3 نقاط · نجمتان = 6 · ثلاث = 10. حسّن نجومك لتكمل نقاط المرحلة';
     const got = checkAch(); const burst = stars === 3 || isCh;
     ov.innerHTML = (burst ? `<div class="en-confetti">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.12}s;background:hsl(${(i * 47) % 360} 85% 58%)"></i>`).join('')}</div>` : '') + `<div class="en-top"><button class="en-x" type="button" data-a="x">✕</button><div class="en-bar"><i style="width:100%"></i></div></div><div class="en-body"><div class="en-done"><div class="big">${isCh ? '🏆' : ['🥉', '🥈', '🥇'][stars - 1]}</div><h3>${isDaily ? 'أنجزت تحدي اليوم!' : isCh ? 'اجتزت التحدي!' : 'أنهيت المرحلة!'}</h3>${!isCh && !isDaily ? `<div class="en-stars" style="font-size:30px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}<span class="en-xp">⚡ +${gain} نقطة إنكليزية</span><p>${ptsTxt}</p>${got.map(([ic, nm]) => `<div class="en-stage">${ic} إنجاز جديد: <b>${nm}</b></div>`).join('')}<p>المستوى ${level()}</p></div></div><div class="en-foot"><button class="en-go" type="button" data-a="x">تم</button></div>`;
     snd('success'); vib([40, 30, 80]);

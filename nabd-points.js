@@ -34,7 +34,16 @@
     document.addEventListener('visibilitychange', onVis);
     return { cancel: cleanup, complete() { if (!done) { done = true; cleanup(); void award(action); } } };
   }
-  window.nabdPoints = { award, awardOnShareLeave };
+  /* نقاط المراحل: 1★=3 · 2★=6 · 3★=10 (تُمنح الفروقات فقط عند تحسين النجوم) */
+  const awardStage = async (kind, ref, stars) => {
+    const c = window.nabdSupabase; if (!c || !kind || !ref) return 0;
+    try {
+      const { data: s } = await c.auth.getSession(); if (!s?.session) return -1;
+      const { data } = await c.rpc('points_award_stage', { p_kind: kind, p_ref: String(ref), p_stars: stars | 0 });
+      return Number(data) || 0;
+    } catch { return 0; }
+  };
+  window.nabdPoints = { award, awardOnShareLeave, awardStage };
   /* فتح التطبيق مرة يوميًا */
   const day = new Date().toISOString().slice(0, 10);
   const page = document.body?.dataset.page;

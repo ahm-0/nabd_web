@@ -89,7 +89,7 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
     if (code.length < 6) { msg.textContent = 'أدخل الكود كاملاً'; msg.className = 'pro-msg bad'; return; }
     if (!c) { msg.textContent = 'تعذر الاتصال، تأكد من الإنترنت وسجّل الدخول'; msg.className = 'pro-msg bad'; return; }
     msg.textContent = 'جارٍ التفعيل…'; msg.className = 'pro-msg';
-    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'science' }); if (error) throw error; setPro(true); snd('success'); render(); toast('تم تفعيل PRO 🎉'); }
+    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'science' }); if (error) throw error; setPro(true); snd('success'); render(); window.nabdProFx && window.nabdProFx('تم فتح كل مراحل مخططات العلوم'); toast('تم تفعيل PRO 🎉'); }
     catch (e) { msg.textContent = /invalid_code/.test(String(e && e.message)) ? 'الكود غير صحيح أو مستخدم سابقاً' : /not_authenticated/.test(String(e && e.message)) ? 'سجّل الدخول أولاً' : 'تعذر التفعيل، حاول لاحقاً'; msg.className = 'pro-msg bad'; snd('error'); }
   }
   function secList() {
@@ -153,7 +153,7 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
   async function finish(win) {
     L.over = true; const it = L.it, stars = !win ? 0 : (L.tries <= 1 && L.hints === 0 && L.rev.size === 0) ? 3 : (L.tries <= 2 && L.hints <= 1) ? 2 : 1;
     let pts = '', first = false;
-    if (win) { first = !st.done[it.id]; st.done[it.id] = Math.max(st.done[it.id] || 0, stars); save(); const aw = window.nabdPoints && window.nabdPoints.award; const r = first && aw ? await aw('science_' + it.id) : 0; pts = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : first ? 'وصلت للحد اليومي من النقاط' : 'أعدت الرسمة، النقاط تُمنح لأول إكمال فقط'; snd('success'); vib([40, 30, 80]); }
+    if (win) { first = !st.done[it.id]; st.done[it.id] = Math.max(st.done[it.id] || 0, stars); save(); const aw = window.nabdPoints && window.nabdPoints.awardStage; const r = aw ? await aw('science', it.id, stars) : 0; pts = r > 0 ? `+${r} نقطة أُضيفت للوحة الشرف 🏆` : r === -1 ? 'سجّل الدخول لتحصل على نقاط لوحة الشرف' : stars < 3 ? 'نجمة = 3 نقاط · نجمتان = 6 · ثلاث = 10. حسّن نجومك لتكمل نقاط الرسمة' : 'حصلت على كامل نقاط هذه الرسمة (10)'; snd('success'); vib([40, 30, 80]); }
     else { snd('error'); }
     body(); const rows = it.ans.map((a, k) => `<div class="s2-row" style="margin:6px 0"><span class="s2-n">${k + 1}</span><b>${esc(show1(a))}</b></div>`).join('');
     ov.querySelector('.s2-foot').innerHTML = `<button class="s2-btn s2-chk" type="button" data-a="x">${win ? 'متابعة' : 'إغلاق'}</button>${!win ? '<button class="s2-btn s2-hint" type="button" data-a="again">أعد المحاولة</button>' : (L.s.items[L.i + 1] && (L.i + 1 < FREE || isPro) ? '<button class="s2-btn s2-hint" type="button" data-a="next">الرسمة التالية</button>' : '')}`;

@@ -1,0 +1,18 @@
+#proFx{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:rgba(3,14,10,.72);backdrop-filter:blur(4px);animation:pfxIn .3s both}
+#proFx.out{animation:pfxOut .3s both}
+.pfx-card{position:relative;width:min(84vw,330px);padding:34px 20px 22px;border-radius:26px;text-align:center;color:#f6f1e2;background:linear-gradient(160deg,#0f3326,#0a261c);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(217,189,126,.35) inset;animation:pfxPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.pfx-crown{position:relative;z-index:2;font-size:76px;line-height:1;filter:drop-shadow(0 8px 18px rgba(217,189,126,.6));animation:pfxCrown 1.1s .15s cubic-bezier(.2,1.6,.4,1) both}
+.pfx-ring{position:absolute;inset-inline:0;top:34px;margin:auto;width:90px;height:90px;border-radius:50%;border:3px solid rgba(217,189,126,.7);animation:pfxRing 1.4s .25s ease-out infinite}
+.pfx-ring.r2{animation-delay:.85s}
+.pfx-burst{position:absolute;inset-inline:0;top:70px;height:0;pointer-events:none}
+.pfx-burst i{position:absolute;inset-inline-start:50%;top:0;border-radius:2px;opacity:0;animation:pfxBit 1.5s cubic-bezier(.1,.7,.3,1) forwards}
+.pfx-card h2{margin:12px 0 4px;font-size:24px;background:linear-gradient(90deg,#f6e7b8,#d9bd7e);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pfxUp .5s .5s both}
+.pfx-card p{margin:0 0 16px;font-size:13.5px;color:rgba(246,241,226,.78);animation:pfxUp .5s .62s both}
+.pfx-ok{border:0;border-radius:14px;padding:11px 34px;font:inherit;font-weight:800;color:#052016;background:linear-gradient(135deg,#f6e7b8,#d9bd7e);cursor:pointer;animation:pfxUp .5s .75s both}
+@keyframes pfxIn{from{opacity:0}to{opacity:1}}@keyframes pfxOut{to{opacity:0}}
+@keyframes pfxPop{0%{transform:scale(.6) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pfxCrown{0%{transform:translateY(-70px) rotate(-30deg) scale(.3);opacity:0}60%{transform:translateY(6px) rotate(8deg) scale(1.15);opacity:1}100%{transform:none}}
+@keyframes pfxRing{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes pfxBit{0%{transform:translate(-50%,0) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes pfxUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#proFx *{animation-duration:.01s!important;animation-delay:0s!important}}
