@@ -22,7 +22,7 @@
     const items = [];
     document.querySelectorAll('.av[data-av]').forEach(el => items.push(['av', el, el.dataset.av]));
     document.querySelectorAll('.row[data-sid]').forEach(el => items.push(['row', el, el.dataset.sid]));
-    document.querySelectorAll('.pt-row[data-uid]').forEach(el => items.push(['pt', el, el.dataset.uid]));
+    document.querySelectorAll('.pt-row[data-uid],.pt-pod[data-uid]').forEach(el => items.push(['pt', el, el.dataset.uid]));
     if (myId) { const pa = document.getElementById('profileAvatar'); if (pa) items.push(['me', pa, myId]); }
     items.forEach(([, , id]) => mark(0, id));
     fetchFor([...ids]).then(() => {
@@ -43,92 +43,117 @@
     schedule();
   }
 
-  /* ---------- واجهة المكافآت: بطاقة المستوى + بطاقات مكافآت قابلة للسحب (مسار أساسي / مكافآت النخبة) ---------- */
-  let ov = null, sh = null, cat = [], me = null, claims = {}, isPro = false, track = 'free', sheetId = null, busy = false, toastT = null;
+  /* ---------- واجهة المكافآت: شريط أفقي واحد (مسار PRO علوي + مسار مجاني سفلي) يُحمَّل تدريجياً عند السحب ---------- */
+  let ov = null, sh = null, cat = [], me = null, claims = {}, isPro = false, sheetId = null, busy = false, toastT = null, shown = 0, levels = [], who = { name: 'الطالب', av: 'ن' };
   const KIND = { title: 'لقب', bubble: 'فقاعة', frame: 'إطار', code: 'كود' };
   const TIERS = [[1, 'المبتدئ'], [3, 'المجتهد'], [5, 'المثابر'], [8, 'المتميّز'], [10, 'الماسي'], [13, 'النخبة'], [17, 'القمة'], [20, 'الأسطورة']];
   const tierOf = l => TIERS.filter(t => l >= t[0]).pop()[1];
-  const rarityOf = l => l >= 20 ? ['أسطوري', 'leg'] : l >= 13 ? ['ملحمي', 'epic'] : l >= 5 ? ['نادر', 'rare'] : ['عادي', 'com'];
-  const BAND = 5;
-  /* مزايا المكافآت الجديدة (كلها مطبّقة فعلياً في الواجهة) */
-  const PERKS = {
-    f_elite: ['حلقة ذهبية مزدوجة حول صورتك', 'توهّج نابض متحرك بشكل مستمر', 'تظهر في الشات والمتصدرين والملف الشخصي'],
-    b_royal: ['شكل فقاعة مميز بحدود ذهبية وتاج صغير', 'لمعة متحركة تعبر رسائلك', 'تظهر لكل من يرى رسائلك'],
-    b_aurora: ['تدرّج ألوان الشفق المتحرك', 'تظهر لكل من يرى رسائلك'],
-    t_pro: ['لقب حصري بجانب اسمك في الشات والمتصدرين'],
-    c_pro: ['اشتراك PRO كامل على حسابك', 'يُستلم مرة واحدة فقط لكل حساب', 'يمكنك تفعيله فوراً من نفس الشاشة']
+  const RAR = { f_conq: ['خرافي', 'myth'], f_elite: ['أسطوري', 'leg'], f_flame: ['أسطوري', 'leg'], f_gold: ['ملحمي', 'epic'], f_pulse: ['ملحمي', 'epic'], f_diamond: ['ملحمي', 'epic'], f_horns: ['ملحمي', 'epic'], f_shield: ['نادر', 'rare'], f_silver: ['نادر', 'rare'] };
+  const rarOf = it => RAR[it.id] || (it.min_level >= 20 ? ['أسطوري', 'leg'] : it.min_level >= 13 ? ['ملحمي', 'epic'] : it.min_level >= 5 ? ['نادر', 'rare'] : ['عادي', 'com']);
+  /* مزايا كل نوع (مطبّقة فعلياً: التطبيق يرسمها في الدردشة العامة والخاصة ولوحة الشرف والملف الشخصي) */
+  const PERKS_KIND = {
+    frame: ['يظهر للجميع في الدردشة العامة والخاصة', 'يظهر في لوحة الشرف', 'يظهر في ملفك الشخصي'],
+    bubble: ['تُستخدم في الدردشة العامة والخاصة', 'تظهر لكل من يرى رسائلك'],
+    title: ['يظهر بجانب اسمك في الدردشة ولوحة الشرف والملف الشخصي'],
+    code: ['كود تفعيل اشتراك PRO مجاني', 'يُستلم مرة واحدة لكل حساب', 'يفعّل قسماً واحداً: الإنكليزية أو العلوم']
   };
   const item = id => cat.find(x => x.id === id);
   const equipped = it => me && me[it.kind] === it.id;
-  const stateOf = it => me.level < it.min_level ? 'lock' : it.kind === 'code' ? (claims[it.id] ? 'eq' : 'open') : equipped(it) ? 'eq' : 'open';
+  const stateOf = it => me.level < it.min_level ? 'lock' : (it.track === 'pro' && !isPro) ? 'pro' : it.kind === 'code' ? (claims[it.id] ? 'eq' : 'open') : equipped(it) ? 'eq' : 'open';
+  const FR = x => `rw-fav fr-${esc(x)}`;
   const iconOf = it => it.kind === 'bubble' ? `<span class="bubble bb-${esc(it.id)} rw-mini">Aa</span>`
-    : it.kind === 'frame' ? `<span class="rw-fav fr-${esc(it.id)}">ن</span>`
+    : it.kind === 'frame' ? `<span class="${FR(it.id)}">ن</span>`
     : it.kind === 'title' ? `<span class="rw-tico ttl ${esc(it.id)}">🎖️</span>` : '<span class="rw-tico rw-code">🎟️</span>';
   const bigPreview = it => it.kind === 'bubble' ? `<span class="bubble bb-${esc(it.id)} rw-pbub">مرحباً بالجميع 👋</span>`
-    : it.kind === 'frame' ? `<span class="rw-fav rw-fav-lg fr-${esc(it.id)}">ن</span>`
+    : it.kind === 'frame' ? `<span class="${FR(it.id)} rw-fav-lg">ن</span>`
     : it.kind === 'title' ? `<em class="ttl ${esc(it.id)} rw-ttl-lg">${esc(it.name)}</em>` : '<span class="rw-code-lg">🎟️</span>';
-  /* المكافآت التي تنتظر الاستلام: أول عنصر مفتوح من كل نوع لم تفعّل منه شيئاً، وكود PRO غير المستلم */
+  const pickBest = k => cat.filter(x => x.kind === k && stateOf(x) !== 'lock' && stateOf(x) !== 'pro').pop();
   function toClaim() {
     const out = [];
-    ['title', 'bubble', 'frame'].forEach(k => { if (!me[k]) { const it = cat.filter(x => x.kind === k && me.level >= x.min_level).pop(); if (it) out.push(it); } });
-    const cp = item('c_pro'); if (cp && me.level >= cp.min_level && !claims[cp.id] && !isPro) out.push(cp);
+    ['title', 'bubble', 'frame'].forEach(k => { if (!me[k]) { const it = pickBest(k); if (it) out.push(it); } });
+    const cp = item('c_pro'); if (cp && me.level >= cp.min_level && !claims[cp.id]) out.push(cp);
     return out;
   }
   function card(it) {
-    const st = stateOf(it), r = rarityOf(it.min_level);
-    const pill = st === 'lock' ? `<span class="rw-pill lock">🔒 المستوى ${it.min_level}</span>`
-      : st === 'eq' ? `<span class="rw-pill done">✅ ${it.kind === 'code' ? 'مستلمة' : 'مفعّلة'}</span>`
-      : (it.kind === 'code' && isPro) ? '<span class="rw-pill lock">لديك PRO</span>'
-      : `<button type="button" class="rw-pill go" data-act="${it.kind === 'code' ? 'claim' : 'equip'}" data-id="${esc(it.id)}">${it.kind === 'code' ? '🎁 استلام' : 'تفعيل'}</button>`;
-    return `<div class="rw-card ${st} ${it.track === 'gold' ? 'gold' : ''}" role="button" tabindex="0" data-open="${esc(it.id)}" aria-label="${esc(it.name)}"><span class="rw-rar ${r[1]}">${r[0]}</span><span class="rw-ico">${iconOf(it)}</span><b class="rw-tn">${esc(it.name)}</b><small class="rw-cl">المستوى ${it.min_level}</small>${pill}</div>`;
+    const st = stateOf(it), r = rarOf(it);
+    const pill = st === 'lock' ? `<span class="rw-pill lock">🔒 م${it.min_level}</span>`
+      : st === 'pro' ? '<span class="rw-pill pro">👑 PRO</span>'
+      : st === 'eq' ? '<span class="rw-pill done">✓ ' + (it.kind === 'code' ? 'مستلم' : 'مفعّل') + '</span>'
+      : `<button type="button" class="rw-pill go" data-act="${it.kind === 'code' ? 'claim' : 'equip'}" data-id="${esc(it.id)}">${it.kind === 'code' ? 'استلام' : 'تفعيل'}</button>`;
+    return `<div class="rw-it ${st}" role="button" tabindex="0" data-open="${esc(it.id)}" aria-label="${esc(it.name)}"><i class="rw-rb ${r[1]}"></i><span class="rw-ico">${iconOf(it)}</span><b class="rw-tn">${esc(it.name)}</b>${pill}</div>`;
+  }
+  function gridHTML() {
+    const cols = levels.slice(0, shown), nextLv = levels.find(l => l > me.level);
+    let h = `<div class="rw-bg b1" style="grid-row:1;grid-column:1/-1"></div><div class="rw-bg b3" style="grid-row:3;grid-column:1/-1"></div>
+      <div class="rw-lane l1" style="grid-row:1;grid-column:1"><b>👑 نبض PRO</b><small>${isPro ? 'مفعّل ✓' : '🔒 للمشتركين'}</small></div>
+      <div class="rw-lane l2" style="grid-row:2;grid-column:1"><small>المستوى</small></div>
+      <div class="rw-lane l3" style="grid-row:3;grid-column:1"><b>🎁 المجاني</b><small>حسب المستوى</small></div>`;
+    cols.forEach((l, i) => {
+      const c = i + 2, on = me.level >= l, its = cat.filter(x => x.min_level === l);
+      h += `<div class="rw-cell" style="grid-row:1;grid-column:${c}">${its.filter(x => x.track === 'pro').map(card).join('')}</div>`
+        + `<div class="rw-mid ${on ? 'on' : ''} ${l === nextLv ? 'nx' : ''}" style="grid-row:2;grid-column:${c}"><b class="rw-node">${l}</b></div>`
+        + `<div class="rw-cell" style="grid-row:3;grid-column:${c}">${its.filter(x => x.track !== 'pro').map(card).join('')}</div>`;
+    });
+    return h;
+  }
+  const colN = l => Math.max(1, cat.filter(x => x.min_level === l && x.track === 'pro').length, cat.filter(x => x.min_level === l && x.track !== 'pro').length);
+  function paintGrid(strip) {
+    const g = $('.rw-grid', strip), keep = strip.scrollLeft;
+    g.style.gridTemplateColumns = '84px ' + levels.slice(0, shown).map(l => (colN(l) * 84 + 8) + 'px').join(' '); g.innerHTML = gridHTML(); strip.scrollLeft = keep;
+  }
+  function more(strip) {
+    const remain = strip.scrollWidth - strip.clientWidth - Math.abs(strip.scrollLeft);
+    if (remain < 280 && shown < levels.length) { shown = Math.min(levels.length, shown + 5); paintGrid(strip); }
   }
   function toast(msg, bad) {
     if (!ov) return; let t = $('.rw-toast', ov); if (!t) { t = document.createElement('div'); t.className = 'rw-toast'; ov.appendChild(t); }
     t.textContent = msg; t.className = 'rw-toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800);
   }
   async function load() {
-    const [a, b, k, pr] = await Promise.all([c().rpc('rewards_catalog'), c().rpc('rewards_my'), c().rpc('rewards_my_claims').then(r => r, () => ({ data: [] })), c().rpc('pro_status').then(r => r, () => ({ data: false }))]);
+    const [a, b, k, pr] = await Promise.all([c().rpc('rewards_catalog'), c().rpc('rewards_my'), c().rpc('rewards_my_claims').then(r => r, () => ({ data: [] })), c().rpc('rewards_is_pro').then(r => r, () => ({ data: false }))]);
     cat = (a.data || []).slice().sort((x, y) => x.min_level - y.min_level || x.sort - y.sort);
     const m = Array.isArray(b.data) ? b.data[0] : b.data; me = m || { total: 0, level: 1 };
     claims = {}; (k && k.data || []).forEach(r => { claims[r.reward_id] = r; }); isPro = !!(pr && pr.data === true);
+    levels = [...new Set(cat.map(x => x.min_level))].sort((x, y) => x - y);
+    const nx = levels.findIndex(l => l > me.level); shown = Math.min(levels.length, Math.max(8, (nx < 0 ? levels.length : nx) + 5));
+    const pa = document.getElementById('profileAvatar'), pn = document.getElementById('profileName');
+    if (pa) who.av = pa.innerHTML || 'ن'; if (pn) { const cl = pn.cloneNode(true); cl.querySelectorAll('[data-ttl]').forEach(x => x.remove()); who.name = cl.textContent.trim() || 'الطالب'; }
   }
-  function draw() {
-    const body = $('.rw-body', ov), keep = body.scrollTop;
-    const lv = me.level, tot = me.total, lo = needFor(lv), hi = needFor(lv + 1), pct = Math.min(100, Math.max(0, ((tot - lo) / (hi - lo)) * 100));
-    const nxt = cat.find(x => x.min_level > lv), pend = toClaim();
-    const list = cat.filter(x => (x.track === 'gold') === (track === 'gold')), maxL = list.reduce((m, x) => Math.max(m, x.min_level), 1);
-    let bands = '';
-    for (let st = 1; st <= maxL; st += BAND) {
-      const en = st + BAND - 1, its = list.filter(x => x.min_level >= st && x.min_level <= en); if (!its.length) continue;
-      const f = Math.min(100, Math.max(0, ((lv - st + 1) / BAND) * 100));
-      bands += `<div class="rw-band"><div class="rw-scroll">${its.map(card).join('')}</div><div class="rw-line"><b class="rw-dot ${lv >= st ? 'on' : ''}">${st}</b><span class="rw-ln"><i style="width:${f}%"></i></span><b class="rw-dot ${lv >= en ? 'on' : ''}">${en}</b></div></div>`;
-    }
-    body.innerHTML = `<section class="rw-panel"><div class="rw-head"><b class="rw-lvl">المستوى ${lv}</b><span class="rw-pts">${tot.toLocaleString('en-US')} نقطة</span><span class="rw-tag">${esc(tierOf(lv))}</span></div>
-      <div class="rw-acts"><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button></div>
-      <div class="rw-prog"><b class="rw-pn on">${lv}</b><span class="rw-bar"><i style="width:${pct}%"></i></span><b class="rw-pn">${lv + 1}</b></div>
-      <p class="rw-rem">باقي ${Math.max(0, hi - tot).toLocaleString('en-US')} نقطة للمستوى ${lv + 1} • ${nxt ? `التالية: ${esc(nxt.name)} (م${nxt.min_level})` : 'أنت في أعلى رتبة 👑'}</p>
-      <div class="rw-tabs"><button type="button" class="${track === 'free' ? 'on' : ''}" data-tab="free">المسار الأساسي</button><button type="button" class="gold ${track === 'gold' ? 'on' : ''}" data-tab="gold">👑 مكافآت النخبة</button><span class="rw-hint">اسحب لاستعراض المستويات ←</span></div>
-      ${bands || '<div class="rw-next">لا توجد مكافآت في هذا المسار بعد.</div>'}</section>`;
-    body.scrollTop = keep;
+  function draw(first) {
+    const body = $('.rw-body', ov), old = $('.rw-strip', ov), keepX = old ? old.scrollLeft : 0, keepY = body.scrollTop;
+    const lv = me.level, tot = me.total, lo = needFor(lv), hi = needFor(lv + 1), pct = Math.min(100, Math.max(0, ((tot - lo) / (hi - lo)) * 100)), pend = toClaim();
+    const ttl = me.title && item(me.title) ? `<em class="ttl ${esc(me.title)}">${esc(item(me.title).name)}</em>` : '';
+    body.innerHTML = `<section class="rw-me"><span class="rw-fav rw-fav-xl ${me.frame ? 'fr-' + esc(me.frame) : ''}">${who.av}</span>
+      <div class="rw-me-in"><b class="rw-nm">${esc(who.name)}${ttl}</b><div class="rw-lvrow"><i class="rw-lvb">المستوى ${lv}</i><small>${esc(tierOf(lv))}</small></div>
+      <div class="rw-bar"><i style="width:${pct}%"></i></div><small class="rw-rem">${tot.toLocaleString('en-US')} نقطة · باقي ${Math.max(0, hi - tot).toLocaleString('en-US')} نقطة للمستوى ${lv + 1}</small></div></section>
+      <div class="rw-bar2"><button type="button" class="rw-all" data-all ${pend.length ? '' : 'disabled'}>استلام الكل <i>${pend.length}</i></button><span class="rw-hint">اسحب الشريط لاستعراض المستويات ←</span></div>
+      ${isPro ? '' : '<div class="rw-note">👑 المسار العلوي لمشتركي <b>نبض PRO</b> · كود اشتراك مجاني عند المستوى 20</div>'}
+      <div class="rw-strip" tabindex="-1"><div class="rw-grid"></div></div>`;
+    const strip = $('.rw-strip', body); paintGrid(strip);
+    if (first) { const t = $('.rw-mid.nx', strip) || [...strip.querySelectorAll('.rw-mid.on')].pop(); if (t) t.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    else { strip.scrollLeft = keepX; body.scrollTop = keepY; }
     if (sheetId) drawSheet();
   }
   function drawSheet() {
     const it = item(sheetId); if (!it) return closeSheet();
-    const st = stateOf(it), lv = me.level, cl = claims[it.id], perks = PERKS[it.id] || [];
+    const st = stateOf(it), lv = me.level, cl = claims[it.id], perks = PERKS_KIND[it.kind] || [], r = rarOf(it);
     let act = '', extra = '';
     if (st === 'lock') act = `<button type="button" class="rw-btn big" disabled>🔒 يُفتح عند المستوى ${it.min_level}</button>`;
+    else if (st === 'pro') act = '<button type="button" class="rw-btn big" disabled>👑 لمشتركي نبض PRO فقط</button><a class="rw-link" href="english.html">كيف أشترك في PRO؟</a>';
     else if (it.kind === 'code') {
-      if (cl) { extra = `<div class="rw-codebox" dir="ltr"><b>${esc(cl.code)}</b><button type="button" data-copy="${esc(cl.code)}">نسخ</button></div>`; act = cl.redeemed ? '<button type="button" class="rw-btn big on" disabled>✓ تم تفعيل الاشتراك</button>' : `<button type="button" class="rw-btn big" data-redeem="${esc(cl.code)}">تفعيل الاشتراك الآن</button>`; }
-      else if (isPro) act = '<button type="button" class="rw-btn big" disabled>حسابك مشترك بـ PRO بالفعل</button>';
-      else act = '<button type="button" class="rw-btn big" data-claim="' + esc(it.id) + '">🎁 استلام الكود</button>';
+      if (cl) {
+        extra = `<div class="rw-codebox" dir="ltr"><b>${esc(cl.code)}</b><button type="button" data-copy="${esc(cl.code)}">نسخ</button></div>`;
+        act = cl.redeemed ? '<button type="button" class="rw-btn big on" disabled>✓ تم تفعيل الاشتراك</button>' : `<div class="rw-two"><button type="button" class="rw-btn" data-redeem="${esc(cl.code)}" data-prod="english">فعّله للإنكليزية</button><button type="button" class="rw-btn" data-redeem="${esc(cl.code)}" data-prod="science">فعّله للعلوم</button></div>`;
+      } else act = `<button type="button" class="rw-btn big" data-claim="${esc(it.id)}">🎁 استلام الكود</button>`;
     } else act = `<button type="button" class="rw-btn big ${st === 'eq' ? 'on' : ''}" data-equip="${esc(it.id)}">${st === 'eq' ? '✓ مفعّل (اضغط للإلغاء)' : 'تفعيل'}</button>`;
-    const need = `<div class="rw-req ${lv >= it.min_level ? 'ok' : ''}">${lv >= it.min_level ? '✓ مفتوحة' : '🔒'} · المستوى ${it.min_level} (${needFor(it.min_level)} نقطة) · ${it.track === 'gold' ? 'مكافآت النخبة' : 'المسار الأساسي'}</div>`;
-    sh.innerHTML = `<div class="rw-sh"><button type="button" class="rw-sh-x" data-close-sheet aria-label="إغلاق">✕</button><div class="rw-sh-pv">${bigPreview(it)}</div><h3>${esc(it.name)}</h3><small>${KIND[it.kind] || ''}</small><p>${esc(it.descr || '')}</p>${perks.length ? `<ul class="rw-perks">${perks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${need}${extra}${act}</div>`;
+    const need = `<div class="rw-req ${lv >= it.min_level ? 'ok' : ''}">${lv >= it.min_level ? '✓ مفتوحة' : '🔒'} · المستوى ${it.min_level} (${needFor(it.min_level)} نقطة) · ${it.track === 'pro' ? '👑 مسار نبض PRO' : 'المسار المجاني'}</div>`;
+    sh.innerHTML = `<div class="rw-sh"><button type="button" class="rw-sh-x" data-close-sheet aria-label="إغلاق">✕</button><div class="rw-sh-pv">${bigPreview(it)}</div><h3>${esc(it.name)}</h3><small><span class="rw-rar ${r[1]}">${r[0]}</span> ${KIND[it.kind] || ''}</small><p>${esc(it.descr || '')}</p>${perks.length ? `<ul class="rw-perks">${perks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${need}${extra}${act}</div>`;
     sh.hidden = false;
   }
   function openSheet(id) { sheetId = id; drawSheet(); }
   function closeSheet() { sheetId = null; if (sh) { sh.hidden = true; sh.innerHTML = ''; } }
   const play = n => { try { window.nabdSound && window.nabdSound.play(n); } catch { /* */ } };
+  const errMsg = e => { const m = String(e && e.message); return /pro_required/.test(m) ? 'هذه المكافأة لمشتركي نبض PRO فقط.' : /locked/.test(m) ? 'هذه المكافأة ما زالت مقفلة.' : 'تعذر التفعيل، حاول لاحقاً.'; };
   async function equip(it) {
     const on = equipped(it);
     const { error } = await c().rpc('rewards_equip', { p_kind: it.kind, p_id: on ? null : it.id }); if (error) throw error;
@@ -136,10 +161,10 @@
   }
   async function claim(id, quiet) {
     try { const { data, error } = await c().rpc('rewards_claim_code', { p_id: id }); if (error) throw error; claims[id] = { reward_id: id, code: data, redeemed: false }; if (!quiet) { play('success'); toast('تم استلام الكود 🎉'); } return true; }
-    catch (e) { const m = String(e && e.message); if (/already_pro/.test(m)) isPro = true; if (!quiet) { play('error'); toast(/already_pro/.test(m) ? 'حسابك مشترك بـ PRO بالفعل، لا حاجة للكود.' : /locked/.test(m) ? 'هذه المكافأة ما زالت مقفلة.' : 'تعذر استلام الكود، حاول لاحقاً.', true); } return false; }
+    catch (e) { const m = String(e && e.message); if (!quiet) { play('error'); toast(/already_pro/.test(m) ? 'حسابك مشترك بـ PRO في القسمين، لا حاجة للكود.' : errMsg(e), true); } return false; }
   }
-  async function redeem(code) {
-    try { const { error } = await c().rpc('pro_redeem', { p_code: code }); if (error) throw error; isPro = true; Object.values(claims).forEach(x => { if (x.code === code) x.redeemed = true; }); play('success'); toast('تم تفعيل اشتراك PRO 🎉'); }
+  async function redeem(code, prod) {
+    try { const { error } = await c().rpc('pro_redeem', { p_code: code, p_product: prod }); if (error) throw error; isPro = true; Object.values(claims).forEach(x => { if (x.code === code) x.redeemed = true; }); play('success'); toast('تم تفعيل اشتراك PRO 🎉'); }
     catch (e) { play('error'); toast(/invalid_code/.test(String(e && e.message)) ? 'الكود غير صالح أو مستخدم سابقاً.' : 'تعذر التفعيل، حاول لاحقاً.', true); }
   }
   async function claimAll() {
@@ -153,11 +178,11 @@
       ov = document.createElement('div'); ov.className = 'rw-ov'; ov.hidden = true;
       ov.innerHTML = '<div class="rw-top"><b>🏆 مكافآت المستويات</b><button class="rw-x" type="button" aria-label="إغلاق">✕</button></div><div class="rw-body"></div><div class="rw-shbg" hidden></div>';
       document.body.appendChild(ov); sh = $('.rw-shbg', ov);
+      ov.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('rw-strip')) more(e.target); }, true);
       ov.addEventListener('click', async e => {
         const T = x => e.target.closest(x);
         if (T('.rw-x')) { closeSheet(); ov.hidden = true; document.body.style.overflow = ''; return; }
         if (T('[data-close-sheet]') || (e.target === sh)) { closeSheet(); return; }
-        const tb = T('[data-tab]'); if (tb) { track = tb.dataset.tab; draw(); return; }
         const cp = T('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); toast('تم نسخ الكود'); } catch { toast('انسخ الكود يدوياً', true); } return; }
         const pill = T('[data-act]'), o = T('[data-open]');
         if (!pill && !T('[data-all]') && !T('[data-equip]') && !T('[data-claim]') && !T('[data-redeem]')) { if (o) openSheet(o.dataset.open); return; }
@@ -165,17 +190,17 @@
         busy = true;
         try {
           if (T('[data-all]')) await claimAll();
-          else if (pill) { const it = item(pill.dataset.id); if (pill.dataset.act === 'claim') await claim(it.id); else { try { await equip(it); play('success'); refreshMine(); } catch { play('error'); toast('تعذر التفعيل، حاول لاحقاً.', true); } } }
-          else if (T('[data-equip]')) { const it = item(T('[data-equip]').dataset.equip); try { await equip(it); play('success'); refreshMine(); } catch { play('error'); toast('تعذر تغيير المكافأة، حاول لاحقاً.', true); } }
+          else if (pill) { const it = item(pill.dataset.id); if (pill.dataset.act === 'claim') await claim(it.id); else { try { await equip(it); play('success'); refreshMine(); } catch (er) { play('error'); toast(errMsg(er), true); } } }
+          else if (T('[data-equip]')) { const it = item(T('[data-equip]').dataset.equip); try { await equip(it); play('success'); refreshMine(); } catch (er) { play('error'); toast(errMsg(er), true); } }
           else if (T('[data-claim]')) await claim(T('[data-claim]').dataset.claim);
-          else if (T('[data-redeem]')) await redeem(T('[data-redeem]').dataset.redeem);
+          else if (T('[data-redeem]')) await redeem(T('[data-redeem]').dataset.redeem, T('[data-redeem]').dataset.prod);
         } finally { busy = false; }
         draw();
       });
-      ov.addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('.rw-card'); if (o && (e.key === 'Enter' || e.key === ' ') && e.target === o) { e.preventDefault(); openSheet(o.dataset.open); } });
+      ov.addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('.rw-it'); if (o && (e.key === 'Enter' || e.key === ' ') && e.target === o) { e.preventDefault(); openSheet(o.dataset.open); } });
     }
     ov.hidden = false; document.body.style.overflow = 'hidden'; closeSheet(); $('.rw-body', ov).innerHTML = '<div class="rw-next">جارٍ التحميل…</div>';
-    try { await load(); draw(); } catch { $('.rw-body', ov).innerHTML = '<div class="rw-next">تعذر تحميل المكافآت. سجّل الدخول وحاول لاحقاً.</div>'; }
+    try { await load(); draw(true); } catch { $('.rw-body', ov).innerHTML = '<div class="rw-next">تعذر تحميل المكافآت. سجّل الدخول وحاول لاحقاً.</div>'; }
   }
   function refreshMine() { cache.delete(myId); const n = document.getElementById('profileName'); if (n) n.querySelectorAll('[data-ttl]').forEach(x => x.remove()); schedule(); }
   window.nabdRewards = { open };
