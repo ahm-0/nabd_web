@@ -110,7 +110,6 @@ input,textarea{font:inherit;color:inherit}
 .row.mine{align-self:flex-start}
 .row.other{align-self:flex-end;flex-direction:row-reverse}
 .row .av-col{width:34px;flex:none}
-.row.mine .av-col{display:none}
 .bubble{position:relative;max-width:min(78vw,520px);padding:6px 10px 5px;border-radius:16px;word-break:break-word;overflow-wrap:anywhere;box-shadow:0 1px 1.5px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .row.new .bubble{animation:pop .16s ease-out}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}

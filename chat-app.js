@@ -195,7 +195,7 @@
   }
   function avatarHTML(id, name, size = '') {
     const thumb = S.thumbs[id];
-    if (!thumb && S.profiles.get(id)?.has) needAvatar(id);
+    if (!thumb && (S.profiles.get(id)?.has || id === S.uid)) needAvatar(id);
     return `<span class="av ${size}" data-av="${esc(id)}" style="--h:${hueOf(id)}">${thumb ? `<img src="${thumb}" alt="" decoding="async">` : esc(initials(name))}</span>`;
   }
   const brandAvatar = (size = '') => `<span class="av brand ${size}"><img src="assets/nabd-logo.jpg" alt="" width="50" height="50"></span>`;
@@ -323,7 +323,7 @@
     const staff = pub && (mine ? S.me.mod : S.profiles.get(m.sid)?.mod);
     if (shotOf(m.body)) return mine ? '' : `<div class="sys-note" data-id="${esc(m.id)}">📸 ${mine ? 'تم تسجيل لقطة شاشة لصورة المرة الواحدة' : `${esc(nameOf(m.sid))} أخذ لقطة شاشة لصورتك`}</div>`;
     let h = `<div class="row ${mine ? 'mine' : 'other'} ${staff ? 'staff' : ''} ${first ? 'first' : ''} ${isNew ? 'new' : ''}" data-id="${esc(m.id)}" data-sid="${esc(m.sid)}" style="--h:${hueOf(m.sid)}">`;
-    if (pub && !mine) h += `<div class="av-col">${last ? `<button type="button" data-profile="${esc(m.sid)}" aria-label="الملف">${avatarHTML(m.sid, nameOf(m.sid), 'sm')}</button>` : ''}</div>`;
+    h += `<div class="av-col">${last ? `<button type="button" data-profile="${esc(m.sid)}" aria-label="الملف">${avatarHTML(m.sid, nameOf(m.sid), 'sm')}</button>` : ''}</div>`;
     h += '<div class="bubble">';
     if (staff && (mine || !first)) h += '<div class="staff-tag"><i>✦</i> مشرف</div>';
     if (pub && !mine && first) { const p = S.profiles.get(m.sid); h += `<div class="who-name" data-profile="${esc(m.sid)}">${esc(nameOf(m.sid))}${badgeHTML(p)}${staff ? '<span class="staff-tag inline"><i>✦</i> مشرف</span>' : ''}</div>`; }

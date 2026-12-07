@@ -17,26 +17,42 @@
     need.forEach(i => pending.delete(i));
   }
   const chip = r => r && r.title ? `<em class="ttl ${esc(r.title)}" data-ttl>${esc(r.title_name || '')}</em>` : '';
-  function paint() {
-    const ids = new Set(), mark = (el, id) => { if (id) ids.add(id); return id; };
+  /* يضبط فئة واحدة بالبادئة المطلوبة فقط إن تغيّرت (لا حذف/إضافة بلا داعٍ حتى لا يحدث وميض) */
+  const apply = (node, cls, pre) => {
+    if (!node) return; const want = cls ? pre + cls : '', cur = [...node.classList].filter(x => x.startsWith(pre));
+    if (cur.length === (want ? 1 : 0) && (!want || cur[0] === want)) return;
+    cur.forEach(x => node.classList.remove(x)); if (want) node.classList.add(want);
+  };
+  /* الفقاعات المتحركة: نثبّت طور الحركة على الساعة حتى لا تعود من البداية كلما أُعيد رسم الرسالة */
+  const PERIOD = { b_aurora: 6, b_royal: 3.4 };
+  const phase = (bub, id) => { if (!bub) return; const t = PERIOD[id]; if (t) bub.style.setProperty('--bd', '-' + ((Date.now() / 1000) % t).toFixed(2) + 's'); else bub.style.removeProperty('--bd'); };
+  const collect = () => {
     const items = [];
     document.querySelectorAll('.av[data-av]').forEach(el => items.push(['av', el, el.dataset.av]));
     document.querySelectorAll('.row[data-sid]').forEach(el => items.push(['row', el, el.dataset.sid]));
     document.querySelectorAll('.pt-row[data-uid],.pt-pod[data-uid]').forEach(el => items.push(['pt', el, el.dataset.uid]));
     if (myId) { const pa = document.getElementById('profileAvatar'); if (pa) items.push(['me', pa, myId]); }
-    items.forEach(([, , id]) => mark(0, id));
-    fetchFor([...ids]).then(() => {
-      items.forEach(([k, el, id]) => {
-        const r = cache.get(id); if (!r) return;
-        const apply = (node, cls, pre) => { if (!node) return; [...node.classList].filter(x => x.startsWith(pre)).forEach(x => node.classList.remove(x)); if (cls) node.classList.add(pre + cls); };
-        if (k === 'av') apply(el, r.frame, 'fr-');
-        else if (k === 'row') { apply($('.bubble', el), r.bubble, 'bb-'); const w = $('.who-name', el); if (w && !w.querySelector('[data-ttl]') && r.title) w.insertAdjacentHTML('beforeend', chip(r)); }
-        else if (k === 'pt') { apply($('.pt-av', el), r.frame, 'fr-'); const b = $('.nm b', el); if (b && !b.querySelector('[data-ttl]') && r.title) b.insertAdjacentHTML('beforeend', chip(r)); }
-        else if (k === 'me') { apply(el, r.frame, 'fr-'); const n = document.getElementById('profileName'); if (n && !n.querySelector('[data-ttl]') && r.title) n.insertAdjacentHTML('beforeend', chip(r)); }
-      });
-    });
+    return items;
+  };
+  function decorate(k, el, r) {
+    if (k === 'av') apply(el, r.frame, 'fr-');
+    else if (k === 'row') { const bub = $('.bubble', el); apply(bub, r.bubble, 'bb-'); phase(bub, r.bubble); const w = $('.who-name', el); if (w && !w.querySelector('[data-ttl]') && r.title) w.insertAdjacentHTML('beforeend', chip(r)); }
+    else if (k === 'pt') { apply($('.pt-av', el), r.frame, 'fr-'); const b = $('.nm b', el); if (b && !b.querySelector('[data-ttl]') && r.title) b.insertAdjacentHTML('beforeend', chip(r)); }
+    else if (k === 'me') {
+      /* صورة الملف قد تكون <img> (لا يقبل رسم إطار فوقه)، لذلك نضع الإطار على الحلقة المحيطة بها */
+      const host = el.closest('.pf-ring') || el; if (host !== el) apply(el, null, 'fr-');
+      apply(host, r.frame, 'fr-');
+      const n = document.getElementById('profileName'); if (n && !n.querySelector('[data-ttl]') && r.title) n.insertAdjacentHTML('beforeend', chip(r));
+    }
   }
-  const schedule = () => { clearTimeout(timer); timer = setTimeout(paint, 160); };
+  /* تمريرة فورية من الذاكرة المؤقتة: تُنفَّذ قبل أن يرسم المتصفح الإطار التالي فلا يظهر العنصر بلا تنسيقه لحظةً */
+  function paintNow() {
+    const miss = new Set();
+    collect().forEach(([k, el, id]) => { const r = cache.get(id); if (r) decorate(k, el, r); else if (!cache.has(id) && id) miss.add(id); });
+    return miss;
+  }
+  function paint() { const miss = paintNow(); if (miss.size) fetchFor([...miss]).then(paintNow); }
+  const schedule = () => { paintNow(); clearTimeout(timer); timer = setTimeout(paint, 160); };
   async function init() {
     try { const { data } = await c().auth.getSession(); myId = data && data.session && data.session.user.id; } catch { /* تجاهل */ }
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
@@ -117,7 +133,7 @@
     levels = [...new Set(cat.map(x => x.min_level))].sort((x, y) => x - y);
     const nx = levels.findIndex(l => l > me.level); shown = Math.min(levels.length, Math.max(8, (nx < 0 ? levels.length : nx) + 5));
     const pa = document.getElementById('profileAvatar'), pn = document.getElementById('profileName');
-    if (pa) who.av = pa.innerHTML || 'ن'; if (pn) { const cl = pn.cloneNode(true); cl.querySelectorAll('[data-ttl]').forEach(x => x.remove()); who.name = cl.textContent.trim() || 'الطالب'; }
+    if (pa) who.av = pa.tagName === 'IMG' ? `<img src="${esc(pa.currentSrc || pa.src)}" alt="">` : (pa.innerHTML || 'ن'); if (pn) { const cl = pn.cloneNode(true); cl.querySelectorAll('[data-ttl]').forEach(x => x.remove()); who.name = cl.textContent.trim() || 'الطالب'; }
   }
   function draw(first) {
     const body = $('.rw-body', ov), old = $('.rw-strip', ov), keepX = old ? old.scrollLeft : 0, keepY = body.scrollTop;
@@ -154,10 +170,14 @@
   function closeSheet() { sheetId = null; if (sh) { sh.hidden = true; sh.innerHTML = ''; } }
   const play = n => { try { window.nabdSound && window.nabdSound.play(n); } catch { /* */ } };
   const errMsg = e => { const m = String(e && e.message); return /pro_required/.test(m) ? 'هذه المكافأة لمشتركي نبض PRO فقط.' : /locked/.test(m) ? 'هذه المكافأة ما زالت مقفلة.' : 'تعذر التفعيل، حاول لاحقاً.'; };
+  function patchMine(it) {
+    if (!myId) return; const cur = cache.get(myId) || { user_id: myId }, on = me[it.kind] === it.id;
+    const next = { ...cur }; next[it.kind] = on ? it.id : null; if (it.kind === 'title') next.title_name = on ? it.name : null; cache.set(myId, next);
+  }
   async function equip(it) {
     const on = equipped(it);
     const { error } = await c().rpc('rewards_equip', { p_kind: it.kind, p_id: on ? null : it.id }); if (error) throw error;
-    me[it.kind] = on ? null : it.id; cache.delete(myId);
+    me[it.kind] = on ? null : it.id; patchMine(it);
   }
   async function claim(id, quiet) {
     try { const { data, error } = await c().rpc('rewards_claim_code', { p_id: id }); if (error) throw error; claims[id] = { reward_id: id, code: data, redeemed: false }; if (!quiet) { play('success'); toast('تم استلام الكود 🎉'); } return true; }
@@ -202,7 +222,7 @@
     ov.hidden = false; document.body.style.overflow = 'hidden'; closeSheet(); $('.rw-body', ov).innerHTML = '<div class="rw-next">جارٍ التحميل…</div>';
     try { await load(); draw(true); } catch { $('.rw-body', ov).innerHTML = '<div class="rw-next">تعذر تحميل المكافآت. سجّل الدخول وحاول لاحقاً.</div>'; }
   }
-  function refreshMine() { cache.delete(myId); const n = document.getElementById('profileName'); if (n) n.querySelectorAll('[data-ttl]').forEach(x => x.remove()); schedule(); }
+  function refreshMine() { const n = document.getElementById('profileName'); if (n) n.querySelectorAll('[data-ttl]').forEach(x => x.remove()); schedule(); }
   window.nabdRewards = { open };
 
   /* ---------- ربط شريط المستوى في الملف الشخصي ---------- */
