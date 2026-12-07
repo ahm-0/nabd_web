@@ -177,3 +177,32 @@ body::before{opacity:.14!important}
 html[data-theme="light"] body::before{opacity:.2!important}
 body[data-page="chat"] .list-pane::before{opacity:.86!important}
 body[data-page="chat"] .msgs-wrap::before{opacity:.13!important}
+
+/* الإشعارات: بطاقات بعرض كامل بلا حواف أو فراغات جانبية */
+body[data-page="notifications"] .app,body[data-page="notifications"] .layout,body[data-page="notifications"] .main-content,body[data-page="notifications"] .notifications-main{padding-inline:0!important;margin-inline:0!important;max-width:none!important}
+body[data-page="notifications"] .social-notifications-feed{margin:0!important;padding:0!important}
+body[data-page="notifications"] .notifications-list{display:grid!important;gap:2px!important;padding:0!important;margin:0!important}
+body[data-page="notifications"] .notification-card{width:100%!important;box-sizing:border-box;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:14px 16px!important;background:var(--surface)!important}
+body[data-page="notifications"] .notification-card.is-unread{background:rgba(217,189,126,.12)!important}
+body[data-page="notifications"] .notifications-topbar{padding-inline:14px!important}
+
+/* PRO (رسمات العلوم + الإنكليزية): تقصير القسم وتقليل الفراغات */
+.s2-pro,.s2-pw,#enPro{gap:8px!important}
+.s2-pw{display:grid;gap:8px}
+.s2-pw .pro-hero{padding:14px 12px!important;border-radius:18px}
+.s2-pw .pro-crown{font-size:34px!important;line-height:1}
+.s2-pw .pro-hero h2{margin:4px 0 2px!important;font-size:18px}.s2-pw .pro-hero p{font-size:12.5px}
+.s2-pw .pw-chips{margin-top:8px!important}.s2-pw .pw-chips span{padding:4px 9px!important;font-size:12px!important}
+.s2-pw .pw-card{padding:12px 12px!important;border-radius:16px!important}
+.s2-pw .pw-card h3{margin:0 0 6px!important;font-size:15px!important}.s2-pw .pw-sub{margin:0 0 8px!important;font-size:12.5px!important}
+.s2-pw .pw-r{padding:6px 4px!important;font-size:12.5px!important}
+.s2-pw .pw-steps li{padding-bottom:8px!important;gap:10px!important}.s2-pw .pw-steps p{margin:1px 0 4px!important;font-size:12.5px!important;line-height:1.6!important}
+.s2-pw .pw-n{width:26px!important;height:26px!important;font-size:13px}
+.s2-pw .pro-qr{width:min(170px,60%)!important;margin:6px auto!important;border-radius:12px!important}
+.s2-pw .pro-save{padding:9px!important;font-size:13px!important}.s2-pw .pro-wa{padding:9px!important}
+.s2-pw .pro-num{margin:4px 0 0!important}
+.s2-pw .pw-note p{margin:2px 0 0!important;font-size:12.5px!important;line-height:1.7!important}
+#enPro .pro-box,#enPro .pro-sec{padding:10px 12px!important;margin:0!important}
+#enPro .pro-hero{padding:14px 12px!important}#enPro .pro-crown{font-size:34px!important}
+#enPro .pro-qr{width:min(170px,60%)!important;margin:6px auto!important}
+#enPro .pro-steps{line-height:1.6!important;margin:4px 0 0!important}

@@ -219,7 +219,8 @@
         <a class="pro-wa" href="${wa}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> اطلب كود التفعيل عبر واتساب</a><p dir="ltr" class="pro-num">${esc(PRO.whatsappShow || '')}</p></div>
       ${isPro ? '' : `<div class="pro-box pro-pay"><b>الدفع عبر شام كاش</b><img class="pro-qr" id="proQr" src="shamcash-qr.jpg" alt="باركود حساب شام كاش" width="260" loading="lazy"><button type="button" class="pro-save" id="proSave"><i class="fa-solid fa-download"></i> حفظ الصورة في المعرض</button>
         <b style="margin-top:14px;display:block">خطوات تفعيل تعلّم الإنكليزية PRO</b><ol class="pro-steps"><li>احفظ صورة حساب شام كاش أو خذ لقطة شاشة للباركود أعلاه.</li><li>افتح تطبيق شام كاش وحوّل مبلغ <b>2 دولار</b> عبر الباركود أعلاه.</li><li>تواصل مع المشرف عبر واتساب وشارك إشعار التحويل للحصول على رمز تفعيل PRO.</li><li>أدخل الرمز في الخانة أدناه ثم اضغط «تفعيل».</li></ol></div>`}
-      ${isPro ? '' : `<div class="pro-box"><b>لديك كود تفعيل؟</b><div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p></div>`}`;
+      ${isPro ? '' : `<div class="pro-box"><b>لديك كود تفعيل؟</b><div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p></div>`}
+      <div class="pro-box"><b>ملاحظة</b><p>لكل قسم ميزاته وتفعيله المنفصل: اشتراك PRO هنا يفتح «تعلّم الإنكليزية» فقط، أما «رسمات العلوم» فلها اشتراك PRO مستقل.</p></div>`;
     const go = $('#proGo'); if (go) go.onclick = redeem;
     const sv = $('#proSave'); if (sv) sv.onclick = async () => {
       try { const r = await fetch('shamcash-qr.jpg'), b = await r.blob(), f = new File([b], 'shamcash-nabd.jpg', { type: 'image/jpeg' });
@@ -232,10 +233,10 @@
     if (code.length < 6) { msg.textContent = 'أدخل الكود كاملاً'; msg.className = 'pro-msg bad'; return; }
     if (!c) { msg.textContent = 'تعذر الاتصال، تأكد من الإنترنت وسجّل الدخول'; msg.className = 'pro-msg bad'; return; }
     msg.textContent = 'جارٍ التفعيل…'; msg.className = 'pro-msg';
-    try { const { error } = await c.rpc('pro_redeem', { p_code: code }); if (error) throw error; setPro(true); snd('success'); show('pro'); toast('تم تفعيل PRO 🎉'); }
+    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'english' }); if (error) throw error; setPro(true); snd('success'); show('pro'); toast('تم تفعيل PRO 🎉'); }
     catch (e) { msg.textContent = /invalid_code/.test(String(e && e.message)) ? 'الكود غير صحيح أو مستخدم سابقاً' : /not_authenticated/.test(String(e && e.message)) ? 'سجّل الدخول أولاً' : 'تعذر التفعيل، حاول لاحقاً'; msg.className = 'pro-msg bad'; snd('error'); }
   }
-  (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status'); if (!error && typeof data === 'boolean') { const was = isPro; setPro(data); if (was !== data) show(view, cur); } } catch { /* */ } })();
+  (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status', { p_product: 'english' }); if (!error && typeof data === 'boolean') { const was = isPro; setPro(data); if (was !== data) show(view, cur); } } catch { /* */ } })();
   function show(v, k) {
     view = v; cur = k || cur;
     $('#enHub').hidden = true; $('#enPath').hidden = v !== 'path'; $('#enPro').hidden = v !== 'pro';

@@ -7,8 +7,8 @@
   const fresh = () => ({ done: {} });            // done[id] = نجوم 1..3
   let st = (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.done ? o : fresh(); } catch { return fresh(); } })();
   const FREE = 5;   // أول 5 مراحل مجانية في كل قسم
-  let isPro = false; try { isPro = localStorage.getItem('nabd_en_pro') === '1'; } catch { /* */ }
-  const setPro = v => { isPro = !!v; try { localStorage.setItem('nabd_en_pro', v ? '1' : '0'); } catch { /* */ } };
+  let isPro = false; try { isPro = localStorage.getItem('nabd_sci_pro') === '1'; } catch { /* */ }
+  const setPro = v => { isPro = !!v; try { localStorage.setItem('nabd_sci_pro', v ? '1' : '0'); } catch { /* */ } };
   const PRO = { title: 'نبض التفوق PRO', tagline: 'افتح كل مراحل مخططات العلوم دون حدود', price: '2 دولار', pay: 'شام كاش', whatsapp: '963956783552', whatsappShow: '+963956783552',
     about: [['🎓', 'قسم البكالوريا العلمي', 'يحوي كافة رسمات كتاب العلوم للبكالوريا العلمي: الجهاز العصبي والحواس والغدد الصم والفيروسات والنباتات والتكاثر والجنين، كل رسمة مرحلة تسمّي أجزاءها بنفسك.'], ['🧠', 'تدرّب على الرسمات كما في الامتحان', 'الرسمة تظهر بأرقام فقط، وتكتب اسم كل رقم، مع تلميحات ومحاولات محدودة لتثبّت المعلومة.'], ['📘', 'قسم التاسع', 'سيضاف قريباً ضمن الاشتراك نفسه.']],
 perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في الأقسام التسعة دون قفل'], ['✍️', 'سمِّ الأجزاء بنفسك', 'كتابة الاسم لكل رقم مع تلميح وحل ومحاولات محدودة'], ['⭐', 'نجوم وتقدّم', 'تتبّع تقدّمك لكل مرحلة محفوظ على حسابك'], ['🏆', 'نقاط لوحة الشرف', 'نقاط تُضاف عند إكمال كل رسمة']],
@@ -30,7 +30,7 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
     } catch { /* */ }
   })();
 
-  (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status'); if (!error && typeof data === 'boolean' && data !== isPro) { setPro(data); render(); } } catch { /* */ } })();
+  (async () => { const c = window.nabdSupabase; if (!c) return; try { const { data, error } = await c.rpc('pro_status', { p_product: 'science' }); if (!error && typeof data === 'boolean' && data !== isPro) { setPro(data); render(); } } catch { /* */ } })();
 
   /* مطابقة الأسماء العربية */
   const norm = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^ء-يa-z0-9 ]/gi, ' ').toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 3 && w.startsWith('ال') ? w.slice(2) : w).join(' ');
@@ -62,7 +62,7 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
   function proView() {
     const wa = 'https://wa.me/' + PRO.whatsapp + '?text=' + encodeURIComponent('مرحباً، أريد كود تفعيل PRO لتطبيق نبض التفوق');
     const total = all().length, locked = SECS.reduce((a, x) => a + Math.max(0, x.items.length - FREE), 0), freeN = total - locked;
-    const rows = [['المراحل', `أول ${FREE} من كل قسم (${freeN})`, `كل المراحل (${total})`], ['تسمية الأجزاء والتلميح', true, true], ['النجوم وحفظ التقدّم', true, true], ['نقاط لوحة الشرف', true, true], ['فتح كل الأقسام التسعة', false, true], ['مراحل الإنكليزي كاملة', false, true]];
+    const rows = [['المراحل', `أول ${FREE} من كل قسم (${freeN})`, `كل المراحل (${total})`], ['تسمية الأجزاء والتلميح', true, true], ['النجوم وحفظ التقدّم', true, true], ['نقاط لوحة الشرف', true, true], ['فتح كل الأقسام التسعة', false, true]];
     const cell = v => v === true ? '<i class="pw-yes">✓</i>' : v === false ? '<i class="pw-no">—</i>' : `<span>${esc(v)}</span>`;
     const steps = [
       ['احفظ الباركود', 'احفظ صورة حساب شام كاش أو خذ لقطة شاشة له.', isPro ? '' : '<img class="pro-qr" src="shamcash-qr.jpg" alt="باركود حساب شام كاش" width="240" loading="lazy"><button type="button" class="pro-save" id="proSave"><i class="fa-solid fa-download"></i> حفظ الصورة في المعرض</button>'],
@@ -71,11 +71,10 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
       ['فعّل الكود', 'أدخل الكود في الخانة ثم اضغط «تفعيل».', '<div class="pro-code"><input id="proCode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" placeholder="أدخل الكود هنا" dir="ltr"><button type="button" id="proGo">تفعيل</button></div><p id="proMsg" class="pro-msg"></p>']];
     return `<div class="s2-pw">
       <div class="pro-hero"><div class="pro-crown">👑</div><h2>${esc(PRO.title)}</h2><p>${esc(PRO.tagline)}</p>
-        <div class="pw-chips"><span>💵 ${esc(PRO.price)} · مرة واحدة</span><span>🔓 ${total} مرحلة</span><span>🧠 9 أقسام</span></div>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
+        <div class="pw-chips"><span>💵 ${esc(PRO.price)} · مرة واحدة</span><span>🔓 ${total} مرحلة</span></div>${isPro ? '<span class="pro-on">✓ PRO مفعّل على حسابك</span>' : ''}</div>
       <div class="pw-card"><h3>مجاني أم PRO؟</h3><div class="pw-tbl"><div class="pw-r pw-h"><span></span><b>مجاني</b><b class="g">PRO 👑</b></div>${rows.map(r => `<div class="pw-r"><span>${r[0]}</span>${cell(r[1])}${cell(r[2])}</div>`).join('')}</div></div>
-      <div class="pw-card"><h3>ماذا تحصل عليه؟</h3><div class="pw-perks">${PRO.perks.map(([ic, t, d]) => `<div><span>${ic}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>
       ${isPro ? '' : `<div class="pw-card"><h3>كيف أفعّل PRO؟</h3><p class="pw-sub">الدفع عن طريق <b>${esc(PRO.pay)}</b> · تكلفة التفعيل <b>${esc(PRO.price)}</b> فقط</p><ol class="pw-steps">${steps.map(([t, d, x], i) => `<li><span class="pw-n">${i + 1}</span><div><b>${t}</b><p>${d}</p>${x}</div></li>`).join('')}</ol></div>`}
-      <div class="pw-card pw-note"><b>ملاحظة</b><p>الاشتراك نفسه يفتح مراحل تعلّم الإنكليزية أيضاً، وقسم التاسع سيُضاف إليه فور جاهزيته.</p></div></div>`;
+      <div class="pw-card pw-note"><b>ملاحظة</b><p>لكل قسم ميزاته وتفعيله المنفصل: اشتراك PRO هنا يفتح رسمات العلوم فقط، أما «تعلّم الإنكليزية» فله اشتراك PRO مستقل. وقسم التاسع سيُضاف إلى هذا القسم فور جاهزيته.</p></div></div>`;
   }
   function bindPro() {
     const go = $('#proGo'); if (go) go.onclick = redeem;
@@ -90,7 +89,7 @@ perks: [['🔓', 'كل المراحل مفتوحة', 'كل الرسمات في �
     if (code.length < 6) { msg.textContent = 'أدخل الكود كاملاً'; msg.className = 'pro-msg bad'; return; }
     if (!c) { msg.textContent = 'تعذر الاتصال، تأكد من الإنترنت وسجّل الدخول'; msg.className = 'pro-msg bad'; return; }
     msg.textContent = 'جارٍ التفعيل…'; msg.className = 'pro-msg';
-    try { const { error } = await c.rpc('pro_redeem', { p_code: code }); if (error) throw error; setPro(true); snd('success'); render(); toast('تم تفعيل PRO 🎉'); }
+    try { const { error } = await c.rpc('pro_redeem', { p_code: code, p_product: 'science' }); if (error) throw error; setPro(true); snd('success'); render(); toast('تم تفعيل PRO 🎉'); }
     catch (e) { msg.textContent = /invalid_code/.test(String(e && e.message)) ? 'الكود غير صحيح أو مستخدم سابقاً' : /not_authenticated/.test(String(e && e.message)) ? 'سجّل الدخول أولاً' : 'تعذر التفعيل، حاول لاحقاً'; msg.className = 'pro-msg bad'; snd('error'); }
   }
   function secList() {
