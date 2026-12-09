@@ -5,7 +5,7 @@
   var KEY = 'nabd_lang', de = document.documentElement, lang = 'ar';
   try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) { /* تجاهل */ }
   window.nabdLang = lang;
-  if (lang === 'en') { de.lang = 'en'; de.dir = 'ltr'; de.classList.add('lang-en'); }
+  if (lang === 'en') { de.lang = 'en'; de.classList.add('lang-en'); } /* نُبقي اتجاه التخطيط RTL لثبات الصفحات، والنص الإنكليزي يُعرض LTR عبر unicode-bidi */
 
   window.nabdSetLang = function (l) {
     try { localStorage.setItem(KEY, l === 'en' ? 'en' : 'ar'); } catch (e) { /* تجاهل */ }
@@ -94,13 +94,22 @@
     mark();
     if (lang !== 'en') return;
     walk(document.body);
-    new MutationObserver(function (list) {
-      if (busy) return; busy = true;
-      list.forEach(function (m) {
-        if (m.type === 'characterData') nodeText(m.target);
-        else m.addedNodes.forEach(function (n) { walk(n); });
+    var pend = new Set(), sched = false;
+    function flush() {
+      sched = false; var t0 = performance.now();
+      pend.forEach(function (n) {
+        pend.delete(n);
+        if (n.isConnected) { if (n.nodeType === 3) nodeText(n); else walk(n); }
       });
-      busy = false;
+      if (pend.size) { sched = true; requestAnimationFrame(flush); }
+    }
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === 'characterData') { if (/[\u0600-\u06FF]/.test(m.target.nodeValue)) pend.add(m.target); }
+        else for (var j = 0; j < m.addedNodes.length; j++) pend.add(m.addedNodes[j]);
+      }
+      if (pend.size && !sched) { sched = true; requestAnimationFrame(flush); }
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

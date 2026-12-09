@@ -124,6 +124,7 @@ body[data-page="home"] .hx-hero .nx-exam{margin-inline:0}
 body[data-page="home"] .nx-vip{display:grid!important;gap:12px!important}
 body[data-page="home"] .nx-vip>a{margin:0!important}
 
-/* الإنكليزية (LTR): اتجاه الأسهم */
-html.lang-en .nx-go,html.lang-en .st-arrow,html.lang-en .fa-chevron-left.nx-go,html.lang-en .premium-home-card>.fa-arrow-left,html.lang-en .topbar .fa-chevron-right,html.lang-en .topbar .fa-arrow-right{transform:scaleX(-1)}
-html.lang-en .nx-grid>.nx-tile .nx-new{inset-inline-start:5px!important}
+/* الإنكليزية: نُبقي التخطيط RTL ونعرض النص الإنكليزي LTR داخل عناصره */
+html.lang-en :is(b,small,span,p,h1,h2,h3,h4,em,strong,label,a,button,li,td,th,div):not(:has(*)){unicode-bidi:plaintext}
+html.lang-en input,html.lang-en textarea{unicode-bidi:plaintext}
+html.lang-en .hx-hello h2{unicode-bidi:plaintext}
