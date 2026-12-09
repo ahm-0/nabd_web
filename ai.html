@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(()=>{try{const f=(location.pathname.split('/').pop()||'index.html');if(/^(auth|privacy|about)(\.html)?$/.test(f))return;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k))return;}document.documentElement.style.visibility='hidden';location.replace('auth.html');}catch(e){}})();</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071324">
+  <title>نبض التفوق | وكيل نبض</title>
+  <script id="nabd-theme-init">(()=>{try{const raw=localStorage.getItem('nabd_v3_student')||localStorage.getItem('nabd_v2_student');const saved=raw?JSON.parse(raw):null;const theme=saved?.theme==='dark'&&saved?.themeSet?'dark':'light';document.documentElement.dataset.theme=theme;const meta=document.querySelector('meta[name=\"theme-color\"]');if(meta)meta.content=theme==='light'?'#f2f7ff':'#080d19';}catch{document.documentElement.dataset.theme='light';}})();</script><link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="assets/bundle/pwa.b83d2ef2.js"></script>
+
+  <link rel="preconnect" href="https://vyjosbxjizttdwnrphza.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+
+  <link rel="stylesheet" href="assets/bundle/all.min.e8e1e872.css">
+  <link rel="stylesheet" href="assets/bundle/nabd-ui.79450694.css">
+  <link rel="stylesheet" href="assets/bundle/material-ui.962a81ab.css">
+  <link rel="stylesheet" href="assets/bundle/nabd-theme.9fcd0995.css">
+  <script src="assets/bundle/nabd-navigation.73210ac4.js"></script>
+<meta name="nabd-single-file" content="true">
+<link rel="stylesheet" href="nabd-pro.css">
+<link rel="stylesheet" href="nabd-motion.css">
+<link rel="stylesheet" href="nabd-fx.css">
+<script src="nabd-smooth.js" defer></script>
+<script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
+<link rel="stylesheet" href="nabd-sy.css">
+<link rel="stylesheet" href="ai-agent.css">
+</head>
+<body data-page="agent">
+  <div class="app ag-app">
+    <header class="ag-head">
+      <div class="ag-id">
+        <span class="ag-avatar"><img src="assets/exam-card/emblem.webp" alt="" width="44" height="44"><i class="ag-pulse"></i></span>
+        <div><h1>وكيل نبض</h1><p><i class="ag-dot"></i><span id="agStatus">وكيلك الذكي للدراسة</span></p></div>
+      </div>
+      <div class="ag-actions"><button type="button" id="agNew" class="ag-ib" title="محادثة جديدة" aria-label="محادثة جديدة"><i class="fa-solid fa-pen-to-square"></i></button></div>
+    </header>
+    <main class="ag-main" id="agScroll">
+      <section class="ag-hero" id="agHero">
+        <div class="ag-orb"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <h2 id="agHello">أهلاً بك</h2>
+        <p>أشرح الدروس، أضع خطة مراجعتك، أختبرك، وأوجّهك لأقسام التطبيق المناسبة.</p>
+        <div class="ag-cards">
+          <button type="button" data-q="اشرح لي درساً بطريقة مبسطة"><i class="fa-solid fa-lightbulb"></i><b>اشرح لي درساً</b><small>بأسلوب بسيط وأمثلة</small></button>
+          <button type="button" data-q="ضع لي خطة مراجعة لمدة أسبوع"><i class="fa-solid fa-calendar-check"></i><b>خطة مراجعة</b><small>جدول يناسب وقتك</small></button>
+          <button type="button" data-q="اختبرني بخمسة أسئلة قصيرة"><i class="fa-solid fa-clipboard-question"></i><b>اختبرني</b><small>أسئلة سريعة وتصحيح</small></button>
+          <button type="button" data-q="كيف أرفع نقاطي في التطبيق؟"><i class="fa-solid fa-trophy"></i><b>ارفع نقاطك</b><small>طرق الربح اليومية</small></button>
+        </div>
+      </section>
+      <div class="ag-msgs" id="agMsgs" aria-live="polite"></div>
+    </main>
+    <form class="ag-composer" id="agForm" autocomplete="off">
+      <textarea id="agInput" rows="1" maxlength="600" placeholder="اسأل وكيل نبض أي شيء…" enterkeyhint="send"></textarea>
+      <button type="submit" id="agSend" class="ag-send" aria-label="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
+    </form>
+  </div>
+  <nav class="bottom-nav" id="bottomNav"></nav>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalContent"></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="assets/bundle/supabase.f9ccb1e9.js"></script>
+<script src="assets/bundle/supabase-client.291eac98.js"></script>
+<script src="assets/bundle/nabd-app.3dab64e0.js"></script>
+<script src="assets/bundle/material-ui.82fe7dde.js"></script>
+<script src="ai-agent.js"></script>
+</body>
+</html>

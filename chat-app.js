@@ -1071,14 +1071,6 @@
     closeMenu();
     if (item.dataset.m === 'settings') settingsSheet(); else if (item.dataset.m === 'refresh') { toast('جارٍ التحديث…'); void reconcile(); } else if (item.dataset.m === 'select') { if (!S.convs.length) toast('لا توجد محادثات خاصة للحذف'); else enterSelect(null); }
   });
-  $('#navAi').addEventListener('click', () => {
-    try {
-      const url = new URL('https://rtl-pulse-chat.lovable.app/');
-      url.searchParams.set('first_name', stored.first || ''); url.searchParams.set('father_name', stored.father || ''); url.searchParams.set('family_name', stored.last || '');
-      const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; url.searchParams.set('theme', theme);
-      if (typeof window.NabdAndroid?.openNativeChatViewer === 'function') window.NabdAndroid.openNativeChatViewer(url.toString(), 'AI', theme); else window.open(url.toString(), '_blank', 'noopener,noreferrer');
-    } catch (error) { toast('تعذر فتح الصفحة الآن'); }
-  });
 
   /* ───────── مزامنة الاستخدام وOneSignal ───────── */
   async function syncOneSignal() {

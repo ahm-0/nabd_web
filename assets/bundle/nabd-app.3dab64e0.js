@@ -541,7 +541,7 @@
     if (bottomNav) {
       bottomNav.innerHTML = `
         <a class="bottom-link ${PAGE === 'chat' ? 'active' : ''}" href="chat.html"><i class="fa-solid fa-comments"></i><span>الدردشة</span></a>
-        <button class="bottom-link" type="button" data-native-chat-url="https://rtl-pulse-chat.lovable.app/" data-native-chat-title="AI"><i class="fa-solid fa-robot"></i><span>AI</span></button>
+        <a class="bottom-link ${PAGE === 'agent' ? 'active' : ''}" href="ai.html"><i class="fa-solid fa-robot"></i><span>AI</span></a>
         <a class="bottom-link ${PAGE === 'home' ? 'active' : ''}" href="index.html"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
         <a class="bottom-link ${PAGE === 'news' ? 'active' : ''}" href="news.html"><i class="fa-regular fa-newspaper"></i><span>الأخبار</span></a>
         <a class="bottom-link ${PAGE === 'profile' ? 'active' : ''}" href="profile.html"><i class="fa-regular fa-user"></i><span>حسابي</span></a>`;
