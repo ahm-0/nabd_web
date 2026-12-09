@@ -33,6 +33,7 @@
 <script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 </head>
 <body data-page="auth">
+<script>try{var h=location.hash+location.search;if(/access_token=|[?&]code=/.test(h)){document.documentElement.classList.add("g-returning")}}catch(e){}</script>
   <div class="lg-bg" aria-hidden="true"><img class="lg-eagle" src="assets/auth/eagle-gold.webp" alt="" width="380" height="297"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="grid"></span><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
   <main class="lg-page">
     <header class="lg-hero">
@@ -73,6 +74,7 @@
     </section>
     <p class="lg-foot">منصة تعليمية للطالب السوري · <b>بكالوريا</b> و<b>تاسع</b></p>
   </main>
+  <div id="gWait" class="g-wait" hidden><div class="g-spin"></div><b>جارٍ تسجيل دخولك…</b><small>لحظات فقط</small></div>
   <main class="lg-page lg-setup-page" id="gSetupPage" hidden>
     <section class="lg-card" id="gSetup" aria-labelledby="gTitle">
       <div class="g-acc"><img id="gAvatar" alt="" width="48" height="48" hidden><span class="g-ini" id="gIni"></span><div class="g-id"><b id="gAccName">حساب Google</b><small id="gAccEmail" dir="ltr"></small></div><span class="g-badge"><i class="fa-brands fa-google"></i> Google</span></div>
@@ -364,11 +366,12 @@
     const av = document.querySelector('#gAvatar'), ini = document.querySelector('#gIni'), pic = m.avatar_url || m.picture;
     ini.textContent = (m.full_name || m.name || user.email || 'G').trim().charAt(0).toUpperCase();
     if (pic) { av.src = pic; av.hidden = false; ini.hidden = true; av.onerror = () => { av.hidden = true; ini.hidden = false; }; }
-    mainPage.hidden = true; gPage.hidden = false; window.scrollTo(0, 0);
+    document.documentElement.classList.remove('g-returning'); mainPage.hidden = true; gPage.hidden = false; window.scrollTo(0, 0);
   };
   const afterLogin = async user => {
     if (needsSetup(user)) { showSetup(user); return; }
-    await ensureProfile(user); leaveTo('index.html');
+    try { await Promise.race([ensureProfile(user), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* تجاهل */ }
+    window.location.replace('index.html');
   };
   gForm?.addEventListener('submit', async e => {
     e.preventDefault(); gSay('');
@@ -386,6 +389,7 @@
     } catch (err) { console.error(err); gSay(friendlyError(err)); btn.disabled = false; }
   });
   document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
+  setTimeout(() => document.documentElement.classList.remove('g-returning'), 8000);
   if (client?.auth?.getSession) {
     client.auth.getSession().then(async ({ data }) => { if (data.session) { await afterLogin(data.session.user); } }).catch(() => {});
   }
