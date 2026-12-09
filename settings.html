@@ -33,6 +33,7 @@
 <script src="nabd-smooth.js" defer></script>
 <script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 <link rel="stylesheet" href="nabd-sy.css">
+<script src="nabd-i18n.js"></script>
 </head>
 <body data-page="settings">
   <div class="app">
@@ -53,7 +54,8 @@
         <div class="st-theme" role="group" aria-label="اختيار مظهر التطبيق"><button class="theme-choice" type="button" data-theme-choice="light"><i class="fa-solid fa-sun"></i><b>فاتح</b></button><button class="theme-choice" type="button" data-theme-choice="dark"><i class="fa-solid fa-moon"></i><b>داكن</b></button></div>
         <div class="st-bright"><div class="st-bright-h"><i class="fa-solid fa-sun"></i><b>سطوع التطبيق</b><span id="brightVal">100%</span></div><div class="st-bright-r"><i class="fa-regular fa-moon"></i><input type="range" id="brightRange" min="30" max="100" step="1" value="100" aria-label="سطوع التطبيق"><i class="fa-solid fa-sun"></i></div><small>يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.</small></div>
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-volume-high"></i></span><span class="st-txt"><b>أصوات اللمس</b><small>نقرات ناعمة عند الضغط على الأزرار والتنقل</small></span><input id="nabdSoundSwitch" class="switch" type="checkbox" checked></label>
-        <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="st-txt"><b>الحركات والتأثيرات</b><small>انتقالات بسيطة داخل الواجهة</small></span><input id="motionSwitch" class="switch" type="checkbox"></label>
+        <div class="st-row st-static"><span class="st-ico mint"><i class="fa-solid fa-language"></i></span><span class="st-txt"><b>لغة التطبيق</b><small>اختر العربية أو English</small></span></div>
+        <div class="st-theme st-lang" role="group" aria-label="لغة التطبيق"><button class="theme-choice" type="button" data-lang-choice="ar"><i class="fa-solid fa-font"></i><b>العربية</b></button><button class="theme-choice" type="button" data-lang-choice="en"><i class="fa-solid fa-globe"></i><b>English</b></button></div>
         <label class="st-row"><span class="st-ico amber"><i class="fa-regular fa-bell"></i></span><span class="st-txt"><b>التنبيهات</b><small>أخبار الدراسة وتذكيرات المهام</small></span><input id="notificationsSwitch" class="switch" type="checkbox"></label>
       </div></section>
 
@@ -3292,7 +3294,7 @@
     renderBrand();
     renderTopActions();
     applyTheme(student.theme, false);
-    applyMotion(student.motion !== false, false);
+    applyMotion(true, true);
     updateProfileUI();
     syncAdminStudent(false);
     bindEvents();
