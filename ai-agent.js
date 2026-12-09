@@ -58,11 +58,28 @@
     [/منهاج|كتاب|مكتبه|ملخص|درس/, 'تجد الكتب والموارد الرسمية في المكتبة وبوابة المناهج.', ['library', 'curriculum']]
   ];
   const norm = t => String(t).toLowerCase().replace(/[ً-ٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const hi = n => /^(مرحبا|اهلا|هلا|سلام|السلام|هاي|صباح|مساء|هلو|شلونك|كيفك|شو الاخبار)/.test(n);
+  const thx = n => /(شكرا|يعطيك|تسلم|ممتاز|حلو|رائع)/.test(n);
   const local = q => {
-    const n = norm(q);
+    const n = norm(q), nm = name ? name : 'صديقي';
+    if (hi(n)) return `أهلاً ${nm} 👋 كيف أقدر أساعدك اليوم؟ ممكن أرتّب لك خطة مراجعة، أشرح لك فكرة صعبة، أو أدلّك على القسم المناسب بالتطبيق.\n[[go:time]] [[go:tests]]`;
+    if (thx(n)) return `العفو ${nm}، بالتوفيق! إذا احتجت شيئاً ثانياً أنا هنا. 🌟`;
     for (const [re, txt, ks] of RULES) if (re.test(n)) return `${txt}\n${ks.map(k => `[[go:${k}]]`).join(' ')}`;
-    return `${name ? name + '، ' : ''}أنا في وضع الإرشاد المحلي الآن، لذا أجيب عن أقسام التطبيق وطرق الدراسة العامة. جرّب أن تسألني عن خطة مراجعة أو النقاط أو أحد الأقسام.\n[[go:tests]] [[go:library]]`;
+    return `سؤال جميل يا ${nm}. حالياً لا أستطيع الغوص بالتفاصيل لكن أنصحك تراجع الدرس من **المكتبة** أو **بوابة المناهج**، ثم تختبر نفسك بقسم **الاختبارات**. وإذا أردت أرتّب لك خطة مراجعة اكتب «خطة مراجعة».\n[[go:library]] [[go:tests]] [[go:time]]`;
   };
+
+  /* إظهار الرد تدريجياً بشكل سلس (كلمات لا أحرف، بدون إعادة بناء ثقيلة) */
+  const reveal = (text, keys) => new Promise(done => {
+    const words = text.split(/(\s+)/), d = bubble('assistant', '', []), box = d.querySelector('.ag-b');
+    let i = 0; const step = Math.max(2, Math.ceil(words.length / 60));
+    const tick = () => {
+      i = Math.min(words.length, i + step); box.innerHTML = md(words.slice(0, i).join(''));
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+      if (i < words.length) setTimeout(tick, 35);
+      else { d.remove(); bubble('assistant', text, keys); done(); }
+    };
+    tick();
+  });
 
   let busy = false;
   async function ask(q) {
@@ -76,7 +93,8 @@
     try {
       const c = window.nabdSupabase;
       if (c?.functions) {
-        const { data, error } = await c.functions.invoke('ai-agent', { body: { messages: msgs.slice(-12), name } });
+        const call = c.functions.invoke('ai-agent', { body: { messages: msgs.slice(-12), name } });
+        const { data, error } = await Promise.race([call, new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 30000))]);
         if (!error && data?.reply) { reply = data.reply; remote = true; }
         else if (data?.error === 'limit' || error?.context?.status === 429) reply = 'وصلت للحد اليومي من الأسئلة (40). عُد غدًا، وفي الأثناء يمكنك تصفح الأقسام.';
       }
@@ -84,7 +102,7 @@
     if (!reply) reply = local(q);
     typing.remove();
     msgs.push({ role: 'assistant', text: reply }); save();
-    const s = split(reply); bubble('assistant', s.clean, s.keys);
+    const s = split(reply); await reveal(s.clean, s.keys);
     $('#agStatus').textContent = remote ? 'ذكاء اصطناعي · متصل' : 'وضع الإرشاد المحلي';
     busy = false; sendBtn.disabled = false; input.focus({ preventScroll: true });
   }

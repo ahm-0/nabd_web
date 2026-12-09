@@ -1,7 +1,7 @@
 /* وكيل نبض: واجهة الذكاء الاصطناعي بهوية التطبيق (أخضر + ذهبي) */
 body[data-page="agent"] .ag-app{display:flex;flex-direction:column;height:100dvh;padding:0!important;max-width:760px;margin-inline:auto;position:relative}
 body[data-page="agent"] .topbar{display:none}
-.ag-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,rgba(6,26,19,.96),rgba(6,26,19,.7));backdrop-filter:blur(8px);z-index:3}
+.ag-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,rgba(6,26,19,.96),rgba(6,26,19,.7));z-index:3}
 html[data-theme="light"] .ag-head{background:linear-gradient(180deg,rgba(245,239,224,.97),rgba(245,239,224,.75))}
 .ag-id{display:flex;align-items:center;gap:11px}
 .ag-id h1{margin:0;font-size:19px;font-weight:800;background:linear-gradient(90deg,#f6e7b8,#d9bd7e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -55,3 +55,6 @@ html[data-theme="light"] .ag-m.a .ag-b{background:#fffdf6;color:#0b3324;border-c
 @keyframes agDot{0%{box-shadow:0 0 0 0 rgba(76,192,138,.6)}100%{box-shadow:0 0 0 8px rgba(76,192,138,0)}}
 @media(prefers-reduced-motion:reduce){.ag-orb,.ag-pulse,.ag-dot,.ag-typing i{animation:none}}
 html[data-theme="light"] body[data-page="agent"] .bottom-nav .bottom-link.active:not(:nth-child(3)),html[data-theme="light"] body[data-page="agent"] .bottom-nav .bottom-link.active:not(:nth-child(3)) i{color:#186647!important;-webkit-text-fill-color:#186647!important}
+
+.ag-hero.gone,.ag-hero.gone *{animation:none!important}
+.ag-m{will-change:auto}
