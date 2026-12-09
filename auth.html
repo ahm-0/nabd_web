@@ -325,6 +325,12 @@
   };
   window.nabdGoogleError = message => { setMessage(message || 'تعذر تسجيل الدخول عبر Google.'); if (googleBtn) googleBtn.disabled = false; };
 
+  // عرض سبب فشل العودة من Google (مثل access_denied) بدل الصمت
+  try {
+    const q = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
+    const code = q.get('error_code') || q.get('error'), desc = q.get('error_description');
+    if (code) setMessage('تعذر الدخول عبر Google (' + code + (desc ? ': ' + desc.replace(/\+/g, ' ') : '') + ').');
+  } catch (e) { /* تجاهل */ }
   if (client?.auth?.getSession) {
     client.auth.getSession().then(async ({ data }) => { if (data.session) { await ensureProfile(data.session.user); window.location.replace('index.html'); } }).catch(() => {});
   }
