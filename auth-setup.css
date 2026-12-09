@@ -1,0 +1,12 @@
+/* شاشة إكمال الحساب بعد Google */
+.lg-setup-page[hidden]{display:none!important}
+#gSetup .g-acc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid rgba(217,189,126,.3);background:rgba(217,189,126,.08);margin-bottom:6px}
+#gSetup .g-acc img,#gSetup .g-ini{width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover}
+#gSetup .g-ini{display:grid;place-items:center;font-weight:800;font-size:20px;background:linear-gradient(135deg,#f1e0b0,#b8934a);color:#052016}
+#gSetup .g-id{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+#gSetup .g-id b{font-size:15px}#gSetup .g-id small{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gSetup .g-badge{flex:none;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#fff;color:#1f372d}
+#gSetup h2{margin:10px 0 4px}#gSetup p{margin:0 0 6px;opacity:.85;line-height:1.7}
+#gSetup .auth-actions{margin-top:10px}#gSetup .auth-submit{width:100%}
+#gSetup .auth-switch{text-align:center;margin-top:10px}
+main.lg-page[hidden]{display:none!important}

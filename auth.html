@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="nabd-motion.css">
 <link rel="stylesheet" href="nabd-fx.css">
 <link rel="stylesheet" href="auth-pro.css">
-<link rel="stylesheet" href="auth-sy.css">
+<link rel="stylesheet" href="auth-sy.css"><link rel="stylesheet" href="auth-setup.css">
 <script src="nabd-smooth.js" defer></script>
 <script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 </head>
@@ -72,6 +72,25 @@
       <div><p class="auth-switch"><span id="authSwitchText">لديك حساب بالفعل؟</span><button type="button" id="authModeToggle">تسجيل الدخول</button></p><div class="lg-note"><i class="fa-solid fa-shield-halved"></i><span>بياناتك محمية ومتصلة بحسابك بأمان</span></div></div>
     </section>
     <p class="lg-foot">منصة تعليمية للطالب السوري · <b>بكالوريا</b> و<b>تاسع</b></p>
+  </main>
+  <main class="lg-page lg-setup-page" id="gSetupPage" hidden>
+    <section class="lg-card" id="gSetup" aria-labelledby="gTitle">
+      <div class="g-acc"><img id="gAvatar" alt="" width="48" height="48" hidden><span class="g-ini" id="gIni"></span><div class="g-id"><b id="gAccName">حساب Google</b><small id="gAccEmail" dir="ltr"></small></div><span class="g-badge"><i class="fa-brands fa-google"></i> Google</span></div>
+      <div><h2 id="gTitle">أكمل إنشاء حسابك</h2><p>تم تسجيل دخولك بنجاح. أضف اسمك وكلمة سر لتتمكن من الدخول لاحقاً بالبريد وكلمة السر أيضاً.</p></div>
+      <form id="gForm" class="auth-form" novalidate>
+        <div class="auth-grid">
+          <label><span>الاسم الأول</span><div class="auth-input-wrap"><i class="fa-regular fa-user"></i><input name="g_first" autocomplete="given-name" required></div></label>
+          <label><span>اسم الأب</span><div class="auth-input-wrap"><i class="fa-regular fa-user"></i><input name="g_father" autocomplete="additional-name"></div></label>
+          <label><span>الكنية</span><div class="auth-input-wrap"><i class="fa-regular fa-id-card"></i><input name="g_family" autocomplete="family-name" required></div></label>
+          <label><span>المرحلة الدراسية</span><div class="auth-input-wrap"><i class="fa-solid fa-graduation-cap"></i><select name="g_stage" required><option value="">اختر المرحلة</option><option value="التاسع">التاسع</option><option value="بكالوريا علمي">بكالوريا علمي</option><option value="بكالوريا أدبي">بكالوريا أدبي</option><option value="معهد">معهد</option><option value="جامعة">جامعة</option></select></div></label>
+          <label><span>كلمة السر</span><div class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input name="g_pass" type="password" autocomplete="new-password" minlength="6" required></div></label>
+          <label><span>تأكيد كلمة السر</span><div class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input name="g_pass2" type="password" autocomplete="new-password" minlength="6" required></div></label>
+        </div>
+        <p id="gMsg" class="auth-message" role="status" aria-live="polite"></p>
+        <div class="auth-actions"><button class="auth-submit" type="submit" id="gSubmit"><i class="fa-solid fa-circle-check"></i><span>حفظ ومتابعة</span></button></div>
+        <p class="auth-switch"><button type="button" id="gOther">استخدام حساب آخر</button></p>
+      </form>
+    </section>
   </main>
   <script src="assets/bundle/supabase.f9ccb1e9.js"></script>
 <script src="assets/bundle/supabase-client.291eac98.js"></script>
@@ -318,8 +337,7 @@
     try {
       const { error } = await client.auth.signInWithIdToken({ provider: 'google', token: idToken, ...(nonce ? { nonce } : {}) });
       if (error) throw error;
-      const { data } = await client.auth.getUser(); if (data?.user) await ensureProfile(data.user);
-      leaveTo('index.html');
+      const { data } = await client.auth.getUser(); if (data?.user) await afterLogin(data.user); else leaveTo('index.html');
     } catch (error) { setMessage(googleErrors(error)); }
     if (googleBtn) googleBtn.disabled = false;
   };
@@ -331,8 +349,45 @@
     const code = q.get('error_code') || q.get('error'), desc = q.get('error_description');
     if (code) setMessage('تعذر الدخول عبر Google (' + code + (desc ? ': ' + desc.replace(/\+/g, ' ') : '') + ').');
   } catch (e) { /* تجاهل */ }
+
+  // ===== إكمال الحساب بعد Google: الاسم + كلمة السر + التأكيد =====
+  const mainPage = document.querySelector('main.lg-page:not(#gSetupPage)'), gPage = document.querySelector('#gSetupPage');
+  const gForm = document.querySelector('#gForm'), gMsg = document.querySelector('#gMsg');
+  const gSay = (t, ok = false) => { gMsg.textContent = t; gMsg.className = 'auth-message' + (ok ? ' success' : '') + (t ? ' is-visible' : ''); };
+  const needsSetup = u => { const isG = u?.app_metadata?.provider === 'google' || (u?.identities || []).some(i => i.provider === 'google'); return isG && !u?.user_metadata?.nabd_setup; };
+  const showSetup = user => {
+    const m = user.user_metadata || {}, full = String(m.full_name || m.name || '').trim().split(/\s+/);
+    gForm.elements.g_first.value = m.given_name || full[0] || '';
+    gForm.elements.g_family.value = m.family_name || full.slice(1).join(' ') || '';
+    document.querySelector('#gAccName').textContent = m.full_name || m.name || 'حساب Google';
+    document.querySelector('#gAccEmail').textContent = user.email || '';
+    const av = document.querySelector('#gAvatar'), ini = document.querySelector('#gIni'), pic = m.avatar_url || m.picture;
+    ini.textContent = (m.full_name || m.name || user.email || 'G').trim().charAt(0).toUpperCase();
+    if (pic) { av.src = pic; av.hidden = false; ini.hidden = true; av.onerror = () => { av.hidden = true; ini.hidden = false; }; }
+    mainPage.hidden = true; gPage.hidden = false; window.scrollTo(0, 0);
+  };
+  const afterLogin = async user => {
+    if (needsSetup(user)) { showSetup(user); return; }
+    await ensureProfile(user); leaveTo('index.html');
+  };
+  gForm?.addEventListener('submit', async e => {
+    e.preventDefault(); gSay('');
+    const f = gForm.elements, first = f.g_first.value.trim(), father = f.g_father.value.trim(), family = f.g_family.value.trim(), stage = f.g_stage.value, p1 = f.g_pass.value, p2 = f.g_pass2.value;
+    if (!first || !family) return gSay('أدخل الاسم الأول والكنية.');
+    if (!stage) return gSay('اختر المرحلة الدراسية.');
+    if (p1.length < 6) return gSay('يجب أن تتكون كلمة السر من 6 محارف على الأقل.');
+    if (p1 !== p2) { f.g_pass2.focus(); return gSay('كلمتا السر غير متطابقتين.'); }
+    const btn = document.querySelector('#gSubmit'); btn.disabled = true;
+    try {
+      const { data, error } = await client.auth.updateUser({ password: p1, data: { first_name: first, father_name: father, family_name: family, full_name: (first + ' ' + family).trim(), study_stage: stage, nabd_setup: true } });
+      if (error) throw error;
+      await saveProfile(data.user, { first_name: first, father_name: father, family_name: family, study_stage: stage });
+      gSay('تم حفظ حسابك، جارٍ الدخول…', true); leaveTo('index.html');
+    } catch (err) { console.error(err); gSay(friendlyError(err)); btn.disabled = false; }
+  });
+  document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
   if (client?.auth?.getSession) {
-    client.auth.getSession().then(async ({ data }) => { if (data.session) { await ensureProfile(data.session.user); window.location.replace('index.html'); } }).catch(() => {});
+    client.auth.getSession().then(async ({ data }) => { if (data.session) { await afterLogin(data.session.user); } }).catch(() => {});
   }
   setMode(true);
   window.setTimeout(() => window.nabdNativeReady?.(), 700);
