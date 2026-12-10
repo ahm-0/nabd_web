@@ -15,7 +15,7 @@
   var D = {
     /* التنقل السفلي والشريط العلوي */
     'الدردشة': 'Chat', 'الأخبار': 'News', 'الرئيسية': 'Home', 'حسابي': 'Profile', 'الإشعارات': 'Notifications',
-    'نبض التفوق': 'Nabd Al-Tafawuq', 'منصتك نحو التميز': 'Your platform to excellence',
+    'نبض التفوق': 'Nabd Al-Tafawuq', 'منصتك نحو التميز': 'Your path to excellence',
     /* الرئيسية */
     'أهلاً بك': 'Welcome', 'صباح الخير': 'Good morning', 'نهارك سعيد': 'Have a great day', 'مساء الخير': 'Good evening', 'مساء النور': 'Good evening', 'ليلة سعيدة': 'Good night',
     'مرحباً،': 'Hello,', 'طالبنا': 'student', 'جاهز لإنجاز اليوم في نبض التفوق؟': 'Ready to get things done today?',

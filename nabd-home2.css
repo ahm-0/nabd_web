@@ -128,3 +128,11 @@ body[data-page="home"] .nx-vip>a{margin:0!important}
 html.lang-en :is(b,small,span,p,h1,h2,h3,h4,em,strong,label,a,button,li,td,th,div):not(:has(*)){unicode-bidi:plaintext}
 html.lang-en input,html.lang-en textarea{unicode-bidi:plaintext}
 html.lang-en .hx-hello h2{unicode-bidi:plaintext}
+
+/* الشريط العلوي: سطر واحد دائماً (حتى مع النص الإنكليزي أو تكبير الخط) */
+.topbar{flex-wrap:nowrap!important}
+.topbar .top-actions{flex-wrap:nowrap!important;flex:none!important}
+.topbar .brand{flex:1 1 0!important;min-width:0!important}
+.topbar .brand>span:last-child{min-width:0;flex:1 1 0;overflow:hidden}
+.topbar .brand h1,.topbar .brand small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:400px){.topbar .icon-button{width:36px!important;height:36px!important;min-width:36px!important}.topbar .top-actions{gap:4px!important}}
