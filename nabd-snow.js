@@ -8,14 +8,14 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
 
   var cv, ctx, W = 0, H = 0, dpr = 1, flakes = [], bursts = [], raf = 0, last = 0, wind = 0, windT = 0, sprites = {};
-  var N = Math.min(70, Math.max(34, Math.round(innerWidth / 9)));
+  var N = Math.min(46, Math.max(26, Math.round(innerWidth / 11)));
   var TINTS = ['255,255,255', '226,242,255', '255,247,226'];
 
   function crystal(size, tint) {            // بلورة سداسية الأذرع تُرسم مرة واحدة كصورة جاهزة
-    var key = size + tint; if (sprites[key]) return sprites[key];
-    var c = document.createElement('canvas'), s = Math.ceil(size * 2 + 4); c.width = c.height = s;
-    var g = c.getContext('2d'); g.translate(s / 2, s / 2); g.strokeStyle = 'rgba(' + tint + ',.95)'; g.lineCap = 'round';
-    g.shadowColor = 'rgba(190,225,255,.9)'; g.shadowBlur = size * .5; g.lineWidth = Math.max(1, size / 9);
+    var key = size + tint + dpr; if (sprites[key]) return sprites[key];
+    var q = Math.max(2, Math.ceil(dpr)), c = document.createElement('canvas'), s = Math.ceil((size * 2 + 6) * q); c.width = c.height = s; c.dataset.q = q;
+    var g = c.getContext('2d'); g.scale(q, q); g.translate(s / q / 2, s / q / 2); g.strokeStyle = 'rgba(' + tint + ',.95)'; g.lineCap = 'round';
+    g.shadowColor = 'rgba(190,225,255,.9)'; g.shadowBlur = size * .35; g.lineWidth = Math.max(1.1, size / 8);
     for (var i = 0; i < 6; i++) {
       g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -size);
       g.moveTo(0, -size * .55); g.lineTo(size * .28, -size * .8); g.moveTo(0, -size * .55); g.lineTo(-size * .28, -size * .8);
@@ -32,8 +32,8 @@
   }
   function make(initial) {
     var layer = Math.random(), far = layer < .5, mid = layer >= .5 && layer < .85;
-    var isCrystal = !far && Math.random() < (mid ? .35 : .7);
-    var size = far ? 1.6 + Math.random() * 1.4 : mid ? 3 + Math.random() * 2 : 7 + Math.random() * 6;
+    var isCrystal = true;
+    var size = far ? 5 + Math.random() * 2 : mid ? 8 + Math.random() * 3 : 12 + Math.random() * 7; size = Math.round(size);
     return {
       x: Math.random() * W, y: initial ? Math.random() * H : -20, r: size, crystal: isCrystal, tint: TINTS[(Math.random() * 3) | 0],
       vy: (far ? 18 : mid ? 32 : 46) + Math.random() * 22, sway: 8 + Math.random() * 22, ph: Math.random() * 6.28, fr: .4 + Math.random() * .9,
@@ -62,15 +62,15 @@
       if (f.y > H + 20 || f.x < -30 || f.x > W + 30) { flakes[i] = make(false); flakes[i].x = Math.random() * W; continue; }
       ctx.globalAlpha = f.a * (f.crystal ? .75 + .25 * Math.sin(f.tw) : 1);
       if (f.crystal) {
-        var s = crystal(Math.round(f.r), f.tint), h = s.width / 2;
-        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.drawImage(s, -h, -h); ctx.restore();
+        var s = crystal(Math.round(f.r), f.tint), h = s.width / s.dataset.q / 2;
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.drawImage(s, -h, -h, h * 2, h * 2); ctx.restore();
       } else { var d = dot(Math.round(f.r)), q = d.width / 2; ctx.drawImage(d, f.x - q, f.y - q); }
     }
     for (var j = bursts.length - 1; j >= 0; j--) {
       var b = bursts[j]; b.life += dt; if (b.life > b.max) { bursts.splice(j, 1); continue; }
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 120 * dt; b.vx *= .985; b.rot += b.vr * dt;
-      var k = 1 - b.life / b.max, sp = crystal(Math.round(b.r), b.tint), hh = sp.width / 2;
-      ctx.globalAlpha = k; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(.6 + k * .5, .6 + k * .5); ctx.drawImage(sp, -hh, -hh); ctx.restore();
+      var k = 1 - b.life / b.max, sp = crystal(Math.round(b.r), b.tint), hh = sp.width / sp.dataset.q / 2;
+      ctx.globalAlpha = k; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(.6 + k * .5, .6 + k * .5); ctx.drawImage(sp, -hh, -hh, hh * 2, hh * 2); ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
