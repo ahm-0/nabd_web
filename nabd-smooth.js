@@ -56,7 +56,7 @@
       // صفحات الشريط السفلي: تُحمَّل كاملة في الخلفية عند أول لمس، فيصبح الانتقال لحظياً
       // صفحة "حسابي" تُجهَّز فوراً (eager) لأنها الأثقل، والبقية عند اللمس.
       // لا prerender: تشغيل صفحات كاملة بالخلفية كان يثقل الجهاز ويسبب بطء الانتقال. نكتفي بجلب HTML مسبقاً لصفحات الشريط السفلي.
-      const rules = { prefetch: nav.length ? [{ source: 'list', urls: nav, eagerness: 'moderate' }] : [] };
+      const rules = { prefetch: nav.length ? [{ source: 'list', urls: nav, eagerness: 'eager' }] : [] };
       const script = document.createElement('script');
       script.type = 'speculationrules';
       script.id = 'nabd-speculation';

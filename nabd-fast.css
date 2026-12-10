@@ -1,0 +1,12 @@
+/* تنقل أسرع وأخف: بلا شريط تحميل، وانتقالات قصيرة جداً */
+#fxBar{display:none!important}
+::view-transition-old(root){animation:nabdFOut .06s linear both!important}
+::view-transition-new(root){animation:nabdFIn .12s ease-out both!important}
+html[data-fx]::view-transition-old(root),html[data-fx]::view-transition-new(root){animation-name:revert}
+html[data-fx="next"]::view-transition-old(root),html[data-fx="prev"]::view-transition-old(root){animation:nabdFOut .06s linear both!important}
+html[data-fx="next"]::view-transition-new(root),html[data-fx="prev"]::view-transition-new(root){animation:nabdFIn .12s ease-out both!important}
+@keyframes nabdFOut{to{opacity:0}}
+@keyframes nabdFIn{from{opacity:0}}
+body.md-page-ready .app,body.md-page-ready .auth-page{animation:nabdFIn .1s ease-out both!important}
+body.md-page-leaving .app,body.md-page-leaving .auth-page{animation:none!important}
+.tile,.nx-tile,.nx-core,.nx-slide,.bottom-link{transition-duration:.12s!important}

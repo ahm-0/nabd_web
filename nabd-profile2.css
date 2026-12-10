@@ -1,62 +1,7 @@
-/* ===== الملف الشخصي — تصميم جديد (أخضر/ذهبي، بلا حواف) ===== */
-body[data-page="profile"] .greet-row{margin-bottom:10px!important}
-
-/* بطاقة الهوية */
-body[data-page="profile"] .pf-head{position:relative;overflow:hidden;isolation:isolate;margin-inline:-6px;padding:22px 16px 18px!important;border:0!important;border-radius:28px!important;text-align:center;
-  background:linear-gradient(160deg,#17694a 0%,#0e4531 55%,#082a1d 100%)!important;box-shadow:0 18px 38px -16px rgba(0,0,0,.65)!important}
-body[data-page="profile"] .pf-head::before{content:"";position:absolute;z-index:-1;inset-inline-start:-60px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(217,189,126,.3),transparent 68%)}
-body[data-page="profile"] .pf-head::after{content:"";position:absolute;z-index:-1;inset-inline-end:-50px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(76,192,146,.22),transparent 68%)}
-body[data-page="profile"] .pf-main{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;gap:14px!important}
-body[data-page="profile"] .pf-avatar{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
-body[data-page="profile"] .pf-ring{position:relative;width:104px!important;height:104px!important;padding:4px;border-radius:50%;background:linear-gradient(145deg,#f1e0b0,#b8934a)!important;box-shadow:0 12px 28px -8px rgba(0,0,0,.6)!important}
-body[data-page="profile"] .pf-ring .profile-avatar{width:100%!important;height:100%!important;border-radius:50%!important;font-size:40px;border:0!important}
-body[data-page="profile"] .pf-plus{position:absolute!important;inset-inline-end:-2px!important;bottom:2px!important;width:32px!important;height:32px!important;border-radius:50%!important;background:#f1e0b0!important;color:#12301f!important;border:3px solid #0e4531!important;box-shadow:none!important}
-body[data-page="profile"] .pf-note{position:static!important;order:2;margin:0!important;padding:6px 14px!important;font-size:11.5px!important;border:0!important;border-radius:99px!important;background:rgba(4,23,15,.45)!important;color:#e4cd94!important;box-shadow:none!important;white-space:nowrap;max-width:100%}
-body[data-page="profile"] .pf-info{width:100%;display:grid;gap:10px;justify-items:center}
-body[data-page="profile"] .pf-name{margin:0!important;font-size:23px!important;font-weight:800;color:#fff!important}
-body[data-page="profile"] .pf-id{display:inline-flex!important;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:99px;background:rgba(4,23,15,.4);font-size:11.5px;color:rgba(246,240,226,.8)}
-body[data-page="profile"] .pf-id b{color:#f1e0b0;letter-spacing:.5px}
-body[data-page="profile"] .pf-copy{width:26px;height:26px;border-radius:50%;border:0;background:rgba(241,224,176,.18);color:#f1e0b0}
-body[data-page="profile"] .pf-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;width:100%;margin-top:4px}
-body[data-page="profile"] .pf-stat{display:grid;gap:2px;justify-items:center;padding:12px 4px;border-radius:18px;background:rgba(4,23,15,.42)!important;border:0!important;text-decoration:none;transition:transform .15s}
-body[data-page="profile"] .pf-stat:active{transform:scale(.95)}
-body[data-page="profile"] .pf-stat b{font-size:22px;font-weight:800;color:#f1e0b0!important;line-height:1.1}
-body[data-page="profile"] .pf-stat small{font-size:10.5px;color:rgba(246,240,226,.78)!important}
-body[data-page="profile"] .pf-location{display:inline-flex;align-items:center;gap:6px;margin:14px auto 0!important;padding:5px 12px;border-radius:99px;background:rgba(217,189,126,.16);color:#f1e0b0!important;font-size:12px;font-weight:700}
-body[data-page="profile"] .pf-bio{margin:10px auto 0!important;max-width:34ch;font-size:12.5px!important;line-height:1.7;color:rgba(246,240,226,.8)!important;text-align:center}
-
-/* بطاقة المستوى */
-body[data-page="profile"] .pf-level{border:0!important;border-radius:26px!important;margin-top:4px}
-body[data-page="profile"] .pf-how,body[data-page="profile"] .pf-dev{border:0!important;border-radius:16px!important}
-
-/* التبويبات كشريط مقسّم */
-body[data-page="profile"] .pf-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--nx-card-a,#0f3325);border:0!important}
-body[data-page="profile"] .pf-tabs a,body[data-page="profile"] .pf-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:0!important;border-radius:14px;background:transparent;color:var(--nx-muted,#9bb6ab);font:inherit;font-size:11.5px;font-weight:700;text-decoration:none}
-body[data-page="profile"] .pf-tabs i{font-size:16px}
-body[data-page="profile"] .pf-tabs .is-active{background:linear-gradient(135deg,#f1e0b0,#b8934a)!important;color:#12301f!important}
-
-/* لوحات أخرى */
-body[data-page="profile"] .student-progress-panel,body[data-page="profile"] .profile-details-card{border:0!important;border-radius:24px!important}
-body[data-page="profile"] .student-task-entry{border:0!important;border-radius:16px!important}
-
-/* الوضع النهاري */
-html[data-theme="light"] body[data-page="profile"] .pf-head{box-shadow:0 16px 30px -16px rgba(12,50,35,.5)!important}
-html[data-theme="light"] body[data-page="profile"] .pf-tabs{background:#fffdf6;box-shadow:0 6px 18px -12px rgba(12,50,35,.3)}
-html[data-theme="light"] body[data-page="profile"] .pf-tabs a,html[data-theme="light"] body[data-page="profile"] .pf-tabs button{color:#5d7468}
-html[data-theme="light"] body[data-page="profile"] .pf-plus{border-color:#0e4531!important}
-body[data-page="profile"] .pf-head{margin-inline:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
-body[data-page="profile"] .pf-ring{box-sizing:border-box!important;outline:0!important;border:0!important;display:block}
-body[data-page="profile"] .pf-ring .profile-avatar{box-sizing:border-box!important;margin:0!important;position:static!important;inset:auto!important;transform:none!important;display:grid;place-items:center;outline:0!important;background:linear-gradient(145deg,#1d7a55,#0d3b29)!important;color:#f1e0b0}
-body[data-page="profile"] .pf-avatar{border:0!important;outline:0!important;background:none!important}
-html[data-theme] body[data-page="profile"] .pf-ring #profileAvatar,html[data-theme] body[data-page="profile"] .pf-ring div#profileAvatar{width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#1d7a55,#0d3b29)!important;background-image:linear-gradient(145deg,#1d7a55,#0d3b29)!important;font-size:40px!important;color:#f1e0b0!important;box-shadow:none!important}
-/* نصوص البطاقة الخضراء تبقى فاتحة في الوضعين */
-html[data-theme] body[data-page="profile"] .pf-head .pf-name,html[data-theme] body[data-page="profile"] .pf-head .pf-name *{color:#fff!important}
-html[data-theme] body[data-page="profile"] .pf-head .pf-bio{color:rgba(246,240,226,.82)!important}
-html[data-theme] body[data-page="profile"] .pf-head .pf-id,html[data-theme] body[data-page="profile"] .pf-head .pf-id span{color:rgba(246,240,226,.85)!important}
-html[data-theme] body[data-page="profile"] .pf-head .pf-id b{color:#f1e0b0!important}
-html[data-theme] body[data-page="profile"] .pf-head .pf-stat small{color:rgba(246,240,226,.8)!important}
-html[data-theme] body[data-page="profile"] .pf-head .pf-copy{color:#f1e0b0!important;background:rgba(241,224,176,.18)!important}
-html[data-theme] body[data-page="profile"] #profileName,html[data-theme] body[data-page="profile"] #profileName *{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
-html[data-theme] body[data-page="profile"] #profileBio{color:rgba(246,240,226,.85)!important;-webkit-text-fill-color:rgba(246,240,226,.85)!important;opacity:1!important}
-html[data-theme] body[data-page="profile"] #profileStage{color:#f1e0b0!important;-webkit-text-fill-color:#f1e0b0!important}
-html[data-theme] body[data-page="profile"] #profileHandle{color:#f1e0b0!important;-webkit-text-fill-color:#f1e0b0!important;opacity:1!important}
+/* الملف الشخصي: التصميم القديم مع إزالة التبويبات وإضافة المهمة وبيانات الطالب */
+body[data-page="profile"] .pf-tabs,
+body[data-page="profile"] .student-task-entry,
+body[data-page="profile"] .student-empty-task,
+body[data-page="profile"] .profile-details-card .profile-section-head,
+body[data-page="profile"] .profile-details-card .profile-details-body{display:none!important}
+body[data-page="profile"] .profile-details-card{padding-block:8px!important}
