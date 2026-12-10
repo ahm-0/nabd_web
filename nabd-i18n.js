@@ -44,6 +44,7 @@
     'التطبيق': 'App', 'المظهر': 'Appearance', 'اختر النمط المريح للقراءة': 'Pick the most comfortable mode for reading', 'فاتح': 'Light', 'داكن': 'Dark',
     'سطوع التطبيق': 'App brightness', 'يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.': 'Dims the app in both light and dark modes for eye comfort.',
     'أصوات اللمس': 'Touch sounds', 'نقرات ناعمة عند الضغط على الأزرار والتنقل': 'Soft clicks on buttons and navigation',
+    'تأثير الثلج': 'Snow effect', 'ندف وبلورات ثلج متساقطة على التطبيق': 'Falling snowflakes and ice crystals',
     'لغة التطبيق': 'App language', 'اختر العربية أو English': 'Choose Arabic or English', 'العربية': 'العربية',
     'التنبيهات': 'Alerts', 'أخبار الدراسة وتذكيرات المهام': 'Study news and task reminders', 'المساعدة': 'Help',
     'تواصل مع الدعم': 'Contact support', 'أرسل استفسارك وتابع الرد': 'Send your question and follow the reply', 'حول التطبيق': 'About the app',

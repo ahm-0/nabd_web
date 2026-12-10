@@ -1,0 +1,9 @@
+/* ثلج وبلورات: طبقة الرسم + صقيع على الأطراف */
+#nabdSnow{position:fixed;inset:0;z-index:55;pointer-events:none}
+html.snow-on body::after{content:"";position:fixed;inset:0 0 auto 0;height:150px;z-index:54;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% -20%,rgba(214,236,255,.26),rgba(214,236,255,.08) 45%,transparent 72%)}
+html[data-theme="light"].snow-on body::after{background:radial-gradient(120% 100% at 50% -20%,rgba(120,170,215,.2),rgba(120,170,215,.06) 45%,transparent 72%)}
+/* لمعة جليدية على البطاقات الرئيسية */
+html.snow-on .hx-hero,html.snow-on .nx-core,html.snow-on .nx-grid>.nx-tile,html.snow-on .nx-slide,html.snow-on .nx-lb{box-shadow:inset 0 1px 0 rgba(226,242,255,.28),0 10px 24px -14px rgba(0,0,0,.6)}
+html.snow-on body .bottom-nav{box-shadow:inset 0 1px 0 rgba(226,242,255,.35),0 12px 30px -10px rgba(0,0,0,.55)!important}
+@media (prefers-reduced-motion:reduce){#nabdSnow{display:none}}
