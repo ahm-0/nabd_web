@@ -1,0 +1,17 @@
+/* انتقال بين الأقسام + مؤشر التحميل */
+html.nav-out body>.app,html.nav-out body>main,html.nav-out body .auth-page{opacity:.55;transform:scale(.985);transition:opacity .12s ease,transform .12s ease}
+#navLoader{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none;opacity:0;transition:opacity .15s;
+  background:radial-gradient(circle at 50% 45%,rgba(4,23,15,.55),rgba(4,23,15,.82));color:#f1e0b0}
+html[data-theme="light"] #navLoader{background:radial-gradient(circle at 50% 45%,rgba(245,239,224,.6),rgba(245,239,224,.88));color:#0c3223}
+html.nav-wait #navLoader{opacity:1}
+#navLoader b{font-size:13.5px;font-weight:700;letter-spacing:.2px}
+.nl-ring{position:relative;width:74px;height:74px;display:grid;place-items:center;font-size:30px}
+.nl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(217,189,126,.22);border-top-color:#d9bd7e;border-right-color:#d9bd7e;animation:nlSpin .8s linear infinite}
+.nl-ring i{animation:nlSpinR 3.2s linear infinite;filter:drop-shadow(0 0 8px rgba(190,225,255,.7))}
+@keyframes nlSpin{to{transform:rotate(360deg)}}@keyframes nlSpinR{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.nl-ring::before,.nl-ring i{animation:none}}
+
+/* حساسية اللمس: لا تأخير نقر، لا تكبير بالنقر المزدوج، ضغط أهدأ */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,button,[role="button"],.nx-tile,.nx-core,.nx-slide,.bottom-link{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.is-pressed{transform:scale(.972)!important}

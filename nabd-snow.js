@@ -84,8 +84,11 @@
     for (var i = 0; i < N; i++) flakes.push(make(true));
     addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
-    document.addEventListener('pointerdown', function (e) {
-      if (!on || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return; burst(e.clientX, e.clientY);
+    var tx = 0, ty = 0, tt = 0;
+    document.addEventListener('pointerdown', function (e) { tx = e.clientX; ty = e.clientY; tt = performance.now(); }, { passive: true });
+    document.addEventListener('pointerup', function (e) {
+      if (!on || performance.now() - tt > 350 || Math.abs(e.clientX - tx) > 10 || Math.abs(e.clientY - ty) > 10) return;
+      if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return; burst(e.clientX, e.clientY);
     }, { passive: true });
     var sw = document.getElementById('nabdSnowSwitch');
     if (sw) { sw.checked = on; sw.addEventListener('change', function () { window.nabdSnowSet(sw.checked); }); }

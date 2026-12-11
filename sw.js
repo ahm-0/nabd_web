@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-09-sci-v136';
+const CACHE_VERSION = '2026-12-09-sci-v137';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -86,7 +86,7 @@ const APP_SHELL = [
   './nabd-material.css',
   './nabd-showcase.css',
   './auth-pro.css',
-  './auth-sy.css','./auth-setup.css','./nabd-sy.css','./nabd-profile2.css','./nabd-home2.css','./nabd-home2.js','./nabd-i18n.js','./nabd-fast.css','./nabd-snow.css','./nabd-snow.js','./pro-fx.js','./pro-fx.css','./ai.html','./ai-agent.js','./ai-agent.css',
+  './auth-sy.css','./auth-setup.css','./nabd-sy.css','./nabd-profile2.css','./nabd-home2.css','./nabd-home2.js','./nabd-i18n.js','./nabd-fast.css','./nabd-snow.css','./nabd-transition.css','./nabd-transition.js','./nabd-snow.js','./pro-fx.js','./pro-fx.css','./ai.html','./ai-agent.js','./ai-agent.css',
   './assets/auth/eagle-gold.webp',
   './nabd-profile.css',
   './assets/bundle/all.min.e8e1e872.css',
