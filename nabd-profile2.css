@@ -1,5 +1,9 @@
 /* الملف الشخصي: التصميم القديم مع إزالة التبويبات وإضافة المهمة وبيانات الطالب */
 body[data-page="profile"] .pf-tabs,
+body[data-page="profile"] .student-progress-panel,
+body[data-page="profile"] .pf-bio,
+body[data-page="profile"] #pfLevel,
+body[data-page="profile"] .pf-level,
 body[data-page="profile"] .student-task-entry,
 body[data-page="profile"] .student-empty-task,
 body[data-page="profile"] .profile-details-card .profile-section-head,
@@ -25,3 +29,5 @@ body[data-page="profile"] .profile-details-card{padding-block:8px!important}
 html[data-theme="light"] .pf-streak,body.light .pf-streak{background:linear-gradient(160deg,#fffdf6,#f5efe0);color:#4a3a14;box-shadow:inset 0 0 0 1px rgba(184,147,74,.25)}
 html[data-theme="light"] .pfs-n b,body.light .pfs-n b{color:#8a6a24}
 html[data-theme="light"] .pfs-week u,body.light .pfs-week u{background:rgba(184,147,74,.12)}
+html[data-theme] body[data-page="profile"] .profile-details-card .profile-section-head,
+html[data-theme] body[data-page="profile"] .profile-details-card .profile-details-body{display:none!important}
