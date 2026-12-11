@@ -2,13 +2,14 @@
 body[data-page="profile"] .pf-tabs,
 body[data-page="profile"] .student-progress-panel,
 body[data-page="profile"] .pf-bio,
-body[data-page="profile"] #pfLevel,
-body[data-page="profile"] .pf-level,
 body[data-page="profile"] .student-task-entry,
 body[data-page="profile"] .student-empty-task,
 body[data-page="profile"] .profile-details-card .profile-section-head,
 body[data-page="profile"] .profile-details-card .profile-details-body{display:none!important}
 body[data-page="profile"] .profile-details-card{padding-block:8px!important}
+
+body[data-page="profile"] #pfLadder,
+body[data-page="profile"] .pf-ladder{display:none!important}
 
 /* بطاقة أيام الالتزام */
 .pf-streak{order:2!important;margin:12px 10px 0;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(160deg,#0b2a1f,#061a13);box-shadow:inset 0 1px 0 rgba(241,224,176,.14);color:#f1e0b0}
