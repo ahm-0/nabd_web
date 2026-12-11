@@ -1,0 +1,24 @@
+/* صفحة الاختبارات: المواد على شكل عمودين، وعند اختيار مادة تظهر اختباراتها */
+body[data-page="tests"] .tc-wrap{grid-column:1/-1;display:grid;gap:14px;animation:tcIn .28s ease both}
+@keyframes tcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tc-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tc-subj{appearance:none;border:0;cursor:pointer;font:inherit;color:var(--fl-text,var(--text,#0e3324));text-align:center;
+  display:grid;justify-items:center;align-content:center;gap:7px;min-height:150px;padding:18px 10px 14px;
+  border-radius:var(--fl-r,22px);background:var(--fl-tint,rgba(150,230,198,.14));transition:transform .15s ease,background .2s ease;-webkit-tap-highlight-color:transparent}
+.tc-subj:active{transform:scale(.97)}
+.tc-ic{width:56px;height:56px;border-radius:19px;display:grid;place-items:center;font-size:24px;color:#fff;
+  background:linear-gradient(135deg,var(--ha,#218c61),var(--hb,#57d7a4));box-shadow:0 8px 18px -8px var(--hb,#57d7a4)}
+.tc-subj[data-cat="literary"] .tc-ic{background:linear-gradient(135deg,#cfa230,#d4ad49);box-shadow:0 8px 18px -8px #d4ad49}
+.tc-subj b{font-size:16px;font-weight:800;line-height:1.35}
+.tc-subj small{font-size:12px;color:var(--fl-muted,var(--muted,#6b9987))}
+.tc-pill{display:inline-block;margin-top:1px;padding:3px 11px;border-radius:99px;font-size:11.5px;font-weight:700;
+  background:rgba(150,230,198,.2);color:var(--fl-text,var(--text,#0e3324))}
+.tc-pill.done{background:linear-gradient(135deg,var(--ha,#218c61),var(--hb,#57d7a4));color:#fff}
+.tc-head{display:flex;align-items:center;gap:10px}
+.tc-back{appearance:none;border:0;cursor:pointer;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:16px;
+  color:var(--fl-text,var(--text,#0e3324));background:var(--fl-tint,rgba(150,230,198,.14))}
+.tc-head h3{margin:0;flex:1;font-size:18px;font-weight:800;color:var(--fl-text,var(--text,#0e3324))}
+.tc-head span{font-size:12.5px;color:var(--fl-muted,var(--muted,#6b9987))}
+.tc-tests{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:720px){.tc-tests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){body[data-page="tests"] .tc-wrap{animation:none}.tc-subj{transition:none}}

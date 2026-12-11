@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-09-sci-v148';
+const CACHE_VERSION = '2026-12-09-sci-v149';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -61,6 +61,8 @@ const APP_SHELL = [
   './nabd-motion.css',
   './nabd-sections.css',
   './nabd-flat.css',
+  './nabd-tests-ui.css',
+  './nabd-tests-ui.js',
   './nabd-tools.css',
   './nabd-news-chat.css',
   './nabd-ptr.js',
