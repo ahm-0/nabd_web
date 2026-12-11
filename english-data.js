@@ -8,15 +8,7 @@ const _bacUnit = k => (k < 14 ? 'Future Careers · ' + (k + 1) : 'Success · ' +
 window.EN_SECTIONS = {
   bac: { key: 'bac', title: 'البكلوريا (أدبي)', sub: 'مفردات كتاب الطالب وكتاب النشاط · الثالث الثانوي الأدبي', icon: '🎓', color: '#6366f1', prefix: 'a', free: 10, stages: _chunk(window.EN_BAC_WORDS && window.EN_BAC_WORDS.length ? _w(window.EN_BAC_WORDS) : [..._BAC_FC, ..._BAC_SU], 5, 'a', () => 'كلمات جديدة') },
   sci: { key: 'sci', title: 'البكلوريا (علمي)', sub: 'مفردات كتاب الطالب · الثالث الثانوي العلمي', icon: '🔬', color: '#0ea5a4', prefix: 's', free: 10, stages: _chunk(_w(window.EN_SCI_WORDS || []), 5, 's', () => 'كلمات جديدة') },
-  nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 10,
-    stages: [{ id: 'n01', title: 'الأساسيات', words: [
-      { en: 'Hello', ar: 'مرحباً', ic: '👋', ex: 'Hello, my name is Sara.', exAr: 'مرحباً، اسمي سارة.' }, { en: 'Thank you', ar: 'شكراً لك', ic: '🙏', ex: 'Thank you for your help.', exAr: 'شكراً لك على مساعدتك.' },
-      { en: 'Water', ar: 'ماء', ic: '💧', ex: 'I drink water every day.', exAr: 'أشرب الماء كل يوم.' }, { en: 'Book', ar: 'كتاب', ic: '📘', ex: 'This book is very useful.', exAr: 'هذا الكتاب مفيد جداً.' },
-      { en: 'Friend', ar: 'صديق', ic: '🧑‍🤝‍🧑', ex: 'He is my best friend.', exAr: 'هو أفضل صديق لي.' }, { en: 'School', ar: 'مدرسة', ic: '🏫', ex: 'We go to school by bus.', exAr: 'نذهب إلى المدرسة بالحافلة.' }] },
-    { id: 'n02', title: 'حياتي اليومية', words: [
-      { en: 'Family', ar: 'عائلة', ic: '👨‍👩‍👧', ex: 'I love my family.', exAr: 'أحب عائلتي.' }, { en: 'Teacher', ar: 'معلّم', ic: '🧑‍🏫', ex: 'The teacher explains the lesson.', exAr: 'المعلّم يشرح الدرس.' },
-      { en: 'Morning', ar: 'صباح', ic: '🌅', ex: 'Good morning, everyone!', exAr: 'صباح الخير للجميع!' }, { en: 'Happy', ar: 'سعيد', ic: '😊', ex: 'I am happy today.', exAr: 'أنا سعيد اليوم.' },
-      { en: 'Apple', ar: 'تفاحة', ic: '🍎', ex: 'She eats an apple.', exAr: 'هي تأكل تفاحة.' }, { en: 'Learn', ar: 'يتعلّم', ic: '🧠', ex: 'We learn something new.', exAr: 'نتعلّم شيئاً جديداً.' }] }] }
+  nine: { key: 'nine', title: 'الصف التاسع', sub: 'مفردات كتاب الطالب وكتاب النشاط · الصف التاسع', icon: '📘', color: '#0ea5a4', prefix: 'n', free: 10, stages: _chunk(_w(window.EN_NINE_WORDS || []), 5, 'n', () => 'كلمات جديدة') }
 };
 /* قسم PRO: عدّل النصوص هنا عند اعتماد طريقة التفعيل */
 window.EN_PRO = {
