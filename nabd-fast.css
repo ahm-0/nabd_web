@@ -10,3 +10,6 @@ html[data-fx="next"]::view-transition-new(root),html[data-fx="prev"]::view-trans
 body.md-page-ready .app,body.md-page-ready .auth-page{animation:nabdFIn .1s ease-out both!important}
 body.md-page-leaving .app,body.md-page-leaving .auth-page{animation:none!important}
 .tile,.nx-tile,.nx-core,.nx-slide,.bottom-link{transition-duration:.12s!important}
+
+/* أداء: إلغاء التمويه الثقيل (backdrop-filter) عدا الشريط السفلي، وتأجيل رسم العناصر خارج الشاشة */
+*:not(.bottom-nav):not(#bottomNav),*:not(.bottom-nav):not(#bottomNav)::before,*:not(.bottom-nav):not(#bottomNav)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

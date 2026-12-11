@@ -1,0 +1,30 @@
+/* برنامج الختم: خطوط واضحة وتباين أعلى */
+body[data-page="completion"] .completion-page{font-weight:600}
+body[data-page="completion"] .completion-hero h2{font-size:26px;font-weight:900}
+body[data-page="completion"] .completion-hero p,body[data-page="completion"] .completion-baccalaureate>header p{font-size:14px;font-weight:600;line-height:1.8;opacity:.95}
+body[data-page="completion"] .completion-baccalaureate>header h3{font-size:21px;font-weight:900}
+body[data-page="completion"] .eyebrow{font-size:13px;font-weight:800}
+body[data-page="completion"] .completion-track-card{font-weight:800;font-size:15px}
+body[data-page="completion"] .completion-track-card small,body[data-page="completion"] .completion-track-card span{font-size:13px;font-weight:700}
+body[data-page="completion"] .completion-schedule-head h4{font-size:20px;font-weight:900;line-height:1.5;color:#f1e0b0}
+body[data-page="completion"] .completion-schedule-head p{font-size:14px;font-weight:600;opacity:.92}
+body[data-page="completion"] .completion-schedule-head>div>div>span{font-size:13px;font-weight:800;color:#d9bd7e}
+body[data-page="completion"] .completion-schedule-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:10px}
+body[data-page="completion"] .completion-schedule-count{grid-column:1/-1;font-size:13px;font-weight:800;text-align:center;opacity:.9}
+body[data-page="completion"] .completion-schedule-action{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:14px;font-size:15px!important;font-weight:800!important;opacity:1!important;background:rgba(241,224,176,.14)!important;color:#f1e0b0!important}
+body[data-page="completion"] .completion-schedule-action span{font-size:15px!important;font-weight:800!important;opacity:1!important;color:inherit!important}
+body[data-page="completion"] .completion-schedule-action.saved{background:linear-gradient(145deg,#d9bd7e,#b8934a)!important;color:#1b1405!important}
+body[data-page="completion"] .completion-program-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body[data-page="completion"] .completion-program-tab{min-height:46px;padding:0 6px;font-size:14.5px;font-weight:800;border-radius:14px;justify-content:center;white-space:nowrap}
+body[data-page="completion"] .completion-schedule-list{display:grid;gap:9px}
+body[data-page="completion"] .completion-schedule-row{display:grid;grid-template-columns:38px 1fr;grid-template-areas:"i b" "i t";gap:2px 12px;align-items:center;padding:12px 14px;border-radius:16px}
+body[data-page="completion"] .completion-schedule-index{grid-area:i;width:36px;height:36px;font-size:14px;font-weight:900}
+body[data-page="completion"] .completion-schedule-row>div{grid-area:b;display:flex;flex-direction:column;gap:5px;min-width:0}
+body[data-page="completion"] .completion-schedule-row>div b{font-size:16px;font-weight:800;line-height:1.55;color:var(--text,#f4ecd6)}
+body[data-page="completion"] .completion-schedule-row>div small{display:inline-flex;align-items:center;gap:6px;width:fit-content;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(217,189,126,.16);color:#e7cf93}
+body[data-page="completion"] .completion-schedule-row time{grid-area:t;font-size:13.5px;font-weight:800;color:#d9bd7e;opacity:1}
+html[data-theme="light"] body[data-page="completion"] .completion-schedule-head h4{color:#6b4f12}
+html[data-theme="light"] body[data-page="completion"] .completion-schedule-row>div b{color:#2a2208}
+html[data-theme="light"] body[data-page="completion"] .completion-schedule-row>div small{background:rgba(184,147,74,.16);color:#6b4f12}
+html[data-theme="light"] body[data-page="completion"] .completion-schedule-row time{color:#8a6a24}
+html[data-theme="light"] body[data-page="completion"] .completion-schedule-action{background:rgba(184,147,74,.16)!important;color:#6b4f12!important}
