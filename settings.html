@@ -33,7 +33,7 @@
 <script src="nabd-smooth.js" defer></script>
 <script src="screen-guard.js" defer></script><script src="nabd-points.js" defer></script><script src="nabd-badges.js" defer></script><script src="nabd-motion.js" defer></script><script src="nabd-fx.js" defer></script><link rel="stylesheet" href="nabd-perf.css"><script src="nabd-sound.js" defer></script>
 <link rel="stylesheet" href="nabd-sy.css">
-<script src="nabd-i18n.js"></script><script src="nabd-prefs.js"></script>
+<script src="nabd-i18n.js"></script><script src="nabd-prefs.js"></script><link rel="stylesheet" href="nabd-prefs.css">
 <link rel="stylesheet" href="nabd-fast.css">
 <link rel="stylesheet" href="nabd-snow.css"><script src="nabd-snow.js" defer></script>
 <link rel="stylesheet" href="nabd-transition.css"><script src="nabd-transition.js" defer></script><script src="nabd-streak.js" defer></script>
@@ -52,30 +52,35 @@
         <button class="st-row" type="button" id="verifyRow" data-verify-open><span class="st-ico blue"><i class="fa-solid fa-circle-check"></i></span><span class="st-txt"><b>طلب توثيق الحساب</b><small id="verifyStatusText">احصل على شارة التوثيق بجانب اسمك</small></span><i class="fa-solid fa-chevron-left st-arrow"></i></button>
       </div></section>
 
-            <section class="st-group" aria-labelledby="stLook"><h3 id="stLook">المظهر</h3><div class="st-card">
-        <div class="st-row st-static"><span class="st-ico sun"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>المظهر</b><small id="settingsThemeStatus">اختر النمط المريح للقراءة</small></span></div>
-        <div class="st-theme" role="group" aria-label="اختيار مظهر التطبيق"><button class="theme-choice" type="button" data-theme-choice="light"><i class="fa-solid fa-sun"></i><b>فاتح</b></button><button class="theme-choice" type="button" data-theme-choice="dark"><i class="fa-solid fa-moon"></i><b>داكن</b></button></div>
-        <div class="st-bright"><div class="st-bright-h"><i class="fa-solid fa-sun"></i><b>سطوع التطبيق</b><span id="brightVal">100%</span></div><div class="st-bright-r"><i class="fa-regular fa-moon"></i><input type="range" id="brightRange" min="30" max="100" step="1" value="100" aria-label="سطوع التطبيق"><i class="fa-solid fa-sun"></i></div><small>يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.</small></div>
-      </div></section>
-
-      <section class="st-group" aria-labelledby="stHome"><h3 id="stHome">الشاشة الرئيسية</h3><div class="st-card">
+            <section class="st-group" aria-labelledby="stHome"><h3 id="stHome">الشاشة الرئيسية</h3><div class="st-card">
+        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-table-cells-large"></i></span><span class="st-txt"><b>شكل الأقسام</b><small>شبكة بطاقات أو شرائط من طرف لطرف</small></span></div>
+        <div class="st-theme" role="group" aria-label="شكل الأقسام"><button class="theme-choice" type="button" data-seg="home_layout" data-val="grid"><i class="fa-solid fa-table-cells-large"></i><b>شبكة</b></button><button class="theme-choice" type="button" data-seg="home_layout" data-val="list"><i class="fa-solid fa-list"></i><b>شرائط</b></button></div>
+        <div class="st-row st-static"><span class="st-ico blue"><i class="fa-solid fa-layer-group"></i></span><span class="st-txt"><b>حجم البطاقات</b><small>التصغير يعرض عدداً أكبر من الأقسام</small></span></div>
+        <div class="st-theme" role="group" aria-label="حجم البطاقات"><button class="theme-choice" type="button" data-seg="card_size" data-val="cozy"><i class="fa-solid fa-square"></i><b>مريحة</b></button><button class="theme-choice" type="button" data-seg="card_size" data-val="compact"><i class="fa-solid fa-layer-group"></i><b>مصغّرة</b></button></div>
+        <label class="st-row"><span class="st-ico blue"><i class="fa-solid fa-circle-info"></i></span><span class="st-txt"><b>إظهار وصف البطاقات</b><small>النص التوضيحي أسفل كل قسم</small></span><input class="switch" type="checkbox" data-pref="desc" checked></label>
         <label class="st-row"><span class="st-ico mint"><i class="fa-solid fa-robot"></i></span><span class="st-txt"><b>شريط وكيل نبض</b><small>اختصار الذكاء الاصطناعي أعلى الرئيسية</small></span><input class="switch" type="checkbox" data-pref="ai" checked></label>
         <label class="st-row"><span class="st-ico amber"><i class="fa-solid fa-hourglass-half"></i></span><span class="st-txt"><b>عداد الامتحانات</b><small>بطاقة العد التنازلي للامتحان</small></span><input class="switch" type="checkbox" data-pref="exam" checked></label>
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-bolt"></i></span><span class="st-txt"><b>المكثفات</b><small>شرائح المراجعة السريعة</small></span><input class="switch" type="checkbox" data-pref="slides" checked></label>
-        <label class="st-row"><span class="st-ico blue"><i class="fa-solid fa-circle-info"></i></span><span class="st-txt"><b>وصف البطاقات</b><small>النص التوضيحي أسفل كل قسم</small></span><input class="switch" type="checkbox" data-pref="desc" checked></label>
-        <label class="st-row"><span class="st-ico coral"><i class="fa-solid fa-certificate"></i></span><span class="st-txt"><b>شارة «جديد»</b><small>تظهر على الأقسام المضافة حديثاً</small></span><input class="switch" type="checkbox" data-pref="badges" checked></label>
+        <label class="st-row"><span class="st-ico mint"><i class="fa-solid fa-arrows-rotate"></i></span><span class="st-txt"><b>التقليب التلقائي</b><small>تغيير شرائح المكثفات تلقائياً كل بضع ثوانٍ</small></span><input class="switch" type="checkbox" data-pref="flip" checked></label>
+        <label class="st-row"><span class="st-ico blue"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="st-txt"><b>آخر ما فتحته</b><small>وصول سريع لآخر الأقسام المستخدمة</small></span><input class="switch" type="checkbox" data-pref="recent" checked></label>
+        <label class="st-row"><span class="st-ico coral"><i class="fa-solid fa-certificate"></i></span><span class="st-txt"><b>شارات الأقسام</b><small>مثل: جديد، مكثفة</small></span><input class="switch" type="checkbox" data-pref="badges" checked></label>
         <label class="st-row"><span class="st-ico amber"><i class="fa-solid fa-ranking-star"></i></span><span class="st-txt"><b>لوحة الشرف</b><small>بطاقة الترتيب أسفل الرئيسية</small></span><input class="switch" type="checkbox" data-pref="lb" checked></label>
       </div></section>
 
-      <section class="st-group" aria-labelledby="stFx"><h3 id="stFx">التفاعل والتأثيرات</h3><div class="st-card">
+<section class="st-group" aria-labelledby="stApp"><h3 id="stApp">التطبيق</h3><div class="st-card">
+        <div class="st-row st-static"><span class="st-ico sun"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>المظهر</b><small id="settingsThemeStatus">اختر النمط المريح للقراءة</small></span></div>
+        <div class="st-theme" role="group" aria-label="اختيار مظهر التطبيق"><button class="theme-choice" type="button" data-theme-choice="light"><i class="fa-solid fa-sun"></i><b>فاتح</b></button><button class="theme-choice" type="button" data-theme-choice="dark"><i class="fa-solid fa-moon"></i><b>داكن</b></button></div>
+        <div class="st-bright"><div class="st-bright-h"><i class="fa-solid fa-sun"></i><b>سطوع التطبيق</b><span id="brightVal">100%</span></div><div class="st-bright-r"><i class="fa-regular fa-moon"></i><input type="range" id="brightRange" min="30" max="100" step="1" value="100" aria-label="سطوع التطبيق"><i class="fa-solid fa-sun"></i></div><small>يخفّض إضاءة التطبيق في الوضعين النهاري والليلي لراحة العين.</small></div>
+        <div class="st-row st-static"><span class="st-ico amber"><i class="fa-solid fa-palette"></i></span><span class="st-txt"><b>لون التطبيق</b><small>لون الأزرار والعناصر الرئيسية</small></span></div>
+        <div class="st-accents" role="group" aria-label="لون التطبيق"><button type="button" class="st-acc" data-accent-choice="green" style="--c:#1f9a6a" aria-label="أخضر"><i class="fa-solid fa-check"></i></button><button type="button" class="st-acc" data-accent-choice="blue" style="--c:#3f7fdc" aria-label="أزرق"><i class="fa-solid fa-check"></i></button><button type="button" class="st-acc" data-accent-choice="purple" style="--c:#8a4fd0" aria-label="بنفسجي"><i class="fa-solid fa-check"></i></button><button type="button" class="st-acc" data-accent-choice="rose" style="--c:#d84a7a" aria-label="وردي"><i class="fa-solid fa-check"></i></button><button type="button" class="st-acc" data-accent-choice="orange" style="--c:#e0702a" aria-label="برتقالي"><i class="fa-solid fa-check"></i></button></div>
+        <div class="st-row st-static"><span class="st-ico violet"><i class="fa-solid fa-text-height"></i></span><span class="st-txt"><b>حجم الخط</b><small>كبّر أو صغّر النصوص في كل التطبيق</small></span></div>
+        <div class="st-fs"><span style="font-size:12px">أ</span><input id="fsRange" type="range" min="90" max="125" step="5" value="100" aria-label="حجم الخط"><span style="font-size:20px">أ</span></div>
+        <div class="st-fs-prev">هكذا يظهر النص في التطبيق بالحجم المختار.</div>
         <label class="st-row"><span class="st-ico mint"><i class="fa-regular fa-snowflake"></i></span><span class="st-txt"><b>تأثير الثلج</b><small>ندف وبلورات ثلج متساقطة على التطبيق</small></span><input id="nabdSnowSwitch" class="switch" type="checkbox" checked></label>
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-volume-high"></i></span><span class="st-txt"><b>أصوات اللمس</b><small>نقرات ناعمة عند الضغط على الأزرار والتنقل</small></span><input id="nabdSoundSwitch" class="switch" type="checkbox" checked></label>
         <label class="st-row"><span class="st-ico violet"><i class="fa-solid fa-mobile-screen"></i></span><span class="st-txt"><b>الاهتزاز عند الضغط</b><small>اهتزاز خفيف عند فتح الأقسام</small></span><input class="switch" type="checkbox" data-pref="vib" checked></label>
         <label class="st-row"><span class="st-ico mint"><i class="fa-solid fa-hand-pointer"></i></span><span class="st-txt"><b>تأثير الضغط</b><small>توهج وانضغاط البطاقات عند اللمس</small></span><input class="switch" type="checkbox" data-pref="press" checked></label>
         <label class="st-row"><span class="st-ico blue"><i class="fa-solid fa-spinner"></i></span><span class="st-txt"><b>تأثير الانتقال</b><small>تعتيم ومؤشر تحميل عند التنقل بين الأقسام</small></span><input class="switch" type="checkbox" data-pref="trans" checked></label>
-      </div></section>
-
-      <section class="st-group" aria-labelledby="stNot"><h3 id="stNot">الإشعارات</h3><div class="st-card">
         <label class="st-row"><span class="st-ico amber"><i class="fa-regular fa-bell"></i></span><span class="st-txt"><b>التنبيهات</b><small>أخبار الدراسة وتذكيرات المهام</small></span><input id="notificationsSwitch" class="switch" type="checkbox"></label>
       </div></section>
 
