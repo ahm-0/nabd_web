@@ -8,7 +8,7 @@
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
 
   var cv, ctx, W = 0, H = 0, dpr = 1, flakes = [], bursts = [], raf = 0, last = 0, wind = 0, windT = 0, sprites = {};
-  var N = Math.min(46, Math.max(26, Math.round(innerWidth / 11)));
+  var N = Math.min(24, Math.max(13, Math.round(innerWidth / 21)));
   var TINTS = ['255,255,255', '226,242,255', '255,247,226'];
 
   function crystal(size, tint) {            // بلورة سداسية الأذرع تُرسم مرة واحدة كصورة جاهزة
