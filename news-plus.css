@@ -7,6 +7,8 @@ body[data-page="news"] .comment .comment-actions{margin-top:8px}
 body[data-page="news"] .comment-thread-item p{display:block;margin:8px 0 0!important;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);line-height:1.75}
 body[data-page="news"] .comment-thread-head{align-items:center;gap:10px}
 body[data-page="news"] .comment-thread-head>div{display:flex;flex-direction:column;gap:1px}
-body[data-page="news"] .news-shell{padding-bottom:140px!important}
-body[data-page="news"] .app{padding-bottom:80px}
-@media(max-width:560px){body[data-page="news"] .news-shell{padding-bottom:132px!important}}
+body[data-page="news"] .app{padding-bottom:0!important}
+body[data-page="news"].news-admin .news-shell{padding-bottom:var(--nw-dock,150px)!important}
+/* تعليقات النافذة: الاسم في مكانه والتعليق يبدأ من سطر جديد */
+.ig-t .ig-n{display:flex;align-items:center;gap:4px;width:100%;margin:0 0 3px}
+.ig-t{display:block}
