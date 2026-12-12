@@ -1,0 +1,9 @@
+/* تأثير تفضيلات الإعدادات */
+html.pref-no-ai .hx-ai,html.pref-no-exam .nx-exam,html.pref-no-lb .nx-lb,html.pref-no-slides .nx-carousel,
+html.pref-no-slides .nx-sec-h:has(+ .nx-carousel){display:none!important}
+html.pref-no-desc .nx-tile small,html.pref-no-desc .nx-core small{display:none!important}
+html.pref-no-badges .nx-new,html.pref-no-badges .nx-badge{display:none!important}
+html.pref-no-press .fx-ripple{display:none!important}
+html.pref-no-press .is-pressed{transform:none!important;filter:none!important}
+html.pref-no-trans #navLoader{display:none!important}
+html.pref-no-trans.nav-out body>.app,html.pref-no-trans.nav-out body>main,html.pref-no-trans.nav-out body .auth-page{opacity:1!important;transform:none!important}

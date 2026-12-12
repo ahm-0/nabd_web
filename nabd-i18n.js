@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var KEY = 'nabd_lang', de = document.documentElement, lang = 'ar';
-  try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'ar'; } catch (e) { /* تجاهل */ }
+  try { localStorage.removeItem(KEY); } catch (e) { /* تجاهل */ } /* العربية فقط: أُلغي زر تبديل اللغة */
   window.nabdLang = lang;
   if (lang === 'en') { de.lang = 'en'; de.classList.add('lang-en'); } /* نُبقي اتجاه التخطيط RTL لثبات الصفحات، والنص الإنكليزي يُعرض LTR عبر unicode-bidi */
 

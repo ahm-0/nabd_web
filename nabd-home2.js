@@ -24,6 +24,6 @@
   /* اهتزاز خفيف فقط عند نقرة حقيقية (لا عند التمرير) */
   document.addEventListener('click', function (e) {
     var el = e.target.closest && e.target.closest(SEL);
-    if (el) { try { navigator.vibrate && navigator.vibrate(8); } catch (x) { /* غير مدعوم */ } }
+    if (el) { try { !document.documentElement.classList.contains('pref-no-vib') && navigator.vibrate && navigator.vibrate(8); } catch (x) { /* غير مدعوم */ } }
   }, true);
 })();
