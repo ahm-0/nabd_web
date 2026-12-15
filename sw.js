@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-09-sci-v149';
+const CACHE_VERSION = '2026-12-15-perf-v150';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -6,7 +6,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './about.html',
-  './admin-dashboard.html',
+  
   './chat.html',
   './private-chat.html',
   './advertising.html',
@@ -46,17 +46,17 @@ const APP_SHELL = [
   './universities.html',
   './uni-labs.html',
   './uni-labs.css',
-  './uni-labs.js','./nabd-sound.js','./nabd-rewards.js','./nabd-rewards.css','./frames/f_elite.svg','./frames/f_conq.svg','./frames/f_gold.svg','./frames/f_flame.svg','./frames/f_pulse.svg','./frames/f_diamond.svg','./frames/f_silver.svg','./frames/f_shield.svg','./frames/f_horns.svg','./science-diagrams.html','./sci2.js','./sci2.css','./sci2-data.js','./sci.css','./sci.js','./sci-data.js','./english.html','./english.css','./english.js','./english-bac.js','./english-sci.js','./english-nine.js','./shamcash-qr.jpg','./english-data.js','./nabd-submit.js','./nabd-submit.css','./lab3d.html','./lab3d/engine.js','./lab3d/models.js','./lab3d/models2d.js','./lab3d/glb.js','./lab3d/models-glb.js','./lab3d/app.css','./lab3d/app.js',
+  './uni-labs.js','./nabd-sound.js','./nabd-rewards.js','./nabd-rewards.css','./frames/f_elite.svg','./frames/f_conq.svg','./frames/f_gold.svg','./frames/f_flame.svg','./frames/f_pulse.svg','./frames/f_diamond.svg','./frames/f_silver.svg','./frames/f_shield.svg','./frames/f_horns.svg','./science-diagrams.html','./sci2.js','./sci2.css','./sci2-data.js','./sci.css','./sci.js','./sci-data.js','./english.html','./english.css','./english.js','./english-bac.js','./english-sci.js','./english-nine.js','./english-data.js','./nabd-submit.js','./nabd-submit.css','./lab3d.html','./lab3d/engine.js','./lab3d/models.js','./lab3d/models2d.js','./lab3d/glb.js','./lab3d/models-glb.js','./lab3d/app.css','./lab3d/app.js',
   './university-admission-2026.html',
   './university-directory.html',
   './university-info.html',
   './university-majors.html',
   './premium.html',
-  './premium-admin.html',
-  './styles.css',
-  './screening-exam.css','./exam-tasks.css','./exam-tasks.html',
-  './nabd-theme.css',
-  './nabd-navigation.js',
+  
+  
+  './screening-exam.css','./screening-exam.html','./exam-tasks.css','./exam-tasks.html',
+  
+  
   './nabd-pro.css',
   './nabd-motion.css',
   './nabd-sections.css',
@@ -88,7 +88,7 @@ const APP_SHELL = [
   './nabd-material.css',
   './nabd-showcase.css',
   './auth-pro.css',
-  './auth-sy.css','./auth-setup.css','./nabd-sy.css','./nabd-profile2.css','./nabd-home2.css','./nabd-home2.js','./nabd-i18n.js','./nabd-fast.css','./nabd-snow.css','./nabd-transition.css','./nabd-transition.js','./nabd-streak.js','./nabd-prefs.js','./nabd-prefs.css','./accent-blue.css','./accent-purple.css','./accent-rose.css','./accent-orange.css','./completion-plus.css','./news-plus.css','./news-plus.js','./completion-plus.js','./completion-program.html','./nabd-snow.js','./pro-fx.js','./pro-fx.css','./ai.html','./ai-agent.js','./ai-agent.css',
+  './auth-sy.css','./auth-setup.css','./nabd-sy.css','./nabd-profile2.css','./nabd-home2.css','./nabd-home2.js','./nabd-i18n.js','./nabd-fast.css','./nabd-snow.css','./nabd-transition.css','./nabd-transition.js','./nabd-streak.js','./nabd-prefs.js','./nabd-prefs.css','./completion-plus.css','./news-plus.css','./news-plus.js','./completion-plus.js','./nabd-snow.js','./pro-fx.js','./pro-fx.css','./ai.html','./ai-agent.js','./ai-agent.css',
   './assets/auth/eagle-gold.webp',
   './nabd-profile.css',
   './assets/bundle/all.min.e8e1e872.css',
@@ -105,54 +105,55 @@ const APP_SHELL = [
   './nabd-whatsapp.css',
   './nabd-news.css',
   './nabd-support-chat.js',
-  './nabd-admin-portal.css',
+  
   './nabd-smooth.js',
-  './nabd-ui.css',
+  
   './exam-card.css',
   './screen-guard.js',
   './assets/badge/verified.svg',
   './exam-card.js',
   './assets/exam-card/emblem.webp',
-  './vendor/html2canvas/html2canvas.min.js',
-  './vendor/chart/chart.umd.js',
+  
+  
   './curriculum-cards.css',
   './channels.css',
   './chat.css',
   './chat-app.css',
   './chat-app.js',
   './notifications.css',
-  './nabd-admin-ui.css',
+  
   './premium.css',
-  './nabd-app.js',
+  
   './auth.js',
   './premium.js',
-  './premium-admin.js',
-  './supabase-client.js',
-  './pwa.js',
+  
+  
+  
   './sw.js',
   './manifest.json',
-  './material-ui.css',
-  './material-ui.js',
-  './vendor/fontawesome/css/all.min.css',
+  
+  
+  
   './vendor/fontawesome/webfonts/fa-brands-400.woff2',
   './vendor/fontawesome/webfonts/fa-regular-400.woff2',
   './vendor/fontawesome/webfonts/fa-solid-900.woff2',
   './vendor/fontawesome/webfonts/fa-v4compatibility.woff2',
-  './vendor/supabase/supabase.js',
+  
   './assets/nabd-logo.jpg',
   './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/icon-maskable-512.png'
+  
+  
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
       .then(async cache => {
-        await Promise.all(APP_SHELL.map(async asset => {
+        // تخزين مرن: فشل مورد واحد لا يُفشل تثبيت عامل الخدمة كله،
+        // والموارد غير المخزنة مسبقاً تُخزَّن عند أول زيارة عبر ذاكرة التشغيل.
+        await Promise.allSettled(APP_SHELL.map(async asset => {
           const response = await fetch(new Request(asset, { cache: 'reload' }));
-          if (!response.ok) throw new Error(`تعذر تخزين المورد ${asset}`);
-          await cache.put(asset, response);
+          if (response.ok) await cache.put(asset, response);
         }));
       })
       .then(() => self.skipWaiting())
