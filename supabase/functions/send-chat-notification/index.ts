@@ -1,6 +1,7 @@
 // إشعارات دفع OneSignal لرسائل الدردشة الخاصة/العامة والدعم.
 // يتطلب نشر الدالة على Supabase وضبط السرين:
 //   ONESIGNAL_APP_ID, ONESIGNAL_REST_API_KEY
+// يقبل أيضاً الاسم الحالي في مشروع نبض: ONESIGNAL_APP_API_KEY
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, content-type, apikey" };
@@ -12,7 +13,8 @@ Deno.serve(async (req) => {
   const auth = req.headers.get("Authorization");
   if (!auth?.startsWith("Bearer ")) return json({ error: "auth" }, 401);
   const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY"), svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const osApp = Deno.env.get("ONESIGNAL_APP_ID"), osKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
+  const osApp = Deno.env.get("ONESIGNAL_APP_ID");
+  const osKey = Deno.env.get("ONESIGNAL_REST_API_KEY") || Deno.env.get("ONESIGNAL_APP_API_KEY");
   if (!url || !anon || !svc) return json({ error: "supabase env" }, 500);
   if (!osApp || !osKey) return json({ error: "onesignal env missing", push_sent: false }, 200);
 
