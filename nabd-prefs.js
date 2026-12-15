@@ -13,10 +13,8 @@
   var accent = rd('nabd_accent', 'green');
   if (!/^(blue|purple|rose|orange)$/.test(accent)) accent = 'green';
   if (accent !== 'green') { de.setAttribute('data-accent', accent); var accentLink = document.createElement('link'); accentLink.rel = 'stylesheet'; accentLink.href = 'accent-' + accent + '.css'; document.head.appendChild(accentLink); }
-  /* حجم الخط */
-  var fs = parseInt(rd('nabd_fs', '100'), 10); if (!(fs >= 90 && fs <= 125)) fs = 100;
-  function applyFs(v) { de.style.zoom = v === 100 ? '' : String(v / 100); }
-  applyFs(fs);
+  /* أُلغي تكبير الخط: إعادة الحجم الطبيعي لمن كان مفعّلاً عنده */
+  de.style.zoom = ''; try { LS.removeItem('nabd_fs'); } catch (e) {}
   /* شكل الأقسام وحجم البطاقات */
   var SEG = { home_layout: { key: 'nabd_home_layout', def: 'grid', cls: { list: 'home-list' } }, card_size: { key: 'nabd_card_size', def: 'cozy', cls: { compact: 'card-compact' } } };
   function applySeg(n, v) { var s = SEG[n]; Object.keys(s.cls).forEach(function (o) { de.classList.toggle(s.cls[o], v === o); }); }
@@ -31,8 +29,6 @@
       b.classList.toggle('on', b.getAttribute('data-accent-choice') === accent);
       b.addEventListener('click', function () { wr('nabd_accent', b.getAttribute('data-accent-choice')); location.reload(); });
     });
-    var r = document.getElementById('fsRange'), pv = document.querySelector('.st-fs-prev');
-    if (r) { r.value = fs; r.addEventListener('input', function () { var v = +r.value; wr('nabd_fs', String(v)); applyFs(v); }); }
     q('[data-seg]').forEach(function (b) {
       var n = b.getAttribute('data-seg'), v = b.getAttribute('data-val'), s = SEG[n];
       b.classList.toggle('active', rd(s.key, s.def) === v);
