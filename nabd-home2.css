@@ -136,3 +136,28 @@ html.lang-en .hx-hello h2{unicode-bidi:plaintext}
 .topbar .brand>span:last-child{min-width:0;flex:1 1 0;overflow:hidden}
 .topbar .brand h1,.topbar .brand small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:400px){.topbar .icon-button{width:36px!important;height:36px!important;min-width:36px!important}.topbar .top-actions{gap:4px!important}}
+
+/* ===== إعادة هيكلة الرئيسية: إيقاع أوضح وبطاقات أنعم ===== */
+body[data-page="home"] .nx-home{gap:16px!important;padding-inline:14px!important}
+body[data-page="home"] .nx-home>*{animation:nm-rise .45s cubic-bezier(.22,.9,.26,1) backwards}
+body[data-page="home"] .nx-home>*:nth-child(2){animation-delay:.05s}
+body[data-page="home"] .nx-home>*:nth-child(3){animation-delay:.1s}
+body[data-page="home"] .nx-home>*:nth-child(4){animation-delay:.15s}
+body[data-page="home"] .nx-home>*:nth-child(5){animation-delay:.2s}
+body[data-page="home"] .nx-home>*:nth-child(n+6){animation-delay:.25s}
+.hx-hero{border-radius:26px;padding:20px 18px 18px}
+.hx-hello small{font-size:11.5px}
+.hx-hello h2{font-size:23px}
+.hx-hello p{font-size:12px;line-height:1.7}
+body[data-page="home"] .nx-sec-h{display:flex!important;align-items:center;gap:8px;margin:6px 2px -4px!important}
+body[data-page="home"] .nx-sec-h h2{font-size:16px!important;display:flex;align-items:center;gap:8px}
+body[data-page="home"] .nx-sec-h h2::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#e4cd94,#b8934a)}
+body[data-page="home"] .nx-core{min-height:108px!important;border-radius:20px!important;transition:transform .18s cubic-bezier(.22,.9,.26,1),box-shadow .18s ease}
+body[data-page="home"] .nx-grid>.nx-tile{min-height:74px;border-radius:18px!important;transition:transform .18s cubic-bezier(.22,.9,.26,1),box-shadow .18s ease}
+body[data-page="home"] .nx-core:active,body[data-page="home"] .nx-grid>.nx-tile:active{transform:scale(.97)}
+body[data-page="home"] .nx-grid>.nx-tile b{font-size:13px!important}
+body[data-page="home"] .nx-grid>.nx-tile small{font-size:10px!important;line-height:1.5}
+body[data-page="home"] .nx-slide{border-radius:22px!important}
+body[data-page="home"] .nx-lb,body[data-page="home"] .nx-vip{border-radius:20px!important}
+.hx-ai{border-radius:18px;padding:12px 14px}
+@media(prefers-reduced-motion:reduce){body[data-page="home"] .nx-home>*{animation:none}}
