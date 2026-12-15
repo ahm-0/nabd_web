@@ -94,13 +94,15 @@
     panel.id = 'nabdNotifPanel'; panel.hidden = true;
     panel.style.cssText = 'position:fixed;top:64px;inset-inline-start:12px;z-index:9999;background:var(--panel,#fff);color:inherit;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px 16px;width:min(300px,88vw);font:600 14px Cairo,system-ui,sans-serif';
     const row = (kind, label) => '<label style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0">' + label + '<input type="checkbox" data-notif="' + kind + '" style="width:20px;height:20px;accent-color:#2ab37c"></label>';
-    panel.innerHTML = '<b style="display:block;margin-bottom:4px">إشعارات الدردشة على الجوال</b>' + row('private', 'الرسائل الخاصة') + row('public', 'الدردشة العامة') + '<small id="nabdNotifHint" style="display:block;opacity:.75;margin-top:6px"></small>';
+    panel.innerHTML = '<b style="display:block;margin-bottom:4px">إشعارات الدردشة على الجوال</b>' + row('private', 'الرسائل الخاصة') + row('public', 'الدردشة العامة') + '<button id="nabdNotifAllow" type="button" hidden style="width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#2ab37c;color:#fff;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer">تفعيل إشعارات الجوال</button>' + '<small id="nabdNotifHint" style="display:block;opacity:.75;margin-top:6px"></small>';
     document.body.appendChild(panel);
     const sync = () => {
       const st = window.nabdNotif.get();
       panel.querySelectorAll('[data-notif]').forEach(i => { i.checked = st[i.dataset.notif]; });
-      panel.querySelector('#nabdNotifHint').textContent = st.permission === 'denied' ? 'الإشعارات محظورة من إعدادات المتصفح، فعّلها من هناك.' : st.permission === 'default' ? 'عند التفعيل سيطلب المتصفح إذن الإشعارات.' : 'تصلك الإشعارات وأنت خارج الدردشة.';
+      panel.querySelector('#nabdNotifHint').textContent = st.permission === 'denied' ? 'الإشعارات محظورة من إعدادات المتصفح، فعّلها من هناك.' : st.permission === 'default' ? 'المفاتيح مفعّلة، بس لازم تسمح بالإشعارات من الزر فوق حتى توصلك.' : st.permission === 'unsupported' ? 'متصفحك ما بيدعم إشعارات الجوال.' : 'تصلك الإشعارات وأنت خارج الدردشة.';
+      const allow = panel.querySelector('#nabdNotifAllow'); if (allow) allow.hidden = st.permission !== 'default';
     };
+    panel.querySelector('#nabdNotifAllow')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch { /* تجاهل */ } sync(); });
     btn.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) sync(); });
     panel.addEventListener('change', async e => { const i = e.target.closest('[data-notif]'); if (i) { await window.nabdNotif.set(i.dataset.notif, i.checked); sync(); } });
     document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.hidden = true; });
