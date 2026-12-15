@@ -20,11 +20,11 @@ body[data-page="home"] .nx-lb{order:10;animation-delay:.29s}
 body[data-page="home"] .nx-vip{order:11;animation-delay:.32s}
 
 /* — بطاقة الترحيب: لوغو + شعار سوريا + عداد الامتحانات — */
-.hx-hero{position:relative;display:grid;gap:16px;padding:20px 18px 18px;border-radius:28px;overflow:hidden;isolation:isolate;border:0;
+.hx-hero{position:relative;display:grid;gap:14px;padding:18px;border-radius:28px;overflow:hidden;isolation:isolate;border:0;
   background:linear-gradient(155deg,#1a7a56 0%,#0f4d36 55%,#082a1d 100%);
   box-shadow:0 20px 40px -18px rgba(8,42,29,.65)}
-.hx-hero::before{content:"";position:absolute;z-index:-1;inset-inline-end:-30px;top:-24px;width:190px;height:190px;
-  background:url(assets/auth/eagle-gold.webp) center/contain no-repeat;opacity:.16}
+.hx-hero::before{content:"";position:absolute;z-index:-1;inset-inline-end:-16px;top:-10px;width:120px;height:120px;
+  background:url(assets/auth/eagle-gold.webp) center/contain no-repeat;opacity:.1}
 .hx-hero::after{content:"";position:absolute;z-index:-1;inset-inline-start:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;
   background:radial-gradient(circle,rgba(217,189,126,.3),transparent 68%)}
 .hx-hello{display:grid;justify-items:start;gap:2px}
