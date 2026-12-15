@@ -12,7 +12,7 @@
   /* اللون */
   var accent = rd('nabd_accent', 'green');
   if (!/^(blue|purple|rose|orange)$/.test(accent)) accent = 'green';
-  if (accent !== 'green') { de.setAttribute('data-accent', accent); document.write('<link rel="stylesheet" href="accent-' + accent + '.css">'); }
+  if (accent !== 'green') { de.setAttribute('data-accent', accent); var accentLink = document.createElement('link'); accentLink.rel = 'stylesheet'; accentLink.href = 'accent-' + accent + '.css'; document.head.appendChild(accentLink); }
   /* حجم الخط */
   var fs = parseInt(rd('nabd_fs', '100'), 10); if (!(fs >= 90 && fs <= 125)) fs = 100;
   function applyFs(v) { de.style.zoom = v === 100 ? '' : String(v / 100); }
