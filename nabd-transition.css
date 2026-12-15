@@ -6,3 +6,14 @@ html.nav-out body>.app,html.nav-out body>main,html.nav-out body .auth-page{opaci
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a,button,[role="button"],.nx-tile,.nx-core,.nx-slide,.bottom-link{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .is-pressed{transform:scale(.972)!important}
+
+/* تثبيت أفقي: التطبيق لا يتحرك يميناً ويساراً أبداً */
+html,body{overflow-x:clip!important;overscroll-behavior-x:none;max-width:100%}
+body{position:relative;width:100%}
+img,video,canvas,svg{max-width:100%}
+::view-transition-old(root),::view-transition-new(root),
+html[data-fx="next"]::view-transition-old(root),html[data-fx="next"]::view-transition-new(root),
+html[data-fx="prev"]::view-transition-old(root),html[data-fx="prev"]::view-transition-new(root){
+  animation:nabdFadeOnly .14s ease-out both!important;
+}
+@keyframes nabdFadeOnly{from{opacity:.4}to{opacity:1}}
