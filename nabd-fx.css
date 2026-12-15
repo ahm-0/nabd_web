@@ -59,3 +59,9 @@ html[data-fx="prev"]::view-transition-new(root){animation-name:fx-in-r!important
 .nx-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;animation:nm-page .2s ease}
 .nx-lightbox img{max-width:100%;max-height:92vh;border-radius:12px;object-fit:contain;animation:fx-in .3s cubic-bezier(.16,1,.3,1)}
 .nx-lb-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+
+/* بطاقات المكثفات بصورة مرفوعة من بوابة المشرفين */
+.nx-slide.has-img{background-size:cover!important;background-position:center!important}
+.nx-slide.has-img .nx-slide-copy{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.nx-slide.has-img .nx-slide-copy b,.nx-slide.has-img .nx-slide-copy small{color:#fff!important}
+.nx-slide.has-img .nx-badge{background:rgba(0,0,0,.38)!important;color:#fff!important;backdrop-filter:blur(4px)}
