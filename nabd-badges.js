@@ -29,6 +29,7 @@
     try {
       const s = await session(); if (!s) return;
       if (uid !== s.user.id) { uid = s.user.id; if (get(UK) !== uid) { set(UK, uid); try { localStorage.removeItem(NK); localStorage.removeItem(CK); } catch { /* تجاهل */ } } startRealtime(); syncPushSubscription(); }
+      else if (Date.now() - (window.__nabdPushSyncAt || 0) > 300000) { window.__nabdPushSyncAt = Date.now(); syncPushSubscription(); }
       const { data, error } = await c.rpc('nabd_unread_counts_v2'); if (error) return;
       const r = Array.isArray(data) ? data[0] : data; if (!r) return;
       /* مرآة محلية لوقت آخر قراءة (يستعملها فاصل «رسائل غير مقروءة» دون انتظار الشبكة) */
@@ -110,22 +111,37 @@
   }
 
   /* ===== ربط OneSignal بالمستخدم + طلب إرسال إشعار دفع من الخادم ===== */
-  async function syncPushSubscription() {
+  let pushSyncTimers = [];
+  async function syncPushSubscription(attempt = 0) {
     try {
       const c = client(); if (!c || !uid) return;
       try { window.NabdAndroid?.setUserId?.(uid); } catch { /* تجاهل */ }
       let id = window.NativeOneSignalId || '';
       try { id = id || window.NabdAndroid?.getOneSignalId?.() || window.AppBridge?.getOneSignalId?.() || ''; } catch { /* تجاهل */ }
-      if (!id) return;
+      if (!id) {
+        if (attempt < 5) pushSyncTimers.push(setTimeout(() => syncPushSubscription(attempt + 1), 1500 * (attempt + 1)));
+        return;
+      }
       const now = new Date().toISOString();
       await c.from('user_push_subscriptions').upsert({ user_id: uid, onesignal_id: id, subscription_id: id, platform: 'android', last_seen_at: now, updated_at: now }, { onConflict: 'user_id,onesignal_id' });
-    } catch { /* تجاهل */ }
+    } catch {
+      if (attempt < 5) pushSyncTimers.push(setTimeout(() => syncPushSubscription(attempt + 1), 2000 * (attempt + 1)));
+    }
   }
-  window.nabdPushNotify = (kind, body, threadId) => {
-    try {
-      const c = client(); if (!c?.functions) return;
-      c.functions.invoke('send-chat-notification', { body: { kind, body: String(body || '').slice(0, 200), thread_id: threadId || null } }).catch(() => {});
-    } catch { /* تجاهل */ }
+  window.nabdPushNotify = async (kind, body, threadId) => {
+    const payload = { kind, body: String(body || '').slice(0, 200), thread_id: threadId || null };
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const c = client(); if (!c?.functions) throw new Error('client-not-ready');
+        const s = await session(); if (!s) throw new Error('session-not-ready');
+        const { error } = await c.functions.invoke('send-chat-notification', { body: payload });
+        if (!error) return true;
+        throw error;
+      } catch {
+        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+      }
+    }
+    return false;
   };
   const markRead = (scope, iso) => { const c = client(); if (!c) return; Promise.resolve(c.rpc('read_state_set', { p_scope: scope, p_at: iso })).then(() => soon(150)).catch(() => {}); };
   window.nabdBadges = {
