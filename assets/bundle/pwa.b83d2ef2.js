@@ -106,7 +106,9 @@
     activateWaitingWorker(registration);
   };
 
+  const nabdOAuthReturn = /access_token=|[?&]code=/.test(window.location.hash + window.location.search);
   const reloadWithFreshNavigation = () => {
+    if (nabdOAuthReturn) return; // لا تعيد التحميل أثناء التقاط جلسة Google
     if (reloading) return;
     reloading = true;
     const nextUrl = new URL(window.location.href);
