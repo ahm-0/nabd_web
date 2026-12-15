@@ -1,132 +1,138 @@
-/* ===== الواجهة الرئيسية — إعادة تصميم وهيكلة كاملة =====
-   الترتيب الجديد: ترحيب وعداد ← وكيل نبض ← المراحل ← آخر ما فتحته
-   ← خدمات المنصة ← المكثفات ← لوحة الشرف ← القسم المميز */
-body[data-page="home"] .nx-home{
-  display:flex!important;flex-direction:column;gap:14px!important;
-  padding:calc(84px + env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom))!important;
-  max-width:760px;margin-inline:auto;width:100%;
-}
-body[data-page="home"] .nx-home>*{animation:nm-rise .45s cubic-bezier(.22,.9,.26,1) backwards}
-body[data-page="home"] .hx-hero{order:1}
-body[data-page="home"] .hx-ai{order:2;animation-delay:.05s}
-body[data-page="home"] .nx-home>header.nx-sec-h:nth-of-type(1){order:3;animation-delay:.08s}
-body[data-page="home"] .nx-core-row{order:4;animation-delay:.11s}
-body[data-page="home"] .hx-recent{order:5;animation-delay:.14s}
-body[data-page="home"] .nx-home>header.nx-sec-h:nth-of-type(3){order:6;animation-delay:.17s}
-body[data-page="home"] .nx-grid{order:7;animation-delay:.2s}
-body[data-page="home"] .nx-home>header.nx-sec-h:nth-of-type(2){order:8;animation-delay:.23s}
-body[data-page="home"] .nx-carousel{order:9;animation-delay:.26s}
-body[data-page="home"] .nx-lb{order:10;animation-delay:.29s}
-body[data-page="home"] .nx-vip{order:11;animation-delay:.32s}
+/* ===== الواجهة الرئيسية — تصميم جديد (أخضر/ذهبي) ===== */
+body[data-page="home"] .nx-home{gap:18px!important;padding:calc(88px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom))!important}
 
-/* — بطاقة الترحيب: لوغو + شعار سوريا + عداد الامتحانات — */
-.hx-hero{position:relative;display:grid;gap:14px;padding:18px;border-radius:28px;overflow:hidden;isolation:isolate;border:0;
-  background:linear-gradient(155deg,#1a7a56 0%,#0f4d36 55%,#082a1d 100%);
-  box-shadow:0 20px 40px -18px rgba(8,42,29,.65)}
-.hx-hero::before{content:"";position:absolute;z-index:-1;inset-inline-end:-16px;top:-10px;width:120px;height:120px;
-  background:url(assets/auth/eagle-gold.webp) center/contain no-repeat;opacity:.1}
-.hx-hero::after{content:"";position:absolute;z-index:-1;inset-inline-start:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,189,126,.3),transparent 68%)}
-.hx-hello{display:grid;justify-items:start;gap:2px}
-.hx-logo{width:52px;height:52px;border-radius:16px;overflow:hidden;display:block;margin-bottom:8px;
-  box-shadow:0 10px 22px -10px rgba(0,0,0,.55);outline:2px solid rgba(241,224,176,.55);outline-offset:2px}
-.hx-logo img{width:100%;height:100%;object-fit:cover;display:block}
-.hx-hello small{display:block;font-size:11.5px;font-weight:700;color:#e4cd94}
-.hx-hello h2{margin:2px 0;font-size:24px;line-height:1.3;font-weight:800;color:#fff}
+/* — الترحيب + عداد الامتحانات — */
+.hx-hero{position:relative;display:grid;gap:14px;padding:18px 16px 16px;border-radius:28px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(155deg,#17694a 0%,#0e4531 55%,#082a1d 100%);border:1px solid rgba(217,189,126,.34);box-shadow:0 18px 38px -14px rgba(0,0,0,.6)}
+.hx-hero::before{content:"";position:absolute;z-index:-1;inset-inline-start:-50px;top:-60px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(217,189,126,.28),transparent 68%)}
+.hx-hero::after{content:"";position:absolute;z-index:-1;inset-inline-end:-40px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(76,192,146,.22),transparent 68%)}
+.hx-hello small{display:block;font-size:12.5px;font-weight:700;color:#e4cd94;letter-spacing:.2px}
+.hx-hello h2{margin:3px 0 2px;font-size:25px;line-height:1.25;font-weight:800;color:#fff}
 .hx-hello h2 b{color:#f1e0b0}
-.hx-hello p{margin:0;font-size:12px;line-height:1.7;color:rgba(246,240,226,.8)}
-body[data-page="home"] .hx-hero .nx-exam{display:flex;align-items:center;gap:12px;min-height:0!important;padding:13px 14px!important;
-  border-radius:20px!important;background:rgba(4,23,15,.45)!important;border:1px solid rgba(217,189,126,.35)!important;box-shadow:none!important;text-decoration:none}
-.hx-hero .nx-exam-ico{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:19px;
-  background:linear-gradient(145deg,#f1e0b0,#b8934a)!important;color:#12301f!important}
-.hx-hero .nx-exam-copy{display:grid;gap:1px;flex:1;min-width:0;text-align:start}
-.hx-hero .nx-exam-copy small{font-size:10.5px;color:#e4cd94}
-.hx-hero .nx-exam-copy b{font-size:15.5px;color:#fff}
-.hx-hero .nx-exam-copy em{font-size:11px;font-style:normal;color:rgba(246,240,226,.75)}
+.hx-hello p{margin:0;font-size:12.5px;color:rgba(246,240,226,.78)}
+body[data-page="home"] .hx-hero .nx-exam{min-height:0!important;padding:12px 14px!important;border-radius:20px!important;background:rgba(4,23,15,.5)!important;border:1px solid rgba(217,189,126,.38)!important;box-shadow:none!important;backdrop-filter:none}
+.hx-hero .nx-exam-ico{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#f1e0b0,#b8934a)!important;color:#12301f!important}
+.hx-hero .nx-exam-copy b{font-size:16px;color:#fff}
+.hx-hero .nx-exam-copy small{color:#e4cd94}
+.hx-hero .nx-exam-copy em{font-size:11.5px}
 .hx-hero .nx-go{color:#e4cd94}
 
-/* — وكيل نبض — */
-.hx-ai{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:20px;text-decoration:none;color:var(--nx-text);
-  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b));border:1px dashed rgba(217,189,126,.55);
-  transition:transform .18s cubic-bezier(.22,.9,.26,1)}
+/* — شريط وكيل نبض — */
+.hx-ai{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:20px;text-decoration:none;color:var(--nx-text);
+  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b));border:1px dashed rgba(217,189,126,.5);transition:transform .15s}
 .hx-ai:active{transform:scale(.98)}
-.hx-ai-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:18px;color:#12301f;
-  background:linear-gradient(145deg,#f1e0b0,#b8934a)}
-.hx-ai-txt{display:grid;gap:2px;flex:1;min-width:0;text-align:start}
-.hx-ai-txt b{font-size:14px;font-weight:800}
-.hx-ai-txt small{font-size:11px;color:var(--nx-muted)}
+.hx-ai-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;font-size:18px;color:#12301f;background:linear-gradient(145deg,#f1e0b0,#b8934a)}
+.hx-ai-txt{display:grid;gap:2px;flex:1;min-width:0}.hx-ai-txt b{font-size:14px;font-weight:800}.hx-ai-txt small{font-size:11px;color:var(--nx-muted)}
 .hx-ai .nx-go{color:var(--nx-accent)}
 
 /* — عناوين الأقسام — */
-body[data-page="home"] .nx-sec-h{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin:8px 2px -2px!important}
-body[data-page="home"] .nx-sec-h h2{font-size:16px!important;display:flex;align-items:center;gap:8px;margin:0}
-body[data-page="home"] .nx-sec-h h2::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#e4cd94,#b8934a)}
-body[data-page="home"] .nx-sec-h span{font-size:10.5px;padding:4px 10px;border-radius:99px;background:rgba(217,189,126,.12);color:var(--nx-muted)}
+body[data-page="home"] .nx-sec-h{margin:4px 2px -6px!important;align-items:center}
+body[data-page="home"] .nx-sec-h h2{font-size:17px!important}
+body[data-page="home"] .nx-sec-h span{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(217,189,126,.1);border:1px solid var(--nx-line)}
 
-/* — المراحل الدراسية: ثلاث بطاقات أفقية واضحة — */
-body[data-page="home"] .nx-core-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important}
-body[data-page="home"] .nx-core{position:relative;display:grid!important;justify-items:center;gap:4px!important;min-height:112px!important;
-  padding:16px 8px 14px!important;border-radius:22px!important;border:0!important;text-decoration:none;text-align:center;
-  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b))!important;
-  box-shadow:0 12px 24px -16px rgba(10,43,30,.5)!important;
-  transition:transform .18s cubic-bezier(.22,.9,.26,1)}
-body[data-page="home"] .nx-core::after{content:"";position:absolute;inset-inline:30%;bottom:0;height:3px;border-radius:3px 3px 0 0;
-  background:linear-gradient(90deg,transparent,#d9bd7e,transparent)}
-body[data-page="home"] .nx-core:active{transform:scale(.96)}
-body[data-page="home"] .nx-core .nx-ico{width:46px!important;height:46px!important;border-radius:15px!important;font-size:20px!important;
-  display:grid;place-items:center;margin:0 0 4px!important}
+/* — المراحل الدراسية — */
+body[data-page="home"] .nx-core-row{gap:10px!important}
+body[data-page="home"] .nx-core{position:relative;min-height:112px!important;padding:14px 8px 12px!important;border-radius:22px!important;gap:3px!important;
+  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b))!important;border:1px solid var(--nx-line)!important;box-shadow:0 10px 22px -12px rgba(0,0,0,.55)!important}
+body[data-page="home"] .nx-core::after{content:"";position:absolute;inset-inline:26% ;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,transparent,#d9bd7e,transparent)}
+body[data-page="home"] .nx-core .nx-ico{width:44px!important;height:44px!important;border-radius:14px!important;font-size:19px!important;margin-bottom:4px!important}
 body[data-page="home"] .nx-core b{font-size:14px!important}
-body[data-page="home"] .nx-core small{font-size:10.5px!important;color:var(--nx-muted)}
-
-/* — خدمات المنصة: شبكة عمودين، أيقونة واسم ووصف وشارة مرحلة — */
-body[data-page="home"] .nx-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
-body[data-page="home"] .nx-grid>.nx-tile{position:relative;display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;
-  grid-template-rows:auto auto auto!important;column-gap:10px;row-gap:1px;align-items:center;
-  min-height:78px;padding:12px 11px!important;border-radius:19px!important;border:0!important;text-align:start!important;text-decoration:none;
-  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b))!important;
-  box-shadow:0 10px 20px -16px rgba(10,43,30,.5)!important;
-  transition:transform .18s cubic-bezier(.22,.9,.26,1)}
-body[data-page="home"] .nx-grid>.nx-tile:active{transform:scale(.97)}
-body[data-page="home"] .nx-grid>.nx-tile:last-child:nth-child(odd){grid-column:1/-1!important}
-body[data-page="home"] .nx-grid>.nx-tile .nx-ico{grid-row:1/4;grid-column:1;width:42px!important;height:42px!important;
-  border-radius:13px!important;font-size:18px!important;display:grid;place-items:center;margin:0!important}
-body[data-page="home"] .nx-grid>.nx-tile b{grid-column:2;grid-row:1;font-size:13px!important;align-self:end;line-height:1.35;
-  white-space:normal!important;overflow:visible!important}
-body[data-page="home"] .nx-grid>.nx-tile small{grid-column:2;grid-row:2;display:block!important;font-size:10px!important;
-  line-height:1.5;color:var(--nx-muted)}
-body[data-page="home"] .nx-grid .nx-tile .nx-stage{grid-column:2;grid-row:3;position:static!important;justify-self:start;
-  margin-top:4px;padding:3px 7px!important;font-size:8.5px!important;border-radius:99px}
-body[data-page="home"] .nx-grid .nx-tile .nx-new{position:absolute!important;top:7px!important;left:8px!important;right:auto!important;
-  padding:3px 7px!important;font-size:8.5px!important;border-radius:99px}
+body[data-page="home"] .nx-core small{font-size:10.5px!important}
 
 /* — المكثفات — */
-body[data-page="home"] .nx-carousel{border-radius:24px}
-body[data-page="home"] .nx-slide{min-height:132px!important;padding:16px 18px!important;border-radius:24px!important;border:0!important}
-body[data-page="home"] .nx-slide-copy b{font-size:18px!important}
-body[data-page="home"] .nx-slide-copy small{font-size:12px!important}
-body[data-page="home"] .nx-dots{margin-top:9px}
-body[data-page="home"] .nx-dot{height:6px;border-radius:99px;transition:width .25s ease,background .25s ease}
+body[data-page="home"] .nx-slide{min-height:136px!important;padding:16px 18px!important;border-radius:24px!important}
+body[data-page="home"] .nx-slide-copy b{font-size:19px!important}
+body[data-page="home"] .nx-slide-copy small{font-size:12.5px!important}
+body[data-page="home"] .nx-dot{height:6px}
+
+/* — خدمات المنصة: بطاقات أفقية بعمودين — */
+body[data-page="home"] .nx-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;row-gap:10px!important}
+body[data-page="home"] .nx-grid>.nx-tile,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2){flex:none!important;grid-column:auto!important;aspect-ratio:auto!important}
+body[data-page="home"] .nx-grid>.nx-tile,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2){display:grid!important;flex-direction:initial!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:10px;row-gap:1px;align-items:center;justify-content:stretch!important;
+  aspect-ratio:auto!important;min-height:78px;padding:12px 11px!important;border-radius:20px!important;text-align:start!important;
+  background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b))!important;box-shadow:0 8px 18px -12px rgba(0,0,0,.6)!important}
+body[data-page="home"] .nx-grid>.nx-tile .nx-ico,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2) .nx-ico{grid-row:1/4;grid-column:1;width:42px!important;height:42px!important;border-radius:13px!important;font-size:18px!important;margin:0!important}
+body[data-page="home"] .nx-grid>.nx-tile b,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2) b{grid-column:2;grid-row:1;font-size:13.5px!important;align-self:end}
+body[data-page="home"] .nx-grid>.nx-tile small,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2) small{grid-column:2;grid-row:2;display:block!important;font-size:10.5px!important}
+body[data-page="home"] .nx-grid .nx-tile .nx-stage{grid-column:2;grid-row:3;position:static!important;justify-self:start;margin-top:4px;padding:3px 6px!important;font-size:8.5px!important;inset:auto!important}
+body[data-page="home"] .nx-grid .nx-tile .nx-new{position:absolute!important;top:7px!important;left:8px!important;right:auto!important;bottom:auto!important;inset-inline:auto!important;padding:3px 6px!important;font-size:8.5px!important}
+/* آخر بطاقة وحيدة تمتد على العرض كله */
+body[data-page="home"] .nx-grid>.nx-tile:last-child:nth-child(odd){grid-column:1/-1!important}
 
 /* — لوحة الشرف والقسم المميز — */
-body[data-page="home"] .nx-lb{display:flex;align-items:center;gap:12px;border-radius:20px!important;padding:14px 16px!important;
-  border:0!important;text-decoration:none;transition:transform .18s cubic-bezier(.22,.9,.26,1)}
-body[data-page="home"] .nx-lb:active{transform:scale(.98)}
-body[data-page="home"] .nx-vip{border-radius:20px!important}
-body[data-page="home"] .nx-vip a{border-radius:20px!important;transition:transform .18s cubic-bezier(.22,.9,.26,1)}
-body[data-page="home"] .nx-vip a:active{transform:scale(.98)}
+body[data-page="home"] .nx-lb{border-radius:22px!important;padding:14px 16px!important}
+body[data-page="home"] .nx-vip{border-radius:22px!important}
 
 /* — الوضع النهاري — */
-html[data-theme="light"] .hx-hero{background:linear-gradient(155deg,#1f7a56 0%,#13553c 60%,#0c3a29 100%);
-  box-shadow:0 18px 36px -18px rgba(12,50,35,.55)}
-html[data-theme="light"] body[data-page="home"] .nx-sec-h span{background:rgba(24,102,71,.08)}
+html[data-theme="light"] .hx-hero{background:linear-gradient(155deg,#1f7a56 0%,#13553c 60%,#0c3a29 100%);border-color:rgba(184,147,74,.5);box-shadow:0 16px 32px -16px rgba(12,50,35,.55)}
+html[data-theme="light"] .hx-ai{border-color:rgba(184,147,74,.6)}
+html[data-theme="light"] body[data-page="home"] .nx-sec-h span{background:rgba(24,102,71,.07)}
+html[data-theme="light"] body[data-page="home"] .nx-core,html[data-theme="light"] body[data-page="home"] .nx-grid .nx-tile{box-shadow:0 8px 20px -14px rgba(12,50,35,.35)!important}
 
-@media(max-width:350px){
-  .hx-hello h2{font-size:21px}
-  body[data-page="home"] .nx-grid{gap:8px!important}
-  body[data-page="home"] .nx-grid>.nx-tile{padding:10px 8px!important}
-  body[data-page="home"] .nx-core{min-height:104px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  body[data-page="home"] .nx-home>*{animation:none}
-  .hx-ai,body[data-page="home"] .nx-core,body[data-page="home"] .nx-grid>.nx-tile{transition:none}
-}
+@media(max-width:350px){.hx-hello h2{font-size:22px}body[data-page="home"] .nx-grid{gap:8px!important}body[data-page="home"] .nx-grid .nx-tile{padding:10px 8px!important}}
+@media(prefers-reduced-motion:reduce){.hx-ai{transition:none}}
+body[data-page="home"] .nx-grid>.nx-tile b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+
+/* ===== بدون حواف + الأيقونة من طرف لطرف + تأثير الضغط ===== */
+body[data-page="home"] .nx-core,body[data-page="home"] .nx-grid>.nx-tile,body[data-page="home"] .nx-exam,body[data-page="home"] .hx-hero,body[data-page="home"] .hx-ai,body[data-page="home"] .nx-lb,body[data-page="home"] .nx-vip,body[data-page="home"] .nx-vip a,body[data-page="home"] .nx-slide,body[data-page="home"] .premium-home-card{border:0!important}
+body[data-page="home"] .hx-ai{background:linear-gradient(180deg,var(--nx-card-a),var(--nx-card-b))}
+body[data-page="home"] .nx-sec-h span{border:0}
+.nx-tile::before,.nx-tile::after,.nx-core::before{display:none!important}
+
+/* المراحل: الأيقونة شريط ملوّن بعرض البطاقة كاملاً */
+body[data-page="home"] .nx-core{padding:0!important;gap:0!important;overflow:hidden;justify-content:flex-start!important;align-items:stretch!important;min-height:124px!important}
+body[data-page="home"] .nx-core::after{display:none}
+body[data-page="home"] .nx-core .nx-ico{width:100%!important;height:62px!important;border-radius:0!important;margin:0 0 8px!important;font-size:26px!important;box-shadow:none!important}
+body[data-page="home"] .nx-core b,body[data-page="home"] .nx-core small{text-align:center;padding:0 6px}
+body[data-page="home"] .nx-core small{padding-bottom:10px}
+
+/* الخدمات: عمود الأيقونة بكامل ارتفاع البطاقة وملاصق لحافتها */
+body[data-page="home"] .nx-grid>.nx-tile,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2){padding:0!important;grid-template-columns:62px minmax(0,1fr)!important;column-gap:0!important;min-height:84px;overflow:hidden}
+body[data-page="home"] .nx-grid>.nx-tile .nx-ico,body[data-page="home"] .nx-grid>.nx-tile:nth-child(-n+2) .nx-ico{width:100%!important;height:100%!important;border-radius:0!important;font-size:22px!important;box-shadow:none!important;grid-row:1/4}
+body[data-page="home"] .nx-grid>.nx-tile b{padding-inline:10px 8px;padding-top:10px}
+body[data-page="home"] .nx-grid>.nx-tile small{padding-inline:10px 8px}
+body[data-page="home"] .nx-grid>.nx-tile .nx-stage{margin:3px 10px 10px!important}
+body[data-page="home"] .nx-grid>.nx-tile .nx-new{left:auto!important;right:auto!important;inset-inline-end:8px!important;inset-inline-start:auto!important}
+
+/* لوحات الشريط العلوية: الأيقونة ملاصقة للحافة */
+body[data-page="home"] .hx-ai{padding:0!important;overflow:hidden}
+body[data-page="home"] .hx-ai-ico{width:62px;height:100%;min-height:62px;border-radius:0}
+body[data-page="home"] .hx-ai .nx-go{padding-inline-end:14px}
+body[data-page="home"] .nx-lb{padding:0!important;overflow:hidden}
+body[data-page="home"] .nx-lb-ico{width:62px;height:100%;min-height:66px;border-radius:0;background:rgba(0,0,0,.22)}
+body[data-page="home"] .nx-lb .nx-go{padding-inline-end:16px}
+
+/* تأثير الضغط */
+.nx-tile,.nx-core,.nx-slide,.nx-exam,.hx-ai,.nx-lb,.nx-vip a{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,0,0,1),filter .18s,box-shadow .18s}
+.is-pressed{transform:scale(.955)!important;filter:brightness(1.12) saturate(1.08)}
+.fx-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,rgba(241,224,176,.55) 0%,rgba(241,224,176,.25) 40%,transparent 70%);transform:scale(0);opacity:1;animation:fxRipple .6s ease-out forwards}
+html[data-theme="light"] .fx-ripple{background:radial-gradient(circle,rgba(24,102,71,.35) 0%,rgba(24,102,71,.16) 40%,transparent 70%)}
+@keyframes fxRipple{to{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fx-ripple{display:none}.is-pressed{transform:none!important}}
+body[data-page="home"] .nx-core{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-items:stretch}
+body[data-page="home"] .nx-core .nx-ico{align-self:stretch!important;flex:none!important;width:100%!important;max-width:none!important}
+body[data-page="home"] .nx-grid>.nx-tile .nx-new{inset-inline-start:5px!important;inset-inline-end:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:6px!important;z-index:3;padding:2px 5px!important;font-size:8px!important}
+body[data-page="home"] .nx-vip{background:none!important;box-shadow:none!important;padding:0!important}
+body[data-page="home"] .nx-vip .premium-home-card{border-radius:22px!important;background:linear-gradient(135deg,#1c2a24,#0e1a15)!important}
+html[data-theme="light"] body[data-page="home"] .nx-vip .premium-home-card{background:linear-gradient(135deg,#f6e7b8,#d9bd7e)!important}
+html[data-theme="light"] body[data-page="home"] .nx-vip .premium-card-copy b,html[data-theme="light"] body[data-page="home"] .nx-vip .premium-card-copy small{color:#0c3223!important}
+
+/* بطاقة الترحيب: من طرف لطرف مع حافة صغيرة */
+body[data-page="home"] .hx-hero{margin-inline:-10px;border-radius:24px;padding:20px 16px 16px}
+body[data-page="home"] .hx-hero .nx-exam{margin-inline:0}
+/* مسافة بين بطاقتي القسم المميز وإدارته */
+body[data-page="home"] .nx-vip{display:grid!important;gap:12px!important}
+body[data-page="home"] .nx-vip>a{margin:0!important}
+
+/* الإنكليزية: نُبقي التخطيط RTL ونعرض النص الإنكليزي LTR داخل عناصره */
+html.lang-en :is(b,small,span,p,h1,h2,h3,h4,em,strong,label,a,button,li,td,th,div):not(:has(*)){unicode-bidi:plaintext}
+html.lang-en input,html.lang-en textarea{unicode-bidi:plaintext}
+html.lang-en .hx-hello h2{unicode-bidi:plaintext}
+
+/* الشريط العلوي: سطر واحد دائماً (حتى مع النص الإنكليزي أو تكبير الخط) */
+.topbar{flex-wrap:nowrap!important}
+.topbar .top-actions{flex-wrap:nowrap!important;flex:none!important}
+.topbar .brand{flex:1 1 0!important;min-width:0!important}
+.topbar .brand>span:last-child{min-width:0;flex:1 1 0;overflow:hidden}
+.topbar .brand h1,.topbar .brand small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:400px){.topbar .icon-button{width:36px!important;height:36px!important;min-width:36px!important}.topbar .top-actions{gap:4px!important}}
