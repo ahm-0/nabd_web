@@ -223,6 +223,7 @@
       if (!client) throw new Error('no-client');
       const { error } = await client.rpc('support_send_message', { p_category: cat, p_body: text });
       if (error) throw error;
+      window.nabdPushNotify?.('support', text);
       bubble.row.classList.remove('is-pending', 'is-failed');
       bubble.small.innerHTML = '';
       bubble.small.append(document.createTextNode(timeNow() + ' '));

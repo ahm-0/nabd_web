@@ -2822,7 +2822,7 @@
     if (form.dataset.sending === '1') return; form.dataset.sending = '1';
     const sendButton = $('button[type="submit"]', form); if (sendButton) sendButton.disabled = true;
     if (supabaseClient && currentAuthUser?.id && adminSupportThreads.some(item => item.id === ticketId)) {
-      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text });
+      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text }); if (!error) window.nabdPushNotify?.('support_reply', text, ticketId);
       if (error) { form.dataset.sending = ''; if (sendButton) sendButton.disabled = false; console.warn('تعذر إرسال رد الدعم', error); toast('تعذر إرسال الرد الآن. حاول مجددًا.'); return; }
       await loadAdminSupport(); openSupportReply(ticketId); toast('تم إرسال الرد وحفظ المحادثة.'); return;
     }

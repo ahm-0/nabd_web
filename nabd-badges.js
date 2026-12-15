@@ -28,7 +28,7 @@
     busy = true;
     try {
       const s = await session(); if (!s) return;
-      if (uid !== s.user.id) { uid = s.user.id; if (get(UK) !== uid) { set(UK, uid); try { localStorage.removeItem(NK); localStorage.removeItem(CK); } catch { /* تجاهل */ } } startRealtime(); }
+      if (uid !== s.user.id) { uid = s.user.id; if (get(UK) !== uid) { set(UK, uid); try { localStorage.removeItem(NK); localStorage.removeItem(CK); } catch { /* تجاهل */ } } startRealtime(); syncPushSubscription(); }
       const { data, error } = await c.rpc('nabd_unread_counts_v2'); if (error) return;
       const r = Array.isArray(data) ? data[0] : data; if (!r) return;
       /* مرآة محلية لوقت آخر قراءة (يستعملها فاصل «رسائل غير مقروءة» دون انتظار الشبكة) */
@@ -107,6 +107,25 @@
     panel.addEventListener('change', async e => { const i = e.target.closest('[data-notif]'); if (i) { await window.nabdNotif.set(i.dataset.notif, i.checked); sync(); } });
     document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.hidden = true; });
   }
+
+  /* ===== ربط OneSignal بالمستخدم + طلب إرسال إشعار دفع من الخادم ===== */
+  async function syncPushSubscription() {
+    try {
+      const c = client(); if (!c || !uid) return;
+      try { window.NabdAndroid?.setUserId?.(uid); } catch { /* تجاهل */ }
+      let id = window.NativeOneSignalId || '';
+      try { id = id || window.NabdAndroid?.getOneSignalId?.() || window.AppBridge?.getOneSignalId?.() || ''; } catch { /* تجاهل */ }
+      if (!id) return;
+      const now = new Date().toISOString();
+      await c.from('user_push_subscriptions').upsert({ user_id: uid, onesignal_id: id, subscription_id: id, platform: 'android', last_seen_at: now, updated_at: now }, { onConflict: 'user_id,onesignal_id' });
+    } catch { /* تجاهل */ }
+  }
+  window.nabdPushNotify = (kind, body, threadId) => {
+    try {
+      const c = client(); if (!c?.functions) return;
+      c.functions.invoke('send-chat-notification', { body: { kind, body: String(body || '').slice(0, 200), thread_id: threadId || null } }).catch(() => {});
+    } catch { /* تجاهل */ }
+  };
   const markRead = (scope, iso) => { const c = client(); if (!c) return; Promise.resolve(c.rpc('read_state_set', { p_scope: scope, p_at: iso })).then(() => soon(150)).catch(() => {}); };
   window.nabdBadges = {
     refresh,

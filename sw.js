@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-notif-permission-v175';
+const CACHE_VERSION = '2026-12-15-push-tts-v176';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
