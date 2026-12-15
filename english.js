@@ -49,11 +49,20 @@
       const next = () => {
         if (i >= chunks.length) return;
         const q = encodeURIComponent(chunks[i++].trim());
-        ttsAudio = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q);
-        ttsAudio.playbackRate = rate && rate < 0.6 ? 0.65 : 1;
-        ttsAudio.onended = next;
-        ttsAudio.onerror = () => { if (!warned) { warned = true; alert('تعذر تشغيل الصوت، تحقق من الاتصال بالإنترنت.'); } };
-        ttsAudio.play().catch(() => ttsAudio.onerror());
+        const sources = [
+          'https://dict.youdao.com/dictvoice?audio=' + q + '&type=2',
+          'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q
+        ];
+        let si = 0;
+        const trySource = () => {
+          if (si >= sources.length) { if (!warned) { warned = true; alert('تعذر تشغيل الصوت، تحقق من الاتصال بالإنترنت.'); } return; }
+          ttsAudio = new Audio(sources[si++]);
+          ttsAudio.playbackRate = rate && rate < 0.6 ? 0.65 : 1;
+          ttsAudio.onended = next;
+          ttsAudio.onerror = trySource;
+          ttsAudio.play().catch(trySource);
+        };
+        trySource();
       };
       if (ttsAudio) { ttsAudio.pause(); }
       next();
@@ -61,6 +70,7 @@
   }
   function speak(t, rate) {
     if (!t) return;
+    try { if (window.NabdAndroid?.speak && window.NabdAndroid.speak(String(t), rate || 0.85)) return; } catch { /* تجاهل */ }
     if (!('speechSynthesis' in window) || !voice) { speakOnline(t, rate); return; }
     try {
       speechSynthesis.cancel();
