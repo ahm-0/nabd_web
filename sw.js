@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-settings-support-v152';
+const CACHE_VERSION = '2026-12-15-notif-splash-v179';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -37,10 +37,10 @@ const APP_SHELL = [
   './privacy.html',
   './profile.html',
   './saved-items.html',
-  './settings.html',
+  
   './success-limits.html',
   './supervision.html',
-  './support-chat.html',
+  
   './tests.html',
   './time-organizer.html',
   './universities.html',
@@ -199,7 +199,7 @@ async function cacheFirst(request) {
 
 
 const assetRefreshAt = new Map();
-const ASSET_REVALIDATE_MS = 10 * 60 * 1000;
+const ASSET_REVALIDATE_MS = 30 * 60 * 1000;
 async function staleWhileRevalidateAsset(request, event) {
   const cached = await caches.match(request, { ignoreSearch: true });
   // الملفات المجزّأة (hash) ثابتة، وبقية الملفات لا نعيد جلبها أكثر من مرة كل 10 دقائق: لا طلبات شبكة تنافس الصفحة عند كل انتقال.
@@ -282,7 +282,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
-    const forceRefresh = url.searchParams.has('__sw_refresh');
+    const forceRefresh = url.searchParams.has('__sw_refresh') || /\/auth\.html$/.test(url.pathname);
     if (forceRefresh) {
       // بعد تفعيل عامل جديد، اطلب HTML من الشبكة حتى لا تعود الصفحة القديمة من الكاش.
       event.respondWith(networkFirstNavigation(request));
@@ -302,4 +302,13 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(cacheFirst(request));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || 'chat.html', self.registration.scope).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate(target); return c.focus(); } }
+    return clients.openWindow(target);
+  }));
 });

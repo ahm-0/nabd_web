@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>(()=>{try{const f=(location.pathname.split('/').pop()||'index.html');if(/^(auth|privacy|about)(\.html)?$/.test(f))return;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k))return;}document.documentElement.style.visibility='hidden';location.replace('auth.html');}catch(e){}})();</script>
+<script>(()=>{try{const f=(location.pathname.split('/').pop()||'index.html');if(/^(auth|privacy|about)(\.html)?$/.test(f))return;if(/access_token=|[?&]code=/.test(location.hash+location.search)){location.replace('auth.html'+location.search+location.hash);return;}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k))return;}document.documentElement.style.visibility='hidden';location.replace('auth.html');}catch(e){}})();</script>
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2564,6 +2564,7 @@
     const result = await supabaseClient.from('public_chat_messages').insert({ sender_id: currentAuthUser.id, body: message.text, reply_to_id: message.replyTo?.remoteId || null, reaction: message.reaction || null }).select('id').single();
     if (result.error) { console.warn('تعذر مزامنة رسالة الدردشة العامة', result.error); toast(result.error.message || 'تعذر إرسال الرسالة.'); return false; }
     if (result.data?.id) message.remoteId = result.data.id;
+    window.nabdPushNotify?.('public', message.text);
     return true;
   }
   function updatePrivateChatBadges() { const numeric = Number(privateUnreadCount); const count = Number.isFinite(numeric) && numeric > 0 ? Math.floor(numeric) : 0; privateUnreadCount = count; document.body.classList.toggle('has-private-unread', count > 0); ['#chatRequestsBadge', '#chatConversationsRequestsBadge'].forEach(selector => { const badge = $(selector); if (badge) { badge.textContent = count ? String(count) : ''; badge.classList.toggle('has-unread', count > 0); badge.hidden = count === 0; } }); const bottom = document.querySelector('.bottom-link[href="chat.html"]'); if (bottom) { bottom.classList.toggle('has-new', count > 0); bottom.setAttribute('aria-label', count > 0 ? `الدردشة، ${count} جديد` : 'الدردشة'); } }
@@ -2647,7 +2648,7 @@
   }
   async function loadPrivateChatMessages() { if (!privateThread || !supabaseClient) return; const result = await supabaseClient.from('private_chat_messages').select('id,thread_id,sender_id,body,reaction,edited_at,created_at').eq('thread_id', privateThread.id).order('created_at', { ascending: false }).limit(CHAT_PAGE_SIZE); if (result.error) return toast(result.error.message || 'تعذر تحميل الرسائل الخاصة.'); privateChatMessages = [...(result.data || [])].reverse(); renderPrivateChatMessages(); const ids = [...new Set(privateChatMessages.map(message => message.sender_id).filter(Boolean))].filter(id => !chatProfiles.has(id)); if (ids.length) { await loadChatProfiles(ids); renderPrivateChatMessages(); } }
   function startPrivateRealtime() { if (!supabaseClient || !privateThread?.id) return; if (privateRealtimeChannel) supabaseClient.removeChannel(privateRealtimeChannel); privateRealtimeChannel = supabaseClient.channel(`private-chat-${privateThread.id}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'private_chat_messages', filter: `thread_id=eq.${privateThread.id}` }, () => { void loadPrivateChatMessages(); }).subscribe(); }
-  async function sendPrivateChatMessage(form) { if (!privateThread || !supabaseClient) return; const input = $('[name="privateMessage"]', form); const text = String(input?.value || '').trim(); if (!text) return; const result = await supabaseClient.rpc('chat_send_private_message', { p_thread_id: privateThread.id, p_body: text }); if (result.error) return toast(result.error.message || 'تعذر إرسال الرسالة الخاصة.'); input.value = ''; await loadPrivateChatMessages(); await loadPrivateConversations(); }
+  async function sendPrivateChatMessage(form) { if (!privateThread || !supabaseClient) return; const input = $('[name="privateMessage"]', form); const text = String(input?.value || '').trim(); if (!text) return; const result = await supabaseClient.rpc('chat_send_private_message', { p_thread_id: privateThread.id, p_body: text }); if (result.error) return toast(result.error.message || 'تعذر إرسال الرسالة الخاصة.'); window.nabdPushNotify?.('private', text, privateThread.id); input.value = ''; await loadPrivateChatMessages(); await loadPrivateConversations(); }
   let chatRefreshInFlight = null;
   function startChatRealtime() { if (!supabaseClient || !currentAuthUser?.id || chatRealtimeChannel) return; chatRealtimeChannel = supabaseClient.channel('chat-live-all').on('postgres_changes', { event: '*', schema: 'public', table: 'public_chat_messages' }, () => { void loadPublicChat(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'chat_platform_settings' }, () => { void loadChatPlatformSettings(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'private_chat_messages' }, payload => { void loadPrivateConversations(); void loadPrivateUnreadCount(); if (privateThread?.id && payload.new?.thread_id === privateThread.id) { void loadPrivateChatMessages(); void markPrivateThreadRead(); } }).on('postgres_changes', { event: '*', schema: 'public', table: 'private_chat_requests', filter: `recipient_id=eq.${currentAuthUser.id}` }, () => { void loadChatRequests(); }).subscribe(); }
   async function refreshChatAfterSession() {
@@ -2773,6 +2774,7 @@
     if (!text) return;
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: category, p_body: text });
+      if (!error) window.nabdPushNotify?.('support', text);
       if (error) { console.warn('تعذر إرسال رسالة الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       input.value = ''; await loadMySupportThread(); toast('تم إرسال رسالتك إلى الدعم.'); return;
     }
@@ -2822,7 +2824,7 @@
     if (form.dataset.sending === '1') return; form.dataset.sending = '1';
     const sendButton = $('button[type="submit"]', form); if (sendButton) sendButton.disabled = true;
     if (supabaseClient && currentAuthUser?.id && adminSupportThreads.some(item => item.id === ticketId)) {
-      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text });
+      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text }); if (!error) window.nabdPushNotify?.('support_reply', text, ticketId);
       if (error) { form.dataset.sending = ''; if (sendButton) sendButton.disabled = false; console.warn('تعذر إرسال رد الدعم', error); toast('تعذر إرسال الرد الآن. حاول مجددًا.'); return; }
       await loadAdminSupport(); openSupportReply(ticketId); toast('تم إرسال الرد وحفظ المحادثة.'); return;
     }
@@ -2835,6 +2837,7 @@
     if (!message) return toast('اكتب رسالتك قبل الإرسال.');
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: String(data.category || 'استفسار عام'), p_body: message });
+      if (!error) window.nabdPushNotify?.('support', message);
       if (error) { console.warn('تعذر إرسال طلب الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       closeModal(); toast('تم إرسال رسالتك إلى صندوق الدعم.'); return;
     }
@@ -3391,25 +3394,25 @@
   function inRender() {
     const holder = $('#apInList');
     if (!inState.rows.length) { holder.innerHTML = '<div class="admin-empty">لا توجد بطاقات. اضغط «بطاقة جديدة».</div>'; return; }
-    holder.innerHTML = inState.rows.map(r => `<article class="ap-ls-row ${r.is_active ? '' : 'is-off'}" data-id="${r.id}"><div class="ap-ls-t"><b>${escapeHTML(r.title)}</b><small>${escapeHTML(r.description || '')} · ${IN_COLORS[r.color] || r.color}${r.image_url ? ' · بصورة' : ''}${r.is_active ? '' : ' · مخفية'}</small></div><div class="ap-ls-b"><button type="button" data-a="pub" title="${r.is_active ? 'إخفاء' : 'إظهار'}"><i class="fa-solid ${r.is_active ? 'fa-eye' : 'fa-eye-slash'}"></i></button><button type="button" data-a="edit" title="تعديل"><i class="fa-solid fa-pen"></i></button><button type="button" data-a="del" title="حذف"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('');
+    holder.innerHTML = inState.rows.map(r => `<article class="ap-ls-row ${r.is_active ? '' : 'is-off'}" data-id="${r.id}">${r.image_url ? `<img class="in-thumb" src="${escapeHTML(r.image_url)}" alt="">` : '<span class="in-thumb in-thumb-empty"><i class="fa-solid fa-image"></i></span>'}<div class="ap-ls-t"><b>${escapeHTML(r.title)}</b><small>${escapeHTML(r.description || '')} · ${IN_COLORS[r.color] || r.color}${r.image_url ? ' · بصورة' : ''}${r.is_active ? '' : ' · مخفية'}</small></div><div class="ap-ls-b"><button type="button" data-a="pub" title="${r.is_active ? 'إخفاء' : 'إظهار'}"><i class="fa-solid ${r.is_active ? 'fa-eye' : 'fa-eye-slash'}"></i></button><button type="button" data-a="edit" title="تعديل"><i class="fa-solid fa-pen"></i></button><button type="button" data-a="del" title="حذف"><i class="fa-regular fa-trash-can"></i></button></div></article>`).join('');
   }
   async function inRefresh() { try { inState.rows = (await lsRpc('intensives_admin_list')) || []; inRender(); } catch (e) { console.warn(e); $('#apInList').innerHTML = '<div class="admin-empty">تعذر تحميل البطاقات.</div>'; } }
   function inSave(r, patch) { const v = { ...r, ...patch }; return lsRpc('intensive_admin_save', { p_id: v.id || null, p_title: v.title, p_description: v.description || '', p_badge: v.badge || 'مكثفة', p_image: v.image_url || '', p_link: v.link_url || '', p_color: v.color || 'blue', p_icon: v.icon || 'fa-bolt', p_sort: Number(v.sort) || 0, p_active: v.is_active !== false }); }
   function inForm(r) {
     const bg = $('#apInBg'), f = $('#apInForm'); const cur = r || { title: '', description: '', badge: 'مكثفة', image_url: '', link_url: '', color: 'blue', icon: 'fa-bolt', sort: (inState.rows.length + 1), is_active: true };
     const opts = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${v}</option>`).join('');
-    f.innerHTML = `<h4>${r ? 'تعديل البطاقة' : 'بطاقة جديدة'}</h4><label>العنوان</label><input name="title" required maxlength="100" value="${escapeHTML(cur.title)}"><label>الوصف</label><textarea name="description" maxlength="240" rows="2">${escapeHTML(cur.description || '')}</textarea><label>الشارة (نص صغير فوق البطاقة)</label><input name="badge" maxlength="24" value="${escapeHTML(cur.badge || 'مكثفة')}"><label>الصورة (اختياري)</label><div class="in-img"><img id="inPrev" alt="" ${cur.image_url ? `src="${escapeHTML(cur.image_url)}"` : 'hidden'}><div><input type="file" id="inFile" accept="image/*"><button type="button" id="inClear" ${cur.image_url ? '' : 'hidden'}>إزالة الصورة</button></div></div><input name="image_url" type="hidden" value="${escapeHTML(cur.image_url || '')}"><label>الرابط عند الضغط (صفحة مثل intensive-math.html أو رابط https)</label><input name="link_url" maxlength="300" dir="ltr" value="${escapeHTML(cur.link_url || '')}" placeholder="intensive-math.html"><div class="qz-grid"><div><label>اللون</label><select name="color">${opts(IN_COLORS, cur.color)}</select></div><div><label>الأيقونة</label><select name="icon">${opts(IN_ICONS, cur.icon)}</select></div><div><label>الترتيب</label><input name="sort" type="number" value="${cur.sort ?? 0}"></div></div><label class="qz-chk"><input type="checkbox" name="active" ${cur.is_active ? 'checked' : ''}> ظاهرة في الرئيسية</label><div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button><button type="submit" class="ok">حفظ</button></div>`;
+    f.innerHTML = `<h4>${r ? 'تعديل البطاقة' : 'بطاقة جديدة'}</h4><label>العنوان</label><input name="title" required maxlength="100" value="${escapeHTML(cur.title)}"><label>الوصف</label><textarea name="description" maxlength="240" rows="2">${escapeHTML(cur.description || '')}</textarea><label>الشارة (نص صغير فوق البطاقة)</label><input name="badge" maxlength="24" value="${escapeHTML(cur.badge || 'مكثفة')}"><label>صورة البطاقة (تظهر على بطاقة المكثفات في الرئيسية)</label><div class="in-img"><img id="inPrev" alt="" ${cur.image_url ? `src="${escapeHTML(cur.image_url)}"` : 'hidden'}><div><input type="file" id="inFile" accept="image/*"><small id="inUpStatus" class="in-up-status">اختر صورة وسيتم رفعها وضغطها تلقائياً</small><button type="button" id="inClear" ${cur.image_url ? '' : 'hidden'}>إزالة الصورة</button></div></div><input name="image_url" type="hidden" value="${escapeHTML(cur.image_url || '')}"><label>الرابط عند الضغط (صفحة مثل intensive-math.html أو رابط https)</label><input name="link_url" maxlength="300" dir="ltr" value="${escapeHTML(cur.link_url || '')}" placeholder="intensive-math.html"><div class="qz-grid"><div><label>اللون</label><select name="color">${opts(IN_COLORS, cur.color)}</select></div><div><label>الأيقونة</label><select name="icon">${opts(IN_ICONS, cur.icon)}</select></div><div><label>الترتيب</label><input name="sort" type="number" value="${cur.sort ?? 0}"></div></div><label class="qz-chk"><input type="checkbox" name="active" ${cur.is_active ? 'checked' : ''}> ظاهرة في الرئيسية</label><div class="ap-ls-btns"><button type="button" data-x="cn">إلغاء</button><button type="submit" class="ok">حفظ</button></div>`;
     bg.hidden = false;
     const close = () => { bg.hidden = true; f.innerHTML = ''; };
     f.querySelector('[data-x="cn"]').onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
     $('#inClear').onclick = () => { f.image_url.value = ''; $('#inPrev').hidden = true; $('#inClear').hidden = true; $('#inFile').value = ''; };
     $('#inFile').onchange = async e => {
-      const file = e.target.files[0]; if (!file) return; const btn = f.querySelector('.ok'); btn.disabled = true;
+      const file = e.target.files[0]; if (!file) return; const btn = f.querySelector('.ok'); btn.disabled = true; const st = $('#inUpStatus'); if (st) st.textContent = 'جارٍ رفع الصورة…';
       try {
         const blob = await inShrink(file); const { data: u } = await supabaseClient.auth.getUser(); const uid = u?.user?.id; const path = `news/${uid}/intensive-${Date.now()}.jpg`;
         const { error } = await supabaseClient.storage.from('nabd').upload(path, blob, { contentType: 'image/jpeg', upsert: false }); if (error) throw error;
-        const url = supabaseClient.storage.from('nabd').getPublicUrl(path).data.publicUrl; f.image_url.value = url; $('#inPrev').src = url; $('#inPrev').hidden = false; $('#inClear').hidden = false;
-      } catch (er) { console.warn(er); toast('تعذر رفع الصورة'); } finally { btn.disabled = false; }
+        const url = supabaseClient.storage.from('nabd').getPublicUrl(path).data.publicUrl; f.image_url.value = url; $('#inPrev').src = url; $('#inPrev').hidden = false; $('#inClear').hidden = false; if (st) st.textContent = 'تم رفع الصورة، اضغط حفظ لتظهر على البطاقة';
+      } catch (er) { console.warn(er); if (st) st.textContent = 'تعذر رفع الصورة، حاول مجدداً'; toast('تعذر رفع الصورة'); } finally { btn.disabled = false; }
     };
     f.onsubmit = async e => {
       e.preventDefault(); const btn = f.querySelector('.ok'); btn.disabled = true;

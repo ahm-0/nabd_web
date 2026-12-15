@@ -46,3 +46,26 @@ html[data-theme="light"] .pfs-n b,body.light .pfs-n b{color:#8a6a24}
 html[data-theme="light"] .pfs-week u,body.light .pfs-week u{background:rgba(184,147,74,.12)}
 html[data-theme] body[data-page="profile"] .profile-details-card .profile-section-head,
 html[data-theme] body[data-page="profile"] .profile-details-card .profile-details-body{display:none!important}
+
+/* ===== الملف الشخصي: أنعم وأرتب + بطاقة سلسلة ونار حماس أجمل ===== */
+body[data-page="profile"] .pf-main{gap:14px}
+body[data-page="profile"] .pf-head{border-radius:26px;padding:20px 16px 18px;box-shadow:0 16px 34px -22px rgba(10,43,30,.45)}
+body[data-page="profile"] .pf-avatar{box-shadow:0 10px 24px -12px rgba(10,43,30,.5)}
+body[data-page="profile"] .pf-level-track{height:10px;border-radius:99px;overflow:hidden}
+body[data-page="profile"] .pf-level-track>*{border-radius:99px;transition:width .6s cubic-bezier(.22,.9,.26,1)}
+.pf-streak{margin:14px 12px 0;padding:18px 16px 14px;border-radius:24px;
+  background:radial-gradient(300px 160px at 85% -40px,rgba(255,150,40,.28),transparent 65%),linear-gradient(160deg,#123527,#071d14);
+  box-shadow:0 18px 36px -20px rgba(180,90,10,.55),inset 0 1px 0 rgba(241,224,176,.18)}
+.pfs-top{gap:14px}
+.pfs-fire{width:52px;height:64px}
+.pfs-n b{font-size:34px}
+.pfs-n small{font-size:11px}
+.pfs-side{gap:6px}
+.pfs-side span{padding:5px 10px;border-radius:99px;background:rgba(241,224,176,.1);font-size:10.5px}
+.pfs-week{margin-top:14px;gap:7px}
+.pfs-week u{max-width:40px;font-size:15px;transition:transform .2s ease}
+.pfs-week i.on u{background:linear-gradient(145deg,#f0a83a,#d96c1a);box-shadow:0 6px 16px -6px rgba(240,140,40,.8)}
+.pfs-week i.today u{outline-color:#f0a83a;transform:scale(1.06)}
+.pf-streak p{font-size:11.5px;margin-top:12px}
+html[data-theme="light"] .pf-streak{background:radial-gradient(300px 160px at 85% -40px,rgba(255,150,40,.22),transparent 65%),linear-gradient(160deg,#fffaf0,#f7ecd4)}
+html[data-theme="light"] .pfs-side span{background:rgba(184,147,74,.14)}

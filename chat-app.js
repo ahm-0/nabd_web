@@ -694,11 +694,11 @@
     m.status = 'sending'; patchRow(m.id);
     try {
       if (c.scope === 'public') {
-        const { error } = await sb.from('public_chat_messages').insert({ id: m.id, sender_id: S.uid, body: m.body, reply_to_id: m.rid });
+        const { error } = await sb.from('public_chat_messages').insert({ id: m.id, sender_id: S.uid, body: m.body, reply_to_id: m.rid }); if (!error) window.nabdPushNotify?.('public', m.body);
         if (error && error.code !== '23505') throw error;
         if (!error) window.nabdPoints?.award('chat_message');
       } else {
-        const row = await rpc('chat_send_private_v2', { p_thread_id: c.id, p_body: m.body, p_reply_to: m.rid, p_id: m.id });
+        const row = await rpc('chat_send_private_v2', { p_thread_id: c.id, p_body: m.body, p_reply_to: m.rid, p_id: m.id }); window.nabdPushNotify?.('private', m.body, c.id);
         if (row?.created_at) m.at = row.created_at;
         window.nabdPoints?.award('chat_message');
         const conv = S.convs.find(x => x.thread_id === c.id);

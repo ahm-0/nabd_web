@@ -1,23 +1,46 @@
-/* تأثير الانتقال بين الأقسام: تلاشٍ سريع للصفحة + مؤشر تحميل بلورة ثلج يظهر فقط إذا تأخر الانتقال */
+/* تنقّل سلس بين الأقسام: بلا شارة تحميل وبلا تعتيم.
+   نجلب الصفحة مسبقاً عند أول لمس/مرور فوق الرابط فيبدأ الانتقال فوراً عند النقر. */
 (function () {
   'use strict';
-  var el, timer;
-  function make() {
-    if (el) return el;
-    el = document.createElement('div'); el.id = 'navLoader'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="nl-ring"><i class="fa-regular fa-snowflake"></i></div><b>جارٍ التحميل…</b>';
-    document.body.appendChild(el); return el;
+  var prefetched = {};
+  function prefetch(href) {
+    if (prefetched[href]) return;
+    prefetched[href] = true;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.appendChild(link);
   }
-  function clear() { clearTimeout(timer); document.documentElement.classList.remove('nav-out', 'nav-wait'); }
-  document.addEventListener('click', function (e) {
-    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
-    if (u.origin !== location.origin || !/\.html$/i.test(u.pathname) || (u.pathname === location.pathname)) return;
-    make(); document.documentElement.classList.add('nav-out');
-    clearTimeout(timer); timer = setTimeout(function () { document.documentElement.classList.add('nav-wait'); }, 260);
-    setTimeout(clear, 8000); /* أمان: لا يبقى المؤشر إن لم يحدث الانتقال */
-  }, true);
+  function target(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return null;
+    var u;
+    try { u = new URL(a.href, location.href); } catch (x) { return null; }
+    if (u.origin !== location.origin || !/\.html$/i.test(u.pathname) || u.pathname === location.pathname) return null;
+    u.hash = '';
+    return u.href;
+  }
+  ['pointerdown', 'pointerover', 'touchstart'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var href = target(e);
+      if (href) prefetch(href);
+    }, { passive: true, capture: true });
+  });
+  /* تنظيف أي بقايا من نسخة سابقة كانت تعرض مؤشر التحميل */
+  function clear() {
+    document.documentElement.classList.remove('nav-out', 'nav-wait');
+    var old = document.getElementById('navLoader');
+    if (old) old.remove();
+  }
+  clear();
   addEventListener('pageshow', clear);
-  addEventListener('pagehide', function () { clearTimeout(timer); });
+  // v170: جهّز صفحات الشريط السفلي وقت الخمول فيصبح التنقل بينها فورياً
+  var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 600); };
+  idle(function () {
+    document.querySelectorAll('#bottomNav a[href$=".html"], .bottom-nav a[href$=".html"]').forEach(function (a) {
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin === location.origin && u.pathname !== location.pathname) { u.hash = ''; prefetch(u.href); }
+    });
+  });
 })();

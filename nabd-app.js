@@ -2367,6 +2367,7 @@
     const result = await supabaseClient.from('public_chat_messages').insert({ sender_id: currentAuthUser.id, body: message.text, reply_to_id: message.replyTo?.remoteId || null, reaction: message.reaction || null }).select('id').single();
     if (result.error) { console.warn('تعذر مزامنة رسالة الدردشة العامة', result.error); toast(result.error.message || 'تعذر إرسال الرسالة.'); return false; }
     if (result.data?.id) message.remoteId = result.data.id;
+    window.nabdPushNotify?.('public', message.text);
     return true;
   }
   function updatePrivateChatBadges() { const numeric = Number(privateUnreadCount); const count = Number.isFinite(numeric) && numeric > 0 ? Math.floor(numeric) : 0; privateUnreadCount = count; document.body.classList.toggle('has-private-unread', count > 0); ['#chatRequestsBadge', '#chatConversationsRequestsBadge'].forEach(selector => { const badge = $(selector); if (badge) { badge.textContent = count ? String(count) : ''; badge.classList.toggle('has-unread', count > 0); badge.hidden = count === 0; } }); const bottom = document.querySelector('.bottom-link[href="chat.html"]'); if (bottom) { bottom.classList.toggle('has-new', count > 0); bottom.setAttribute('aria-label', count > 0 ? `الدردشة، ${count} جديد` : 'الدردشة'); } }
@@ -2450,7 +2451,7 @@
   }
   async function loadPrivateChatMessages() { if (!privateThread || !supabaseClient) return; const result = await supabaseClient.from('private_chat_messages').select('id,thread_id,sender_id,body,reaction,edited_at,created_at').eq('thread_id', privateThread.id).order('created_at', { ascending: false }).limit(CHAT_PAGE_SIZE); if (result.error) return toast(result.error.message || 'تعذر تحميل الرسائل الخاصة.'); privateChatMessages = [...(result.data || [])].reverse(); renderPrivateChatMessages(); const ids = [...new Set(privateChatMessages.map(message => message.sender_id).filter(Boolean))].filter(id => !chatProfiles.has(id)); if (ids.length) { await loadChatProfiles(ids); renderPrivateChatMessages(); } }
   function startPrivateRealtime() { if (!supabaseClient || !privateThread?.id) return; if (privateRealtimeChannel) supabaseClient.removeChannel(privateRealtimeChannel); privateRealtimeChannel = supabaseClient.channel(`private-chat-${privateThread.id}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'private_chat_messages', filter: `thread_id=eq.${privateThread.id}` }, () => { void loadPrivateChatMessages(); }).subscribe(); }
-  async function sendPrivateChatMessage(form) { if (!privateThread || !supabaseClient) return; const input = $('[name="privateMessage"]', form); const text = String(input?.value || '').trim(); if (!text) return; const result = await supabaseClient.rpc('chat_send_private_message', { p_thread_id: privateThread.id, p_body: text }); if (result.error) return toast(result.error.message || 'تعذر إرسال الرسالة الخاصة.'); input.value = ''; await loadPrivateChatMessages(); await loadPrivateConversations(); }
+  async function sendPrivateChatMessage(form) { if (!privateThread || !supabaseClient) return; const input = $('[name="privateMessage"]', form); const text = String(input?.value || '').trim(); if (!text) return; const result = await supabaseClient.rpc('chat_send_private_message', { p_thread_id: privateThread.id, p_body: text }); if (result.error) return toast(result.error.message || 'تعذر إرسال الرسالة الخاصة.'); window.nabdPushNotify?.('private', text, privateThread.id); input.value = ''; await loadPrivateChatMessages(); await loadPrivateConversations(); }
   let chatRefreshInFlight = null;
   function startChatRealtime() { if (!supabaseClient || !currentAuthUser?.id || chatRealtimeChannel) return; chatRealtimeChannel = supabaseClient.channel('chat-live-all').on('postgres_changes', { event: '*', schema: 'public', table: 'public_chat_messages' }, () => { void loadPublicChat(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'chat_platform_settings' }, () => { void loadChatPlatformSettings(); }).on('postgres_changes', { event: '*', schema: 'public', table: 'private_chat_messages' }, payload => { void loadPrivateConversations(); void loadPrivateUnreadCount(); if (privateThread?.id && payload.new?.thread_id === privateThread.id) { void loadPrivateChatMessages(); void markPrivateThreadRead(); } }).on('postgres_changes', { event: '*', schema: 'public', table: 'private_chat_requests', filter: `recipient_id=eq.${currentAuthUser.id}` }, () => { void loadChatRequests(); }).subscribe(); }
   async function refreshChatAfterSession() {
@@ -2576,6 +2577,7 @@
     if (!text) return;
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: category, p_body: text });
+      if (!error) window.nabdPushNotify?.('support', text);
       if (error) { console.warn('تعذر إرسال رسالة الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       input.value = ''; await loadMySupportThread(); toast('تم إرسال رسالتك إلى الدعم.'); return;
     }
@@ -2602,7 +2604,7 @@
     const ticketId = form.dataset.ticketId; const ticket = adminSupportThreads.find(item => item.id === ticketId) || supportTickets.find(item => item.id === ticketId); const rawText = String($('[name="reply"]', form)?.value || '').trim(); const quoted = String(form.dataset.replyQuote || '').trim(); const text = quoted ? `↩️ الرد على: ${quoted.slice(0, 180)}\n\n${rawText}` : rawText; if (!ticket || !rawText) return;
     const sendButton = $('button[type="submit"]', form); if (sendButton) sendButton.disabled = true;
     if (supabaseClient && currentAuthUser?.id && adminSupportThreads.some(item => item.id === ticketId)) {
-      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text });
+      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text }); if (!error) window.nabdPushNotify?.('support_reply', text, ticketId);
       if (error) { if (sendButton) sendButton.disabled = false; console.warn('تعذر إرسال رد الدعم', error); toast('تعذر إرسال الرد الآن. حاول مجددًا.'); return; }
       await loadAdminSupport(); openSupportReply(ticketId); toast('تم إرسال الرد وحفظ المحادثة.'); return;
     }
@@ -2615,6 +2617,7 @@
     if (!message) return toast('اكتب رسالتك قبل الإرسال.');
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: String(data.category || 'استفسار عام'), p_body: message });
+      if (!error) window.nabdPushNotify?.('support', message);
       if (error) { console.warn('تعذر إرسال طلب الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       closeModal(); toast('تم إرسال رسالتك إلى صندوق الدعم.'); return;
     }

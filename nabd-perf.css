@@ -55,3 +55,19 @@ a,button,[role=button],input,select,textarea,label{touch-action:manipulation}
 .news-card,.nw-card,.lesson-card,.ul-card,.nx-tile,.notification-card,.study-card,.reference-card{content-visibility:auto;contain-intrinsic-size:auto 96px}
 body{overscroll-behavior-y:none}
 img{decoding:async}
+
+/* سلاسة v170: تمويه أخف، انتقال أسرع، رسم أقل خارج الشاشة */
+@media (pointer:coarse){
+  .bottom-nav{-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+  ::view-transition-old(root){animation-duration:.07s!important}
+  ::view-transition-new(root){animation-duration:.1s!important}
+}
+.card,.panel,.section-card,.subject-card,.exam-card,.chat-row,.msg-row{content-visibility:auto;contain-intrinsic-size:auto 90px}
+*{scrollbar-width:none}
+
+/* سلاسة v174: إلغاء حركات الدخول على الهاتف وتقليل إعادة الرسم */
+@media (pointer:coarse){
+  body{animation:none!important}
+  .nx-tile,.st-row,.st-admin{animation:none!important}
+  .bottom-nav{will-change:auto!important}
+}

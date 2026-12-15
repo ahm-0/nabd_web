@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="nabd-transition.css"><script src="nabd-transition.js" defer></script><script src="nabd-streak.js" defer></script>
 </head>
 <body data-page="auth">
-<script>try{var h=location.hash+location.search;if(/access_token=|[?&]code=/.test(h)){document.documentElement.classList.add("g-returning")}}catch(e){}</script>
+<script>try{var h=location.hash+location.search;if(/access_token=|[?&]code=/.test(h)){document.documentElement.classList.add("g-returning");try{sessionStorage.setItem("nabd_g_return",JSON.stringify({hash:location.hash,search:location.search,at:Date.now()}))}catch(e){}}}catch(e){}</script>
   <div class="lg-bg" aria-hidden="true"><img class="lg-eagle" src="assets/auth/eagle-gold.webp" alt="" width="380" height="297"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="grid"></span><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class="sp"></i></div>
   <main class="lg-page">
     <header class="lg-hero">
@@ -332,6 +332,7 @@
     try {
       if (window.NabdAndroid?.googleSignIn) { window.NabdAndroid.googleSignIn(); return; }
       if (window.NabdAndroid) { setMessage('تسجيل Google داخل التطبيق يحتاج تحديث التطبيق إلى أحدث إصدار.'); return; }
+      try { localStorage.setItem('nabd_google_pending', '1'); } catch (e) { /* تجاهل */ }
       const redirectTo = new URL('auth.html', window.location.href).href;
       const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, queryParams: { prompt: 'select_account' } } });
       if (error) throw error;
@@ -394,8 +395,33 @@
   });
   document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
   setTimeout(() => document.documentElement.classList.remove('g-returning'), 8000);
+  // احتياط يدوي: إذا وصلت جلسة Google بالرابط ولم يلتقطها العميل تلقائياً نثبّتها بأنفسنا
+  (async () => {
+    try {
+      let hashRaw = location.hash, searchRaw = location.search;
+      if (!/access_token=/.test(hashRaw) && !/[?&]code=/.test(searchRaw)) {
+        try { const saved = JSON.parse(sessionStorage.getItem('nabd_g_return') || 'null');
+          if (saved && Date.now() - saved.at < 10 * 60 * 1000) { hashRaw = saved.hash || ''; searchRaw = saved.search || ''; } } catch (e) { /* تجاهل */ }
+      }
+      const h = new URLSearchParams(hashRaw.replace(/^#/, ''));
+      const at = h.get('access_token'), rt = h.get('refresh_token');
+      const code = new URLSearchParams(searchRaw).get('code');
+      if (at && rt && client?.auth?.setSession) await client.auth.setSession({ access_token: at, refresh_token: rt });
+      else if (code && client?.auth?.exchangeCodeForSession) await client.auth.exchangeCodeForSession(code);
+    } catch (e) { console.warn('Google session fallback', e); }
+  })();
+  let gHandled = false;
+  const gEnter = async user => { if (!user || gHandled) return; gHandled = true; try { localStorage.removeItem('nabd_google_pending'); } catch (e) { /* تجاهل */ } await afterLogin(user); };
+  try {
+    if (localStorage.getItem('nabd_google_pending') && !/access_token=|[?&]code=/.test(location.hash + location.search)) {
+      setTimeout(() => { if (!gHandled) { try { localStorage.removeItem('nabd_google_pending'); } catch (e) {} const keys = [...new URLSearchParams(location.search).keys(), ...new URLSearchParams(location.hash.replace(/^#/, '')).keys()];
+        setMessage('[v169] رجعت من Google بدون جلسة دخول. الرابط: ' + location.hostname + location.pathname + ' | مفاتيح الرابط: ' + (keys.join(', ') || 'لا شيء') + '. أرسل صورة لهذه الرسالة.'); } }, 6000);
+    }
+  } catch (e) { /* تجاهل */ }
+  if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
   if (client?.auth?.getSession) {
-    client.auth.getSession().then(async ({ data }) => { if (data.session) { await afterLogin(data.session.user); } }).catch(() => {});
+    client.auth.getSession().then(async ({ data }) => { if (data.session) await gEnter(data.session.user); }).catch(() => {});
+    setTimeout(() => { client.auth.getSession().then(async ({ data }) => { if (data.session) await gEnter(data.session.user); }).catch(() => {}); }, 2500);
   }
   setMode(true);
   window.setTimeout(() => window.nabdNativeReady?.(), 700);

@@ -131,3 +131,130 @@
     new MutationObserver(paintSuggestions).observe(messages, { childList: true });
   }
 })();
+
+/* الدعم والمساعدة بنمط الدردشة: سحب للرد + إرسال فوري بلا انتظار + تفاعلات مفعّلة */
+(() => {
+  'use strict';
+  const form = document.getElementById('supportChatForm');
+  const messages = document.getElementById('supportChatMessages');
+  if (!form || !messages) return;
+  const input = form.querySelector('textarea[name="message"]');
+  const category = form.querySelector('select[name="category"]');
+  const quoteBar = document.getElementById('supportQuote');
+  const quoteName = document.getElementById('supportQuoteName');
+  const quoteText = document.getElementById('supportQuoteText');
+  let quote = null;
+
+  const clearQuote = () => { quote = null; if (quoteBar) quoteBar.hidden = true; };
+  document.getElementById('supportQuoteClear')?.addEventListener('click', clearQuote);
+  const setQuote = (text, who) => {
+    quote = { text, who };
+    if (quoteName) quoteName.textContent = 'الرد على ' + who;
+    if (quoteText) quoteText.textContent = text;
+    if (quoteBar) quoteBar.hidden = false;
+    input?.focus();
+  };
+
+  /* السحب على أي رسالة للرد عليها، مثل قسم الدردشة */
+  let press = null;
+  messages.addEventListener('pointerdown', event => {
+    const row = event.target.closest('.support-message');
+    if (!row) { press = null; return; }
+    press = { row, x: event.clientX, y: event.clientY, dx: 0, swiping: false };
+  });
+  messages.addEventListener('pointermove', event => {
+    if (!press) return;
+    const dx = event.clientX - press.x, dy = event.clientY - press.y;
+    if (!press.swiping && (Math.abs(dy) > 10 || Math.abs(dx) > 10)) {
+      if (Math.abs(dx) > Math.abs(dy) * 1.4) press.swiping = true;
+      else { press = null; return; }
+    }
+    if (press.swiping) {
+      press.dx = dx;
+      press.row.style.transform = `translateX(${Math.max(-72, Math.min(72, dx * 0.6))}px)`;
+    }
+  });
+  const endSwipe = () => {
+    if (!press) return;
+    const p = press; press = null;
+    if (!p.swiping) return;
+    p.row.style.transition = 'transform .18s';
+    p.row.style.transform = '';
+    setTimeout(() => { p.row.style.transition = ''; }, 200);
+    if (Math.abs(p.dx) >= 60) {
+      const text = (p.row.querySelector('p')?.textContent || '').trim();
+      if (text) {
+        try { navigator.vibrate?.(8); } catch { /* غير مدعوم */ }
+        setQuote(text.replace(/^↩️ الرد على:.*\n\n/s, ''), p.row.classList.contains('admin') ? 'فريق الدعم' : 'رسالتك');
+      }
+    }
+  };
+  messages.addEventListener('pointerup', endSwipe);
+  messages.addEventListener('pointercancel', endSwipe);
+
+  /* تفعيل التفاعلات على رسائل الدعم (ضغط مطوّل أو نقر مزدوج) وحفظها بالخادم */
+  (async () => {
+    try {
+      const client = window.nabdSupabase;
+      if (!client || !window.NabdSupportReactions) return;
+      const { data: sessionData } = await client.auth.getSession();
+      const myId = sessionData?.session?.user?.id || 'me';
+      const { data } = await client.rpc('support_get_my_thread');
+      window.NabdSupportReactions.configure({ client, thread: data?.id || null, myId });
+    } catch { /* تبقى التفاعلات محلية */ }
+  })();
+
+  /* إرسال فوري: تظهر الرسالة مباشرة ولا ننتظر الخادم ولا إعادة تحميل المحادثة */
+  const timeNow = () => { try { return new Intl.DateTimeFormat('ar-SY', { hour: 'numeric', minute: '2-digit' }).format(new Date()); } catch { return ''; } };
+  const appendBubble = text => {
+    messages.querySelector('.support-chat-empty')?.remove();
+    const row = document.createElement('article');
+    row.className = 'support-message student is-pending';
+    const box = document.createElement('div');
+    const p = document.createElement('p'); p.textContent = text;
+    const small = document.createElement('small'); small.textContent = timeNow() + ' · جارٍ الإرسال…';
+    box.append(p, small); row.appendChild(box); messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+    return { row, small };
+  };
+  const deliver = async (text, cat, bubble) => {
+    const client = window.nabdSupabase;
+    try {
+      if (!client) throw new Error('no-client');
+      const { error } = await client.rpc('support_send_message', { p_category: cat, p_body: text });
+      if (error) throw error;
+      window.nabdPushNotify?.('support', text);
+      bubble.row.classList.remove('is-pending', 'is-failed');
+      bubble.small.innerHTML = '';
+      bubble.small.append(document.createTextNode(timeNow() + ' '));
+      const tick = document.createElement('i');
+      tick.className = 'fa-solid fa-check-double';
+      tick.style.cssText = 'color:#63dbab;font-size:9px';
+      bubble.small.appendChild(tick);
+    } catch {
+      bubble.row.classList.remove('is-pending');
+      bubble.row.classList.add('is-failed');
+      bubble.small.textContent = 'تعذر الإرسال — اضغط لإعادة المحاولة';
+      bubble.row.onclick = () => {
+        bubble.row.onclick = null;
+        bubble.row.classList.remove('is-failed');
+        bubble.row.classList.add('is-pending');
+        bubble.small.textContent = timeNow() + ' · جارٍ الإرسال…';
+        void deliver(text, cat, bubble);
+      };
+    }
+  };
+  form.addEventListener('submit', event => {
+    const raw = String(input?.value || '').trim();
+    if (!raw) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const text = quote ? `↩️ الرد على: ${quote.text.slice(0, 180)}\n\n${raw}` : raw;
+    const cat = String(category?.value || 'استفسار عام');
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    clearQuote();
+    const bubble = appendBubble(text);
+    void deliver(text, cat, bubble);
+  }, true);
+})();

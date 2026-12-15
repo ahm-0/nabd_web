@@ -40,10 +40,44 @@
   let voice = null;
   function pickVoice() { const v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; voice = v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  let warned = false;
+  let warned = false, ttsAudio = null;
+  /* بديل صوتي عبر الإنترنت: WebView في التطبيق غالباً بلا speechSynthesis */
+  function speakOnline(t, rate) {
+    try {
+      const chunks = String(t).match(/.{1,180}(\s|$)/g) || [String(t)];
+      let i = 0;
+      const next = () => {
+        if (i >= chunks.length) return;
+        const q = encodeURIComponent(chunks[i++].trim());
+        const sources = [
+          'https://dict.youdao.com/dictvoice?audio=' + q + '&type=2',
+          'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q
+        ];
+        let si = 0;
+        const trySource = () => {
+          if (si >= sources.length) { if (!warned) { warned = true; alert('تعذر تشغيل الصوت، تحقق من الاتصال بالإنترنت.'); } return; }
+          ttsAudio = new Audio(sources[si++]);
+          ttsAudio.playbackRate = rate && rate < 0.6 ? 0.65 : 1;
+          ttsAudio.onended = next;
+          ttsAudio.onerror = trySource;
+          ttsAudio.play().catch(trySource);
+        };
+        trySource();
+      };
+      if (ttsAudio) { ttsAudio.pause(); }
+      next();
+    } catch { /* تجاهل */ }
+  }
   function speak(t, rate) {
-    if (!('speechSynthesis' in window)) { if (!warned) { warned = true; alert('جهازك لا يدعم النطق الصوتي.'); } return; }
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || 0.85; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch { /* تجاهل */ }
+    if (!t) return;
+    try { if (window.NabdAndroid?.speak && window.NabdAndroid.speak(String(t), rate || 0.85)) return; } catch { /* تجاهل */ }
+    if (!('speechSynthesis' in window) || !voice) { speakOnline(t, rate); return; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || 0.85; u.voice = voice;
+      u.onerror = () => speakOnline(t, rate);
+      speechSynthesis.speak(u);
+    } catch { speakOnline(t, rate); }
   }
   let ac = null;
   function beep(ok) { if (window.nabdSound) { window.nabdSound.play(ok ? 'success' : 'error'); return; } try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.type = 'sine'; const t = ac.currentTime; o.frequency.setValueAtTime(ok ? 660 : 220, t); if (ok) o.frequency.setValueAtTime(880, t + 0.1); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + (ok ? 0.28 : 0.35)); o.start(t); o.stop(t + 0.4); } catch { /* تجاهل */ } }

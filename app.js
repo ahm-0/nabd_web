@@ -2186,6 +2186,7 @@
     if (!text) return;
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: category, p_body: text });
+      if (!error) window.nabdPushNotify?.('support', text);
       if (error) { console.warn('تعذر إرسال رسالة الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       input.value = ''; await loadMySupportThread(); toast('تم إرسال رسالتك إلى الدعم.'); return;
     }
@@ -2212,7 +2213,7 @@
     const ticketId = form.dataset.ticketId; const ticket = adminSupportThreads.find(item => item.id === ticketId) || supportTickets.find(item => item.id === ticketId); const rawText = String($('[name="reply"]', form)?.value || '').trim(); const quoted = String(form.dataset.replyQuote || '').trim(); const text = quoted ? `↩️ الرد على: ${quoted.slice(0, 180)}\n\n${rawText}` : rawText; if (!ticket || !rawText) return;
     const sendButton = $('button[type="submit"]', form); if (sendButton) sendButton.disabled = true;
     if (supabaseClient && currentAuthUser?.id && adminSupportThreads.some(item => item.id === ticketId)) {
-      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text });
+      const { error } = await supabaseClient.rpc('support_admin_reply', { p_thread_id: ticketId, p_body: text }); if (!error) window.nabdPushNotify?.('support_reply', text, ticketId);
       if (error) { if (sendButton) sendButton.disabled = false; console.warn('تعذر إرسال رد الدعم', error); toast('تعذر إرسال الرد الآن. حاول مجددًا.'); return; }
       await loadAdminSupport(); openSupportReply(ticketId); toast('تم إرسال الرد وحفظ المحادثة.'); return;
     }
@@ -2225,6 +2226,7 @@
     if (!message) return toast('اكتب رسالتك قبل الإرسال.');
     if (supabaseClient && currentAuthUser?.id) {
       const { error } = await supabaseClient.rpc('support_send_message', { p_category: String(data.category || 'استفسار عام'), p_body: message });
+      if (!error) window.nabdPushNotify?.('support', message);
       if (error) { console.warn('تعذر إرسال طلب الدعم', error); toast('تعذر إرسال الرسالة الآن. حاول مجددًا.'); return; }
       closeModal(); toast('تم إرسال رسالتك إلى صندوق الدعم.'); return;
     }

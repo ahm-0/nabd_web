@@ -35,6 +35,3 @@ html.card-compact.home-list body[data-page="home"] .nx-grid>.nx-tile{min-height:
 .st-acc i{opacity:0;transition:opacity .15s}
 .st-acc.on{outline:3px solid var(--text,#fff);outline-offset:3px}
 .st-acc.on i{opacity:1}
-.st-fs{display:flex;align-items:center;gap:12px;padding:2px 18px 6px;direction:ltr}
-.st-fs input{flex:1;accent-color:var(--primary,#2e9b6f)}
-.st-fs-prev{margin:4px 14px 14px;padding:12px 14px;border-radius:14px;background:var(--surface-2,rgba(255,255,255,.06));font-size:14px}
