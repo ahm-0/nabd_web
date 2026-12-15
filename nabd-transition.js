@@ -35,4 +35,12 @@
   }
   clear();
   addEventListener('pageshow', clear);
+  // v170: جهّز صفحات الشريط السفلي وقت الخمول فيصبح التنقل بينها فورياً
+  var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 600); };
+  idle(function () {
+    document.querySelectorAll('#bottomNav a[href$=".html"], .bottom-nav a[href$=".html"]').forEach(function (a) {
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin === location.origin && u.pathname !== location.pathname) { u.hash = ''; prefetch(u.href); }
+    });
+  });
 })();

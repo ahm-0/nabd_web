@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-auth-fresh-v169';
+const CACHE_VERSION = '2026-12-15-smooth-v170';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -37,10 +37,10 @@ const APP_SHELL = [
   './privacy.html',
   './profile.html',
   './saved-items.html',
-  './settings.html',
+  
   './success-limits.html',
   './supervision.html',
-  './support-chat.html',
+  
   './tests.html',
   './time-organizer.html',
   './universities.html',
@@ -199,7 +199,7 @@ async function cacheFirst(request) {
 
 
 const assetRefreshAt = new Map();
-const ASSET_REVALIDATE_MS = 10 * 60 * 1000;
+const ASSET_REVALIDATE_MS = 30 * 60 * 1000;
 async function staleWhileRevalidateAsset(request, event) {
   const cached = await caches.match(request, { ignoreSearch: true });
   // الملفات المجزّأة (hash) ثابتة، وبقية الملفات لا نعيد جلبها أكثر من مرة كل 10 دقائق: لا طلبات شبكة تنافس الصفحة عند كل انتقال.
