@@ -409,7 +409,8 @@
   const gEnter = async user => { if (!user || gHandled) return; gHandled = true; try { localStorage.removeItem('nabd_google_pending'); } catch (e) { /* تجاهل */ } await afterLogin(user); };
   try {
     if (localStorage.getItem('nabd_google_pending') && !/access_token=|[?&]code=/.test(location.hash + location.search)) {
-      setTimeout(() => { if (!gHandled) { try { localStorage.removeItem('nabd_google_pending'); } catch (e) {} setMessage('رجعت من Google بدون جلسة دخول. حدّث الصفحة وجرّب مجدداً، وإذا تكررت أرسل صورة من شريط العنوان بعد الرجعة.'); } }, 6000);
+      setTimeout(() => { if (!gHandled) { try { localStorage.removeItem('nabd_google_pending'); } catch (e) {} const keys = [...new URLSearchParams(location.search).keys(), ...new URLSearchParams(location.hash.replace(/^#/, '')).keys()];
+        setMessage('رجعت من Google بدون جلسة دخول. الرابط: ' + location.hostname + location.pathname + ' | مفاتيح الرابط: ' + (keys.join(', ') || 'لا شيء') + '. أرسل صورة لهذه الرسالة.'); } }, 6000);
     }
   } catch (e) { /* تجاهل */ }
   if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
