@@ -29,3 +29,14 @@ body{animation:nm-page .12s ease}
 /* أداء الجوال: بلا ضبابية خلفية، وتأجيل رسم العناصر خارج الشاشة */
 @media (max-width:980px){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .news-card,.pt-row,.admin-user-card{content-visibility:auto;contain-intrinsic-size:auto 160px}
+
+/* ===== سلاسة الحركة: أخف على الجهاز وأنعم بالإحساس ===== */
+html{scroll-behavior:smooth}
+body{animation:nm-page .18s ease-out}
+.nx-tile,.st-row,.st-admin{animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.9,.26,1)}
+.nx-tile .nx-ico i,.st-ico i{animation:none!important}
+.fa-gear,.fa-cog{animation-duration:14s}
+button,a,.bottom-link{transition:transform .15s ease,opacity .15s ease}
+button:active,a:active{transform:scale(.97)}
+.bottom-link:active{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

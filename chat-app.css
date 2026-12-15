@@ -285,3 +285,27 @@ input,textarea{font:inherit;color:inherit}
 .ptr-pill.ready{background:var(--accent,#6eddb1);color:#fff}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 #convScroll,#msgs{overscroll-behavior-y:contain}
+
+/* ===== الدردشة الخاصة والعامة: أنعم وأرتب ===== */
+.topbar,.chat-top{min-height:56px}
+.topbar h1{font-size:18px}
+.conv{padding:11px 14px;border-radius:0}
+.conv .name{font-size:15px}
+.conv .preview{font-size:13px}
+.av{width:48px;height:48px;font-size:17px}
+.msgs{padding:12px 12px 10px}
+.row{margin-top:3px}
+.row.first{margin-top:10px}
+.bubble{max-width:min(80vw,520px);padding:8px 12px 6px;border-radius:18px;box-shadow:0 2px 8px -4px rgba(0,0,0,.22)}
+.row.mine.first .bubble{border-top-right-radius:6px}
+.row.other.first .bubble{border-top-left-radius:6px}
+.bubble p{font-size:14.5px;line-height:1.6}
+.bubble .meta{font-size:10.5px;margin-top:2px}
+.bubble .who-name{font-size:12px}
+.composer{padding:8px 10px calc(8px + var(--safe-b))}
+.compose-row textarea{border-radius:24px;padding:10px 16px;font-size:15px;min-height:44px}
+.send{width:44px;height:44px;transition:transform .15s ease,opacity .15s ease}
+.ctx{border-radius:14px;padding:8px 12px}
+.day{border-radius:99px;padding:5px 14px;font-size:11.5px}
+.pinned-bar{padding:9px 14px}
+@media(prefers-reduced-motion:reduce){.rw-strip,.rw-body{scroll-behavior:auto}}
