@@ -395,11 +395,21 @@
   });
   document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
   setTimeout(() => document.documentElement.classList.remove('g-returning'), 8000);
+  // احتياط يدوي: إذا وصلت جلسة Google بالرابط ولم يلتقطها العميل تلقائياً نثبّتها بأنفسنا
+  (async () => {
+    try {
+      const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const at = h.get('access_token'), rt = h.get('refresh_token');
+      const code = new URLSearchParams(location.search).get('code');
+      if (at && rt && client?.auth?.setSession) await client.auth.setSession({ access_token: at, refresh_token: rt });
+      else if (code && client?.auth?.exchangeCodeForSession) await client.auth.exchangeCodeForSession(code);
+    } catch (e) { console.warn('Google session fallback', e); }
+  })();
   let gHandled = false;
   const gEnter = async user => { if (!user || gHandled) return; gHandled = true; try { localStorage.removeItem('nabd_google_pending'); } catch (e) { /* تجاهل */ } await afterLogin(user); };
   try {
     if (localStorage.getItem('nabd_google_pending') && !/access_token=|[?&]code=/.test(location.hash + location.search)) {
-      setTimeout(() => { if (!gHandled) setMessage('رجعت من Google بدون جلسة دخول. غالباً رابط هذا الموقع غير مضاف لقائمة الروابط المسموحة في إعدادات Supabase (Redirect URLs). أضف رابط صفحة الدخول الحالية ثم جرّب مجدداً.'); }, 3500);
+      setTimeout(() => { if (!gHandled) { try { localStorage.removeItem('nabd_google_pending'); } catch (e) {} setMessage('رجعت من Google بدون جلسة دخول. حدّث الصفحة وجرّب مجدداً، وإذا تكررت أرسل صورة من شريط العنوان بعد الرجعة.'); } }, 6000);
     }
   } catch (e) { /* تجاهل */ }
   if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
