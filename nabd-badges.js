@@ -60,6 +60,7 @@
   const notifOn = k => get(k) !== '0';
   async function showNotif(title, body, tag) {
     try {
+      if (window.NabdAndroid?.notify) { window.NabdAndroid.notify(title, String(body || '').slice(0, 160)); return; }
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const opts = { body: String(body || '').slice(0, 120) || 'رسالة جديدة', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png', tag, renotify: true, dir: 'rtl', lang: 'ar', data: { url: 'chat.html' } };
       const reg = await navigator.serviceWorker?.getRegistration();
