@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-google-login-v164';
+const CACHE_VERSION = '2026-12-15-google-setup-v165';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 

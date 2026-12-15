@@ -332,6 +332,7 @@
     try {
       if (window.NabdAndroid?.googleSignIn) { window.NabdAndroid.googleSignIn(); return; }
       if (window.NabdAndroid) { setMessage('تسجيل Google داخل التطبيق يحتاج تحديث التطبيق إلى أحدث إصدار.'); return; }
+      try { localStorage.setItem('nabd_google_pending', '1'); } catch (e) { /* تجاهل */ }
       const redirectTo = new URL('auth.html', window.location.href).href;
       const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, queryParams: { prompt: 'select_account' } } });
       if (error) throw error;
@@ -395,7 +396,12 @@
   document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
   setTimeout(() => document.documentElement.classList.remove('g-returning'), 8000);
   let gHandled = false;
-  const gEnter = async user => { if (!user || gHandled) return; gHandled = true; await afterLogin(user); };
+  const gEnter = async user => { if (!user || gHandled) return; gHandled = true; try { localStorage.removeItem('nabd_google_pending'); } catch (e) { /* تجاهل */ } await afterLogin(user); };
+  try {
+    if (localStorage.getItem('nabd_google_pending') && !/access_token=|[?&]code=/.test(location.hash + location.search)) {
+      setTimeout(() => { if (!gHandled) setMessage('رجعت من Google بدون جلسة دخول. غالباً رابط هذا الموقع غير مضاف لقائمة الروابط المسموحة في إعدادات Supabase (Redirect URLs). أضف رابط صفحة الدخول الحالية ثم جرّب مجدداً.'); }, 3500);
+    }
+  } catch (e) { /* تجاهل */ }
   if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
   if (client?.auth?.getSession) {
     client.auth.getSession().then(async ({ data }) => { if (data.session) await gEnter(data.session.user); }).catch(() => {});
