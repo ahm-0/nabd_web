@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-google-diag-v167';
+const CACHE_VERSION = '2026-12-15-auth-fresh-v168';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -282,7 +282,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (request.mode === 'navigate') {
-    const forceRefresh = url.searchParams.has('__sw_refresh');
+    const forceRefresh = url.searchParams.has('__sw_refresh') || /\/auth\.html$/.test(url.pathname);
     if (forceRefresh) {
       // بعد تفعيل عامل جديد، اطلب HTML من الشبكة حتى لا تعود الصفحة القديمة من الكاش.
       event.respondWith(networkFirstNavigation(request));
