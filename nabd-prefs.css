@@ -1,12 +1,6 @@
 /* تأثير تفضيلات الإعدادات */
-html.pref-no-ai .hx-ai,html.pref-no-exam .nx-exam,html.pref-no-lb .nx-lb,html.pref-no-slides .nx-carousel,
-html.pref-no-slides .nx-sec-h:has(+ .nx-carousel){display:none!important}
-html.pref-no-desc .nx-tile small,html.pref-no-desc .nx-core small{display:none!important}
-html.pref-no-badges .nx-new,html.pref-no-badges .nx-badge{display:none!important}
 html.pref-no-press .fx-ripple{display:none!important}
 html.pref-no-press .is-pressed{transform:none!important;filter:none!important}
-html.pref-no-trans #navLoader{display:none!important}
-html.pref-no-trans.nav-out body>.app,html.pref-no-trans.nav-out body>main,html.pref-no-trans.nav-out body .auth-page{opacity:1!important;transform:none!important}
 
 /* ===== شكل الأقسام: شرائط من طرف لطرف ===== */
 html.home-list body[data-page="home"] .nx-grid{grid-template-columns:1fr!important;gap:10px!important}
@@ -29,7 +23,6 @@ html.card-compact body[data-page="home"] .nx-core{min-height:96px!important}
 html.card-compact body[data-page="home"] .nx-core .nx-ico{height:48px!important}
 html.card-compact.home-list body[data-page="home"] .nx-grid>.nx-tile{min-height:60px!important;grid-template-columns:60px minmax(0,1fr)!important}
 /* ===== آخر ما فتحته ===== */
-html.pref-no-recent .hx-recent{display:none!important}
 .hx-recent{margin:2px 2px 12px}
 .hx-recent h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--nx-accent,#d9bd7e);display:flex;align-items:center;gap:6px}
 .hx-recent>div{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}

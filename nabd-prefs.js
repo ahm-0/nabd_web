@@ -1,8 +1,8 @@
 /* تفضيلات التطبيق: تُحفظ على الجهاز وتُطبَّق كأصناف/خصائص على <html> */
 (function () {
   var de = document.documentElement, LS = window.localStorage;
-  var DEF = { flip: false };            /* القيمة الافتراضية لباقي المفاتيح: مفعّل */
-  var P = ['ai', 'exam', 'slides', 'desc', 'badges', 'lb', 'vib', 'press', 'trans', 'recent', 'flip'];
+  var DEF = {};            /* القيمة الافتراضية لباقي المفاتيح: مفعّل */
+  var P = ['press'];
   function rd(k, d) { try { var v = LS.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function wr(k, v) { try { LS.setItem(k, v); } catch (e) {} }
   function get(k) { var v = rd('nabd_pref_' + k, null); return v === null ? (k in DEF ? DEF[k] : true) : v !== '0'; }

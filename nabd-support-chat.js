@@ -69,3 +69,65 @@
     refresh: paint
   };
 })();
+
+/* صفحة الدعم والمساعدة: تحسينات الكتابة والرجوع واقتراحات سريعة */
+(() => {
+  'use strict';
+  const form = document.getElementById('supportChatForm');
+  if (!form) return;
+  const input = form.querySelector('textarea[name="message"]');
+  const send = form.querySelector('button[type="submit"]');
+  const category = form.querySelector('select[name="category"]');
+  const messages = document.getElementById('supportChatMessages');
+
+  /* زر الرجوع يعود للصفحة التي جاء منها الطالب (الإعدادات أو الملف الشخصي) */
+  const back = document.querySelector('.support-chat-back');
+  if (back) back.addEventListener('click', event => {
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      if (ref && ref.origin === location.origin && history.length > 1) { event.preventDefault(); history.back(); }
+    } catch { /* يبقى الرابط الافتراضي */ }
+  });
+
+  if (input && send) {
+    const sync = () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+      send.disabled = !input.value.trim();
+    };
+    input.addEventListener('input', sync);
+    form.addEventListener('submit', () => setTimeout(() => { input.style.height = 'auto'; sync(); }, 0));
+    sync();
+  }
+
+  /* اقتراحات سريعة عند عدم وجود رسائل بعد */
+  const SUGGESTIONS = [
+    ['مشكلة بتسجيل الدخول', 'مشكلة تقنية'],
+    ['استفسار عن الاشتراك', 'استفسار عام'],
+    ['مساعدة بدراستي', 'مساعدة دراسية'],
+    ['اقتراح لتطوير التطبيق', 'اقتراح تطوير']
+  ];
+  const paintSuggestions = () => {
+    const empty = messages && messages.querySelector('.support-chat-empty');
+    if (!empty || empty.querySelector('.support-suggestions') || !input) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'support-suggestions';
+    SUGGESTIONS.forEach(([label, cat]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = label;
+      chip.addEventListener('click', () => {
+        if (category) category.value = cat;
+        input.value = label + ': ';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+      wrap.appendChild(chip);
+    });
+    empty.appendChild(wrap);
+  };
+  if (messages) {
+    paintSuggestions();
+    new MutationObserver(paintSuggestions).observe(messages, { childList: true });
+  }
+})();
