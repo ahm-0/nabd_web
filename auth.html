@@ -394,8 +394,12 @@
   });
   document.querySelector('#gOther')?.addEventListener('click', async () => { try { await client.auth.signOut(); } catch (e) { /* تجاهل */ } location.replace('auth.html'); });
   setTimeout(() => document.documentElement.classList.remove('g-returning'), 8000);
+  let gHandled = false;
+  const gEnter = async user => { if (!user || gHandled) return; gHandled = true; await afterLogin(user); };
+  if (client?.auth?.onAuthStateChange) client.auth.onAuthStateChange((_e, session) => { if (session?.user) gEnter(session.user); });
   if (client?.auth?.getSession) {
-    client.auth.getSession().then(async ({ data }) => { if (data.session) { await afterLogin(data.session.user); } }).catch(() => {});
+    client.auth.getSession().then(async ({ data }) => { if (data.session) await gEnter(data.session.user); }).catch(() => {});
+    setTimeout(() => { client.auth.getSession().then(async ({ data }) => { if (data.session) await gEnter(data.session.user); }).catch(() => {}); }, 2500);
   }
   setMode(true);
   window.setTimeout(() => window.nabdNativeReady?.(), 700);
