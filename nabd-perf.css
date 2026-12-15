@@ -64,3 +64,10 @@ img{decoding:async}
 }
 .card,.panel,.section-card,.subject-card,.exam-card,.chat-row,.msg-row{content-visibility:auto;contain-intrinsic-size:auto 90px}
 *{scrollbar-width:none}
+
+/* سلاسة v174: إلغاء حركات الدخول على الهاتف وتقليل إعادة الرسم */
+@media (pointer:coarse){
+  body{animation:none!important}
+  .nx-tile,.st-row,.st-admin{animation:none!important}
+  .bottom-nav{will-change:auto!important}
+}

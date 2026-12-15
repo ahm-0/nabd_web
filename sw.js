@@ -1,4 +1,4 @@
-const CACHE_VERSION = '2026-12-15-news-spacing-v173';
+const CACHE_VERSION = '2026-12-15-notif-smooth-v174';
 const STATIC_CACHE = `nabd-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `nabd-runtime-${CACHE_VERSION}`;
 
@@ -302,4 +302,13 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(cacheFirst(request));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || 'chat.html', self.registration.scope).href;
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate(target); return c.focus(); } }
+    return clients.openWindow(target);
+  }));
 });
